@@ -15,5 +15,6 @@ magento-admin
 	13. # [GUSA-104392](https://optimaxdev.atlassian.net/browse/GUSA-104392?atlOrigin=eyJpIjoiY2QyZTJiZDRkNGZhNGZlMWI3NzRkNTBmZmVlNzNiZTkiLCJwIjoianN3LWdpdGxhYi1pbnQifQ "Issue in Jira issues")-magento-admin-change-the-logic-for-updating-attributes-by-table-du... Обновил форму c помошью продукта взял дефолтные значения  и по какому принципу обновляеться продукт (глобально и стору)Subscribtion.php.  Именно это поле. $field->setRenderer(Mage::getBlockSingleton('adminhtml/catalog_form_renderer_fieldset_element')); добавляет все нужные мне атрибуты такие как - scope (Global / Website / Store)- Use Default- label + tooltip- disabled для store view
 Wishlist
 	14. Обновления с php83 трибуты
-Ctalog
+Catalog
 	15. GUSA-104152-be-admin-product-video-for-verticals. Поминялось 
+	16. - GUSA-119429-catalog-ms-add-form-category-products. Добавления фильтров нужно так же добавить логику дефолтных фильтров при добавления новой категории с помощью таблицы category_product_attribute_filter_default

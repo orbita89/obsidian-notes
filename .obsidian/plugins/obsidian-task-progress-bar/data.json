@@ -542,7 +542,7 @@
       "name": "Table",
       "icon": "table",
       "type": "default",
-      "visible": true,
+      "visible": false,
       "hideCompletedAndAbandonedTasks": false,
       "filterRules": {},
       "filterBlanks": false,
@@ -561,7 +561,8 @@
           "project",
           "filePath",
           "recurrence",
-          "content"
+          "content",
+          "createdDate"
         ],
         "columnWidths": {
           "status": 80,
@@ -625,7 +626,24 @@
   "reviewSettings": {
     "Работа": {
       "frequency": "daily",
-      "reviewedTaskIds": []
+      "reviewedTaskIds": [
+        "QuickCapture.md-L6",
+        "QuickCapture.md-L8",
+        "QuickCapture.md-L9",
+        "QuickCapture.md-L10",
+        "QuickCapture.md-L11",
+        "QuickCapture.md-L12",
+        "QuickCapture.md-L22",
+        "QuickCapture.md-L24",
+        "QuickCapture.md-L25",
+        "QuickCapture.md-L28",
+        "QuickCapture.md-L30",
+        "QuickCapture.md-L31",
+        "QuickCapture.md-L33",
+        "QuickCapture.md-L38",
+        "QuickCapture.md-L39"
+      ],
+      "lastReviewed": 1783378183044
     }
   },
   "rewards": {
@@ -996,26 +1014,14 @@
       "ws_1769305922420_hcptf2vli": {
         "id": "ws_1769305922420_hcptf2vli",
         "name": "Default",
-        "updatedAt": 1772434796273,
+        "updatedAt": 1788521488189,
         "settings": {
           "fluentFilterState": {
             "forecast": {
               "filters": {},
               "advancedFilter": {
                 "rootCondition": "all",
-                "filterGroups": [
-                  {
-                    "id": "id-1770842367786-lehs8nwym",
-                    "groupCondition": "all",
-                    "filters": [
-                      {
-                        "id": "id-1770842367787-ejjrhn5pf",
-                        "property": "completed",
-                        "condition": "isFalse"
-                      }
-                    ]
-                  }
-                ]
+                "filterGroups": []
               },
               "viewMode": "list"
             },
@@ -1023,19 +1029,7 @@
               "filters": {},
               "advancedFilter": {
                 "rootCondition": "all",
-                "filterGroups": [
-                  {
-                    "id": "id-1770841977636-q95x0mm99",
-                    "groupCondition": "all",
-                    "filters": [
-                      {
-                        "id": "id-1770841977637-2otcgpqvr",
-                        "property": "completed",
-                        "condition": "isFalse"
-                      }
-                    ]
-                  }
-                ]
+                "filterGroups": []
               },
               "viewMode": "list"
             },
@@ -1043,21 +1037,9 @@
               "filters": {},
               "advancedFilter": {
                 "rootCondition": "all",
-                "filterGroups": [
-                  {
-                    "id": "id-1770842367786-lehs8nwym",
-                    "groupCondition": "all",
-                    "filters": [
-                      {
-                        "id": "id-1770842367787-ejjrhn5pf",
-                        "property": "completed",
-                        "condition": "isFalse"
-                      }
-                    ]
-                  }
-                ]
+                "filterGroups": []
               },
-              "viewMode": "list"
+              "viewMode": "kanban"
             },
             "today": {
               "filters": {},
@@ -1083,48 +1065,25 @@
               "filters": {},
               "advancedFilter": {
                 "rootCondition": "all",
-                "filterGroups": [
-                  {
-                    "id": "id-1770841977636-q95x0mm99",
-                    "groupCondition": "all",
-                    "filters": [
-                      {
-                        "id": "id-1770841977637-2otcgpqvr",
-                        "property": "completed",
-                        "condition": "isFalse"
-                      }
-                    ]
-                  }
-                ]
+                "filterGroups": []
               },
-              "viewMode": "list"
+              "viewMode": "calendar"
             },
             "review": {
               "filters": {},
-              "selectedProject": "Инструменты",
+              "selectedProject": "Работа",
               "advancedFilter": {
                 "rootCondition": "all",
                 "filterGroups": [
                   {
-                    "id": "id-1770328223284-9xh66ufll",
+                    "id": "fluent-proj-group-1783378104048",
                     "groupCondition": "all",
                     "filters": [
                       {
-                        "id": "id-1770328223285-j9s0aqsnp",
-                        "property": "completed",
-                        "condition": "isFalse"
-                      }
-                    ]
-                  },
-                  {
-                    "id": "fluent-proj-group-1770841870973",
-                    "groupCondition": "all",
-                    "filters": [
-                      {
-                        "id": "fluent-proj-filter-1770841870973",
+                        "id": "fluent-proj-filter-1783378104048",
                         "property": "project",
                         "condition": "is",
-                        "value": "Инструменты"
+                        "value": "Работа"
                       }
                     ]
                   }
@@ -1134,29 +1093,27 @@
             },
             "table": {
               "filters": {},
+              "selectedProject": "Работа",
               "advancedFilter": {
                 "rootCondition": "all",
-                "filterGroups": []
+                "filterGroups": [
+                  {
+                    "id": "fluent-proj-group-1783378104048",
+                    "groupCondition": "all",
+                    "filters": [
+                      {
+                        "id": "fluent-proj-filter-1783378104048",
+                        "property": "project",
+                        "condition": "is",
+                        "value": "Работа"
+                      }
+                    ]
+                  }
+                ]
               },
               "viewMode": "list"
             },
             "gantt": {
-              "filters": {},
-              "advancedFilter": {
-                "rootCondition": "all",
-                "filterGroups": []
-              },
-              "viewMode": "list"
-            },
-            "kanban": {
-              "filters": {},
-              "advancedFilter": {
-                "rootCondition": "all",
-                "filterGroups": []
-              },
-              "viewMode": "list"
-            },
-            "projects": {
               "filters": {},
               "advancedFilter": {
                 "rootCondition": "all",
@@ -1176,17 +1133,47 @@
               },
               "viewMode": "list"
             },
+            "kanban": {
+              "filters": {},
+              "advancedFilter": {
+                "rootCondition": "all",
+                "filterGroups": []
+              },
+              "viewMode": "list"
+            },
+            "projects": {
+              "filters": {},
+              "selectedProject": "Работа",
+              "advancedFilter": {
+                "rootCondition": "all",
+                "filterGroups": [
+                  {
+                    "id": "fluent-proj-group-1783378496453",
+                    "groupCondition": "all",
+                    "filters": [
+                      {
+                        "id": "fluent-proj-filter-1783378496453",
+                        "property": "project",
+                        "condition": "is",
+                        "value": "Работа"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "viewMode": "list"
+            },
             "calendar": {
               "filters": {},
               "advancedFilter": {
                 "rootCondition": "all",
                 "filterGroups": [
                   {
-                    "id": "id-1770841977636-q95x0mm99",
+                    "id": "id-1770842367786-lehs8nwym",
                     "groupCondition": "all",
                     "filters": [
                       {
-                        "id": "id-1770841977637-2otcgpqvr",
+                        "id": "id-1770842367787-ejjrhn5pf",
                         "property": "completed",
                         "condition": "isFalse"
                       }
@@ -1198,9 +1185,23 @@
             },
             "quadrant": {
               "filters": {},
+              "selectedProject": "Работа",
               "advancedFilter": {
                 "rootCondition": "all",
-                "filterGroups": []
+                "filterGroups": [
+                  {
+                    "id": "fluent-proj-group-1783378104048",
+                    "groupCondition": "all",
+                    "filters": [
+                      {
+                        "id": "fluent-proj-filter-1783378104048",
+                        "property": "project",
+                        "condition": "is",
+                        "value": "Работа"
+                      }
+                    ]
+                  }
+                ]
               },
               "viewMode": "list"
             },
@@ -1231,22 +1232,11 @@
                 "rootCondition": "all",
                 "filterGroups": [
                   {
-                    "id": "id-1770842367786-lehs8nwym",
+                    "id": "fluent-proj-group-1783378347511",
                     "groupCondition": "all",
                     "filters": [
                       {
-                        "id": "id-1770842367787-ejjrhn5pf",
-                        "property": "completed",
-                        "condition": "isFalse"
-                      }
-                    ]
-                  },
-                  {
-                    "id": "fluent-proj-group-1771494883750",
-                    "groupCondition": "all",
-                    "filters": [
-                      {
-                        "id": "fluent-proj-filter-1771494883750",
+                        "id": "fluent-proj-filter-1783378347511",
                         "property": "project",
                         "condition": "is",
                         "value": "Работа"
@@ -1278,13 +1268,13 @@
               "viewMode": "list"
             }
           },
-          "fluentActiveViewId": "projects"
+          "fluentActiveViewId": "forecast"
         }
       },
       "ws_1771485531622_aq79yf1v0": {
         "id": "ws_1771485531622_aq79yf1v0",
         "name": "ppp",
-        "updatedAt": 1771485538055,
+        "updatedAt": 1788521490453,
         "settings": {
           "fluentFilterState": {
             "forecast": {

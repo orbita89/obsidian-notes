@@ -1,0 +1,2 @@
+**Проблема**: При запуске тестов была такая ошибка   Container /var/www/html/var/cache/dev/App_KernelDevDebugContainer.xml does not exist
+**Решение**: сбросить кэш дебага  APP_DEBUG=1 bin/console cache:clear

@@ -9,3 +9,4 @@ Catalog
 		src/Domain/Dto/Request/Product/FrameProductCreateOrUpdateRequestDto.php
 		src/Domain/Dto/Response/Product/FrameProductDto.php
 		src/Domain/Dto/Response/Product/ProductFlatDto.php
+		 tests/DataFixtures/ProductAttributeFixtures.php

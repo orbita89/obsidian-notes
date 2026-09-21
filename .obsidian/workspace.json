@@ -4,11 +4,11 @@
     "type": "split",
     "children": [
       {
-        "id": "fc60669cb17f458c",
+        "id": "91bd8a3375f97c9c",
         "type": "tabs",
         "children": [
           {
-            "id": "a098f49970d70c38",
+            "id": "c93b2eb93d10d28c",
             "type": "leaf",
             "pinned": true,
             "state": {
@@ -17,12 +17,12 @@
                 "currentWorkspace": "ws_1769305922420_hcptf2vli",
                 "viewMode": "list",
                 "viewModeByViewId": {
-                  "projects": "list"
+                  "forecast": "list"
                 },
                 "searchQuery": "",
                 "filters": {},
                 "filterInputValue": "",
-                "currentViewId": "projects"
+                "currentViewId": "forecast"
               },
               "pinned": true,
               "icon": "task-genius",
@@ -30,17 +30,17 @@
             }
           },
           {
-            "id": "032618149075f6ce",
+            "id": "36fce6fe93ab3ee1",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Работа Optimax/Заметки Optimax.md",
+                "file": "Инструменты/Niri.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Заметки Optimax"
+              "title": "Niri"
             }
           }
         ],
@@ -64,7 +64,9 @@
               "type": "file-explorer",
               "state": {
                 "sortOrder": "alphabetical",
-                "autoReveal": false
+                "autoReveal": false,
+                "showSearch": false,
+                "searchQuery": ""
               },
               "icon": "lucide-folder-closed",
               "title": "Файловый менеджер"
@@ -137,7 +139,7 @@
             "state": {
               "type": "backlink",
               "state": {
-                "file": "Графики/график.md",
+                "file": "Инструменты/Niri.md",
                 "collapseAll": false,
                 "extraContext": false,
                 "sortOrder": "alphabetical",
@@ -147,7 +149,7 @@
                 "unlinkedCollapsed": true
               },
               "icon": "links-coming-in",
-              "title": "Обратные ссылки для график"
+              "title": "Обратные ссылки"
             }
           },
           {
@@ -156,12 +158,12 @@
             "state": {
               "type": "outgoing-link",
               "state": {
-                "file": "Работа Optimax/Хлам работа.md",
+                "file": "Инструменты/Niri.md",
                 "linksCollapsed": false,
                 "unlinkedCollapsed": true
               },
               "icon": "links-going-out",
-              "title": "Исходящие ссылки из Хлам работа"
+              "title": "Исходящие ссылки"
             }
           },
           {
@@ -200,8 +202,8 @@
             "state": {
               "type": "git-view",
               "state": {},
-              "icon": "lucide-ghost",
-              "title": "git-view"
+              "icon": "git-pull-request",
+              "title": "Source Control"
             }
           }
         ],
@@ -209,8 +211,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 544.5,
-    "collapsed": true
+    "width": 544.5
   },
   "left-ribbon": {
     "hiddenItems": {
@@ -225,51 +226,58 @@
       "pdf-plus:PDF++: Toggle auto-copy": false,
       "pdf-plus:PDF++: Toggle auto-focus": false,
       "pdf-plus:PDF++: Toggle auto-paste": false,
-      "obsidian-excalidraw-plugin:Создать новый чертеж": false,
+      "obsidian-excalidraw-plugin:New drawing": false,
       "omnisearch:Omnisearch": false,
       "templater-obsidian:Templater": false,
       "terminal:Open terminal": false,
       "obsidian-task-progress-bar:Открыть вид Task Genius": false
     }
   },
-  "active": "032618149075f6ce",
+  "active": "00f15020e023c866",
   "lastOpenFiles": [
-    "Ежедневник/Ежедневник-2026-03-09-23-11.md",
-    "Untitled 2.md",
-    "Разработка/Symfony/Exception.md",
-    "Разработка/Magento/Magento.md",
-    "Работа Optimax/Шаблоны ДЛЯ chatGpt OPTIMAX.md",
-    "Работа Optimax/Хлам работа.md",
-    "Работа Optimax/Заметки Optimax.md",
-    "Работа Optimax/Задачи OPTIMAX.md",
-    "Проблемы и решение/-video-screenshots-without-notes.base",
-    "Проблемы и решение/-video-screenshots.base",
-    "Проблемы и решение/-hovernotes.base",
+    "copied-to-obsidian/bin/backlight-set.bak-20260921-154647",
+    "copied-to-obsidian/bin/cliphist.bak-20260921-154647",
+    "copied-to-obsidian/bin/keytop.bak-20260921-154647",
+    "copied-to-obsidian/bin/quickshell.bak-20260921-154647",
+    "copied-to-obsidian/bin/waybar-hotspot.py.tmp.1082317.c362b8b9680a",
+    "copied-to-obsidian/bin/waybar-hotspot.py.tmp.1082317.7cdea3029860",
+    "copied-to-obsidian/bin/waybar-hotspot.py.tmp.941019.4c84264de367",
+    "copied-to-obsidian/bin/waybar-hotspot.py.tmp.941019.75e0f1934bd5",
+    "copied-to-obsidian/bin/waybar-hotspot.py.tmp.941019.47d49a04b5fa",
+    "copied-to-obsidian/bin/waybar-hotspot.py.tmp.941019.d3e33e122e34",
+    "copied-to-obsidian/bin/waybar-visibility.sh.tmp.941019.2d0466e8ef9b",
+    "Инструменты/Браузеры.md",
+    "Инструменты/Niri.md",
+    "init.md",
+    "Большой проект по фильмам книгам и т.д(веб,андроид,ios).md",
+    "Pasted image 20260518183700.png",
+    "Pasted image 20260518160226.png",
+    "Pasted image 20260709142415.png",
+    "Pasted image 20260709142250.png",
+    "Pasted image 20260630152110.png",
+    "Seting_OC_instal/README.md",
+    "Seting_OC_instal/README_UBUNTU.md",
+    "Работа Optimax/Error and fixed/Случайное замена или удаление картинок в magento.md",
+    "Проблемы и решение/Backend/Проблема в запуске тестов в Magento.md",
+    "Инструменты/Linux.md",
     "Инструменты/Obsidian.md",
-    "База данных/Ежедневник.base",
-    "Ежедневник/Ежедневник-2026-03-02-10-54.md",
-    "Clippings/Какие самые полезные плагины для новичка в Obsidian 1.md",
-    "Clippings/copilot/copilot-conversations/Привет_ты_работает@20260209_032432.md",
-    "Clippings/copilot/copilot-custom-prompts/Clip YouTube Transcript.md",
-    "Clippings/copilot/copilot-custom-prompts/Clip Web Page.md",
-    "Clippings/ВикипедияИзбранные статьи — Википедия.md",
-    "Разработка/MySQL/Mysql.md",
-    "Разработка/Архитектура и подходы/Сервисы и хранилище.md",
-    "Разработка/Архитектура и подходы",
-    "elastic.pdf",
-    "Закладки.md",
-    "База данных/Без названия.base",
-    "Ежедневник/Ежедневник-2026-02-16-03-01.md",
+    "Задача codeception парального запуска тестов как лучше.md",
+    "Работа Optimax/Задачи OPTIMAX.md",
+    "Category(test and admin bundle).md",
+    "Зада.md",
+    "Разработка/PHP/Внутренние устройстве PHP.md",
+    "Краткое самое важное прохождение собеседование.md",
+    "Работа Optimax/Задача codeception документация интеграция.md",
+    "Разработка/PHP/xdebug и инструменты для дебага PHP.md",
+    "Разработка/СУБД/Mysql.md",
+    "База данных(СУБД) - алгоритмы работы субд и так же внутрение устройство Базы данных.По книге распределённые данные.md",
+    "Подробное прохождение собеседование.md",
+    "Работа Optimax/Без названия/Задача импорт динамических категория Magento and catalog.md",
+    "git.md",
     "Разработка/PHP/Php.md",
-    "Разработка/PHP",
-    "Лог-2026-02-08-16-15.md",
-    "Untitled.md",
-    "Untitled 1.md",
-    "Графики/Отчет ежедневника.md",
-    "Ежедневник/Ежедневник-2026-02-12-00-19.md",
-    "QuickCapture.md",
-    "-hovernotes.base",
-    "-video-screenshots-without-notes.base",
+    "Задача по валидации и реиндекс динамических категорий.md",
+    "Pasted image 20260626112220.png",
+    "Pasted image 20260626115114.png",
     "Без названия.canvas",
     "Работа/Без названия.canvas",
     "Книги/Закладки.canvas"
