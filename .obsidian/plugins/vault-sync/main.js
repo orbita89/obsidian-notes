@@ -13,7 +13,12 @@ const { execFile, execFileSync } = require("child_process");
 const os = require("os");
 
 const path = require("path");
-const BIG_DIVERGENCE = 30;   // столько своих коммитов, которых нет на GitHub, = «устройство сильно разошлось»
+// «Сильно разошлось» = общая точка истории старше стольких дней (так бывает после перезаписи истории
+// или если устройство месяц не синхронизировалось). Число своих коммитов не важно: день без интернета —
+// это десятки коммитов, но git их спокойно сольёт.
+const DIVERGED_DAYS = 30;
+const MAX_FILE_MB = 50;        // больше — GitHub предупреждает, >100 МБ отказывает; такие файлы не отправляем
+const STALE_LOCK_MIN = 10;     // index.lock старше — брошен упавшим git
 const DEFAULTS = { intervalMin: 5, syncOnOpen: true, syncOnQuit: true, notifyManual: true, fastSsh: true };
 // Каждое SSH-подключение к GitHub — 4–5 с. Быстрое соединение (ControlMaster) держит одно подключение
 // 15 минут и переиспользует его: повторные fetch/push — доли секунды. На Windows OpenSSH так не умеет.
@@ -82,17 +87,40 @@ module.exports = class VaultSync extends Plugin {
   }
   async count(range) { return parseInt(await this.git(["rev-list", "--count", range]), 10) || 0; }
   async commitAll() {
-    const changed = await this.git(["status", "--porcelain"]);
+    let changed = await this.git(["status", "--porcelain", "-uall"]);
+    if (!changed) return 0;
+    await this.skipBigFiles(changed);
+    changed = await this.git(["status", "--porcelain"]);
     if (!changed) return 0;
     await this.git(["add", "-A"]);
     const n = changed.split("\n").length;
     await this.git(["commit", "-q", "-m", `${HOST} ${new Date().toLocaleString("ru-RU")} (${n})`]);
     return n;
   }
-  async inProgress() {
-    const fs = require("fs"), path = require("path");
+  async gitDir() {
     const gd = await this.git(["rev-parse", "--git-dir"]);
-    const dir = path.isAbsolute(gd) ? gd : path.join(this.cwd, gd);
+    return path.isAbsolute(gd) ? gd : path.join(this.cwd, gd);
+  }
+  async dropStaleLock() {
+    const fs = require("fs");
+    const lock = path.join(await this.gitDir(), "index.lock");
+    try {
+      if (Date.now() - fs.statSync(lock).mtimeMs > STALE_LOCK_MIN * 60000) { fs.unlinkSync(lock); console.warn("[vault-sync] removed stale index.lock"); }
+    } catch {}
+  }
+  // Файлы больше MAX_FILE_MB не отправляем: дописываем в .gitignore и предупреждаем.
+  async skipBigFiles(changed) {
+    const fs = require("fs");
+    const big = changed.split("\n").filter(l => !l.startsWith(" D") && !l.startsWith("D ")).map(l => l.slice(3).replace(/^"|"$/g, "")).filter(f => {
+      try { return fs.statSync(path.join(this.cwd, f)).size > MAX_FILE_MB * 1048576; } catch { return false; }
+    });
+    if (!big.length) return;
+    fs.appendFileSync(path.join(this.cwd, ".gitignore"), `\n# Больше ${MAX_FILE_MB} МБ — не синхронизируется (Vault Sync ${new Date().toLocaleDateString("ru-RU")})\n` + big.map(f => "/" + f).join("\n") + "\n");
+    new Notice(`Не синхронизируется (больше ${MAX_FILE_MB} МБ, остаётся только на этом устройстве):\n${big.join("\n")}`, 20000);
+  }
+  async inProgress() {
+    const fs = require("fs");
+    const dir = await this.gitDir();
     return ["rebase-merge", "rebase-apply", "MERGE_HEAD"].some(f => fs.existsSync(path.join(dir, f)));
   }
 
@@ -102,17 +130,20 @@ module.exports = class VaultSync extends Plugin {
     this.status.setAttr("title", title ?? "Клик — синхронизировать сейчас");
   }
   ok(reason, n, sent) {
+    if (this.problem?.kind === "error") new Notice("Синхронизация восстановлена ✓");
     this.problem = null;
     this.setStatus(`✓ ${time()}`, `Синхронизировано (${reason}, ${this.took} с): изменений здесь ${n}, отправлено коммитов ${sent}, получено ${this.pulled}. Клик — ещё раз`);
     if (reason === "кнопка" && this.settings.notifyManual) {
       new Notice(n || sent || this.pulled ? `Синхронизировано: отправлено ${sent}, получено ${this.pulled}` : "Всё уже актуально");
     }
   }
-  warn(e) {
+  warn(e, reason) {
     const msg = String(e.message || e).split("\n").slice(0, 8).join("\n");
+    const repeat = this.problem?.kind === "error";
     this.problem = { kind: "error", msg };
     this.setStatus("⚠ ошибка", `${msg}\n\nКлик — повторить`);
-    new Notice(`Синхронизация не удалась:\n${msg}`, 15000);
+    // Уведомление — один раз (и всегда по кнопке); пока ошибка повторяется по таймеру — только статус.
+    if (!repeat || reason === "кнопка") new Notice(`Синхронизация не удалась:\n${msg}`, 15000);
     console.error("[vault-sync]", e);
   }
 
@@ -123,6 +154,7 @@ module.exports = class VaultSync extends Plugin {
     this.busy = true;
     this.setStatus("⟳");
     try {
+      await this.dropStaleLock();
       if (await this.inProgress()) {
         await this.git(["rebase", "--abort"]).catch(() => {});
         await this.git(["merge", "--abort"]).catch(() => {});
@@ -136,7 +168,9 @@ module.exports = class VaultSync extends Plugin {
       this.pulled = theirs;
 
       if (mine > 0 && theirs > 0) {
-        if (mine >= BIG_DIVERGENCE) { this.diverged(mine, theirs); return; }
+        const base = await this.git(["merge-base", "HEAD", "origin/main"]).catch(() => "");
+        const baseAge = base ? (Date.now() / 1000 - parseInt(await this.git(["log", "-1", "--format=%ct", base]), 10)) / 86400 : Infinity;
+        if (baseAge > DIVERGED_DAYS) { this.diverged(mine, theirs); return; }
         this.setStatus("⟳ слияние…");
         try {
           await this.git(["rebase", "-q", "origin/main"]);
@@ -153,7 +187,7 @@ module.exports = class VaultSync extends Plugin {
       if (sent > 0) { this.setStatus("⟳ отправка…"); await this.git(["push", "-q", "origin", "HEAD:main"]); }
       this.took = ((Date.now() - t0) / 1000).toFixed(1);
       this.ok(reason, n, sent);
-    } catch (e) { this.warn(e); }
+    } catch (e) { this.warn(e, reason); }
     finally { this.busy = false; }
   }
 
@@ -232,7 +266,7 @@ module.exports = class VaultSync extends Plugin {
 
   // ── закрытие приложения ──
   syncBlocking() {
-    if (!this.settings.syncOnQuit) return;
+    if (!this.settings.syncOnQuit || this.busy) return;   // уже идёт синхронизация — второй git не запускаем
     if (this.problem && this.problem.kind !== "error") return;   // конфликт решим при следующем открытии
     const run = args => execFileSync("git", [...this.identity(), ...args], { cwd: this.cwd, env: this.env, timeout: 20000, stdio: "pipe" }).toString().trim();
     try {
