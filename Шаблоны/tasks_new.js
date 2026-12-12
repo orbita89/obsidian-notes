@@ -1,7 +1,7 @@
 // Templater user script: tp.user.tasks_new(tp, kind) — новая запись системы задач (любой проект).
 // kind: "task" | "bug" | "list" | "ask" | "project".
 // Проект = папка, в которой лежит «Задачи/»: <Проект>/Задачи/Задачи/T-0001 ….md.
-// Шаблоны Шаблоны/Задачи/*.md — однострочные обёртки над этим скриптом.
+// Шаблоны «Шаблоны/Система задач/*.md» — однострочные обёртки над этим скриптом.
 
 const SANITIZE = /[\\/:*?"<>|#^[\]]/g;
 
@@ -246,6 +246,10 @@ await dv.view("Системное/views/backlog", { project: "${root}" })
 
 module.exports = async function tasks_new(tp, kind) {
   const app = tp.app ?? window.app;
+  // Защита: шаблон, запущенный внутри папки шаблонов, не должен превращаться в запись.
+  if (tp.file.path(true).startsWith("Шаблоны/")) {
+    throw new Error("Это файл шаблона — создавайте записи кнопками в бэклоге, а не в папке «Шаблоны»");
+  }
   if (kind === "project") return project(tp, app);
   const root = projectRoot(tp.file.path(true)) ?? await chooseProject(tp, app);
   if (kind === "ask") {

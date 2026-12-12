@@ -48,7 +48,7 @@ const make = (label, tpl, folder) => {
   const b = btns.createEl("button", { text: label });
   b.onclick = async () => {
     if (!T) return new Notice("Нужен включённый плагин Templater");
-    const t = app.vault.getAbstractFileByPath(`Шаблоны/Задачи/${tpl}.md`);
+    const t = app.vault.getAbstractFileByPath(`Шаблоны/Система задач/${tpl}.md`);
     const f = folder ? app.vault.getAbstractFileByPath(folder) : undefined;
     await T.create_new_note_from_template(t, f, undefined, true);
   };
