@@ -1,7 +1,7 @@
 {
   "id": "vault-sync",
   "name": "Vault Sync",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "minAppVersion": "1.5.0",
   "description": "Наш плагин: синхронизация хранилища через git (SSH) при открытии, каждые 5 минут, при закрытии и по кнопке; окно разбора конфликтов.",
   "author": "orbita89",

@@ -47,7 +47,8 @@ module.exports = class VaultSync extends Plugin {
     let named = true;
     try { execFileSync("git", ["config", "user.email"], { cwd: this.cwd, stdio: "pipe" }); execFileSync("git", ["config", "user.name"], { cwd: this.cwd, stdio: "pipe" }); }
     catch { named = false; }
-    return (this.ident = named ? [] : ["-c", `user.name=${HOST}`, "-c", `user.email=vault-sync@${HOST}.local`]);
+    // core.quotepath=off — русские имена файлов как есть, а не \320\227…
+    return (this.ident = ["-c", "core.quotepath=off", ...(named ? [] : ["-c", `user.name=${HOST}`, "-c", `user.email=vault-sync@${HOST}.local`])]);
   }
   git(args) {
     args = [...this.identity(), ...args];
@@ -113,7 +114,7 @@ module.exports = class VaultSync extends Plugin {
           const files = (await this.git(["diff", "--name-only", "--diff-filter=U"]).catch(() => "")).split("\n").filter(Boolean);
           await this.git(["rebase", "--abort"]).catch(() => {});
           if (!files.length) throw e;
-          this.conflict(files); return;
+          this.conflict(await this.describe(files)); return;
         }
       } else if (theirs > 0) {
         await this.git(["merge", "-q", "--ff-only", "origin/main"]);
@@ -125,6 +126,16 @@ module.exports = class VaultSync extends Plugin {
     finally { this.busy = false; }
   }
 
+  // Что произошло с каждым спорным файлом здесь и на GitHub (относительно общей точки).
+  async describe(files) {
+    const base = await this.git(["merge-base", "HEAD", "origin/main"]).catch(() => "");
+    const what = async (ref, f) => {
+      if (!base) return "изменён";
+      const st = (await this.git(["diff", "--name-status", base, ref, "--", f]).catch(() => "")).split("\t")[0];
+      return { A: "создан", D: "удалён", M: "изменён" }[st?.[0]] ?? "изменён";
+    };
+    return Promise.all(files.map(async f => ({ path: f, here: await what("HEAD", f), github: await what("origin/main", f) })));
+  }
   conflict(files) {
     this.problem = { kind: "conflict", files };
     this.setStatus("⚠ конфликт", `Одни и те же места изменены здесь и на GitHub: ${files.length} файл(ов).\nКлик — выбрать, что оставить`);
@@ -217,23 +228,30 @@ class Resolver extends Modal {
       contentEl.createEl("p", { text: `На этом устройстве ${p.mine} коммитов, которых нет на GitHub, а на GitHub ${p.theirs}, которых нет здесь. Так бывает, если устройство долго не синхронизировалось или историю на GitHub переписали.` });
       contentEl.createEl("p", { text: "Обычно правильно взять версию с GitHub. В любом случае проигравшая версия сохранится в резервной ветке backup/… на GitHub." });
     } else {
-      contentEl.createEl("p", { text: "Эти файлы изменены и здесь, и на GitHub в одних и тех же местах. Выбери, какую версию оставить. Остальные изменения сольются сами." });
-      this.choice = Object.fromEntries(p.files.map(f => [f, "mine"]));
+      contentEl.createEl("p", { text: "Эти заметки поменялись и здесь, и на другом устройстве. Выбери, какую версию оставить (название — открыть заметку). Всё остальное уже слито само." });
+      this.choice = Object.fromEntries(p.files.map(f => [f.path, "mine"]));
       const list = contentEl.createDiv();
       const draw = () => {
         list.empty();
         for (const f of p.files) {
-          new Setting(list).setName(f).addDropdown(d => d
-            .addOption("mine", "💻 моя (с этого устройства)")
-            .addOption("github", "☁ с GitHub")
-            .setValue(this.choice[f])
-            .onChange(v => (this.choice[f] = v)));
+          const name = f.path.split("/").pop().replace(/\.md$/, "");
+          const folder = f.path.split("/").slice(0, -1).join(" / ");
+          const row = new Setting(list);
+          const link = row.nameEl.createEl("a", { text: name, href: "#" });
+          link.onclick = e => { e.preventDefault(); this.app.workspace.openLinkText(f.path, "", true); };
+          row.descEl.createEl("div", { text: folder, attr: { style: "opacity:.7" } });
+          row.descEl.createEl("div", { text: `💻 здесь: ${f.here} · ☁ на GitHub: ${f.github}` });
+          row.addDropdown(d => d
+            .addOption("mine", f.here === "удалён" ? "💻 моя — удалить" : "💻 моя версия")
+            .addOption("github", f.github === "удалён" ? "☁ с GitHub — удалить" : "☁ версия с GitHub")
+            .setValue(this.choice[f.path])
+            .onChange(v => (this.choice[f.path] = v)));
         }
       };
       draw();
       new Setting(contentEl)
-        .addButton(b => b.setButtonText("Все — мои").onClick(() => { p.files.forEach(f => (this.choice[f] = "mine")); draw(); }))
-        .addButton(b => b.setButtonText("Все — с GitHub").onClick(() => { p.files.forEach(f => (this.choice[f] = "github")); draw(); }))
+        .addButton(b => b.setButtonText("Все — мои").onClick(() => { p.files.forEach(f => (this.choice[f.path] = "mine")); draw(); }))
+        .addButton(b => b.setButtonText("Все — с GitHub").onClick(() => { p.files.forEach(f => (this.choice[f.path] = "github")); draw(); }))
         .addButton(b => b.setButtonText("Применить").setCta().onClick(() => this.run("files")));
       contentEl.createEl("hr");
       contentEl.createEl("p", { text: "Или целиком:", attr: { style: "color:var(--text-muted)" } });
