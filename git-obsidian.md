@@ -43,6 +43,7 @@ updated: 2026-12-12
 
 ## Новый компьютер
 1. Нужен git и SSH-ключ, добавленный в GitHub. Проверка: `ssh -T git@github.com` отвечает «Hi orbita89!».
+   Желательно задать подпись коммитов: `git config --global user.name "orbita89"` и `git config --global user.email "<почта>"`. Без неё Vault Sync подпишет коммиты именем устройства. SSH — это вход на GitHub, а подпись — «кто изменил», это разные вещи.
 2. `git clone git@github.com:orbita89/obsidian-notes.git "Obsidian Vault"`
 3. Открыть папку в Obsidian → Настройки → Сторонние плагины → «Включить». Дальше всё само.
 

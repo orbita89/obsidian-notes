@@ -40,7 +40,17 @@ module.exports = class VaultSync extends Plugin {
   }
 
   // ── git ──
+  // Подпись коммитов: если на устройстве не задан user.name/user.email — подставляем имя устройства,
+  // чтобы синхронизация не вставала на «Author identity unknown».
+  identity() {
+    if (this.ident) return this.ident;
+    let named = true;
+    try { execFileSync("git", ["config", "user.email"], { cwd: this.cwd, stdio: "pipe" }); execFileSync("git", ["config", "user.name"], { cwd: this.cwd, stdio: "pipe" }); }
+    catch { named = false; }
+    return (this.ident = named ? [] : ["-c", `user.name=${HOST}`, "-c", `user.email=vault-sync@${HOST}.local`]);
+  }
   git(args) {
+    args = [...this.identity(), ...args];
     return new Promise((resolve, reject) =>
       execFile("git", args, { cwd: this.cwd, env: ENV, timeout: 60000, maxBuffer: 20 * 1024 * 1024 }, (err, stdout, stderr) =>
         err ? reject(new Error((stderr || stdout || err.message).trim())) : resolve(stdout.trim())));
@@ -181,7 +191,7 @@ module.exports = class VaultSync extends Plugin {
   // ── закрытие приложения ──
   syncBlocking() {
     if (this.problem && this.problem.kind !== "error") return;   // конфликт решим при следующем открытии
-    const run = args => execFileSync("git", args, { cwd: this.cwd, env: ENV, timeout: 20000, stdio: "pipe" }).toString().trim();
+    const run = args => execFileSync("git", [...this.identity(), ...args], { cwd: this.cwd, env: ENV, timeout: 20000, stdio: "pipe" }).toString().trim();
     try {
       run(["add", "-A"]);
       if (run(["status", "--porcelain"])) run(["commit", "-q", "-m", `${HOST} ${new Date().toLocaleString("ru-RU")} (закрытие)`]);
