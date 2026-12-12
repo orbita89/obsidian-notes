@@ -208,6 +208,12 @@ type: deploy
 status: planned
 repos: [${repos.join(", ")}]
 release: release/${today}
+# true — важный релиз: ИИ напишет «что нового» для пользователей. Обычно false.
+release_notes: false
+# true — срочный деплой одной задачи (P1-баг), коротким путём.
+hotfix: false
+# Заполняет ИИ при проверке: пусто = конфликтов нет.
+conflicts:
 tasks:
 ${tasks.map(f => `  - "[[${f.basename}]]"`).join("\n")}
 created: ${today}
