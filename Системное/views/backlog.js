@@ -12,7 +12,11 @@ const pages = dv.pages().where(p => inDir(p, "/Задачи/Задачи/") || i
 const recs = pages.filter(p => p.file.path.includes("/Задачи/Задачи/"));
 const lists = pages.filter(p => p.file.path.includes("/Задачи/Списки/"));
 const deploys = pages.filter(p => p.file.path.includes("/Задачи/Деплои/"));
-const closed = p => p.status === "done" || p.status === "cancelled";
+// done = завершена (с кодом — ждёт деплоя), deployed = выкачена на прод.
+const hasCode = p => [].concat(p.repos ?? []).length > 0;
+const awaitingDeploy = p => p.status === "done" && hasCode(p);
+const closed = p => ["done", "deployed", "cancelled"].includes(p.status);
+const archived = p => closed(p) && !awaitingDeploy(p);
 const open = recs.filter(p => !closed(p));
 const prio = p => String(p.priority ?? "P9");
 const byPrio = (a, b) => prio(a).localeCompare(prio(b)) || String(b.updated ?? "").localeCompare(String(a.updated ?? ""));
@@ -25,13 +29,14 @@ const tabs = [
   { key: "bugs", label: "🐞 Баги", rows: open.filter(p => p.type === "bug").sort(byPrio) },
   { key: "ai", label: "🤖 Для ИИ", rows: open.filter(p => p.status === "todo" && p.executor === "ai").sort(byPrio) },
   { key: "human", label: "🧑 Нужен человек", rows: open.filter(p => p.executor && p.executor !== "ai").sort(byPrio) },
-  { key: "ready", label: "🚀 К деплою", rows: open.filter(p => p.status === "ready").sort(byPrio) },
+  { key: "ready", label: "🟢 Готово к деплою", rows: recs.filter(awaitingDeploy).sort(byDone) },
   { key: "deploys", label: "🚀 Деплои", rows: [...deploys].sort((a, b) => String(b.file.name).localeCompare(String(a.file.name))), isDeploy: true },
   { key: "lists", label: "📋 Списки", rows: [...lists].sort((a, b) => String(b.created ?? "").localeCompare(String(a.created ?? ""))), isList: true },
-  { key: "done", label: "📦 Завершённые", rows: recs.filter(closed).sort(byDone), isDone: true },
+  // Архив: выкаченные, отменённые и завершённые без кода. Растёт бесконечно — поэтому лимит + «Показать все».
+  { key: "done", label: "📦 Архив", rows: recs.filter(archived).sort(byDone), isDone: true },
 ];
 
-const STATUS = { ready: "🟢 к деплою", planned: "📝 план", approved: "👍 одобрен", "rolled-back": "↩ откат", todo: "⚪ todo", "in-progress": "🔵 в работе", review: "🟣 проверка", blocked: "🔴 blocked", done: "✅ done", cancelled: "⚫ отменена", new: "🆕 новый", "разобран": "🗂 разобран" };
+const STATUS = { deployed: "🚀 выкачена", planned: "📝 план", "rolled-back": "↩ откат", todo: "⚪ todo", "in-progress": "🔵 в работе", review: "🟣 проверка", blocked: "🔴 blocked", done: "✅ готова", cancelled: "⚫ отменена", new: "🆕 новый", "разобран": "🗂 разобран" };
 const WHO = { ai: "🤖", "ai+human": "🤖+🧑", human: "🧑" };
 
 const root = dv.container.createDiv();
@@ -56,7 +61,7 @@ if (!project) make("➕ Новый проект", "Новый проект", nul
 
 root.createEl("div", {
   text: `Открыто: ${open.filter(p => p.type === "task").length} задач, ${open.filter(p => p.type === "bug").length} багов · ` +
-    `🤖 ждут ИИ: ${tabs[3].rows.length} · 🧑 ждут человека: ${tabs[4].rows.length} · закрыто: ${recs.length - open.length}`,
+    `🤖 ждут ИИ: ${tabs[3].rows.length} · 🧑 ждут человека: ${tabs[4].rows.length} · 🟢 к деплою: ${tabs[5].rows.length} · 🚀 выкачено: ${recs.filter(p => p.status === "deployed").length}`,
   attr: { style: "color:var(--text-muted);margin-bottom:.5rem" },
 });
 
@@ -84,7 +89,7 @@ function render() {
   if (!tab.rows.length) { body.createEl("p", { text: "Пусто.", attr: { style: "color:var(--text-muted)" } }); return; }
   const cols = tab.isDeploy ? ["Деплой", "Статус", "Задачи", "Выкачен"]
     : tab.isList ? ["Список", "Статус", "Задач", "Создан"]
-    : tab.isDone ? ["Запись", "Тип", "Итог", "Закрыта"]
+    : tab.isDone ? ["Запись", "Тип", "Итог", "Деплой", "Дата"]
     : ["Запись", "Статус", "Кто", "P", "Обновлена"];
   if (!project) cols.splice(1, 0, "Проект");
   const table = body.createEl("table", { cls: "dataview table-view-table" });
@@ -101,7 +106,8 @@ function render() {
       : tab.isList
       ? [STATUS[p.status] ?? p.status ?? "", String(recs.filter(r => String(r.source ?? "").includes(p.file.name)).length), String(p.created ?? "")]
       : tab.isDone
-        ? [p.type === "bug" ? "🐞" : "✅", STATUS[p.status] ?? p.status, String(p.done ?? p.updated ?? "")]
+        ? [p.type === "bug" ? "🐞" : "✅", STATUS[p.status] ?? p.status,
+           String(p.deploy?.path ?? p.deploy ?? "").split("/").pop().split(" ")[0].replace(/[\[\]"]/g, ""), String(p.done ?? p.updated ?? "")]
         : [STATUS[p.status] ?? p.status ?? "", WHO[p.executor] ?? p.executor ?? "", p.priority ?? "", String(p.updated ?? "")];
     cells.forEach(c => tr.createEl("td", { text: c }));
   }
