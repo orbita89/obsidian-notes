@@ -9,7 +9,7 @@
 //      клик открывает окно: по каждому файлу «моя / с GitHub» или «всё целиком» (с резервной веткой).
 // Прочие ошибки (сеть, ключ, доступ) — только предупреждение с текстом ошибки.
 const { Plugin, Notice, Modal, Setting, PluginSettingTab } = require("obsidian");
-const { execFile, execFileSync } = require("child_process");
+const { execFile, execFileSync, spawn } = require("child_process");
 const os = require("os");
 
 const path = require("path");
@@ -22,13 +22,31 @@ const STALE_LOCK_MIN = 10;     // index.lock старше — брошен уп�
 const DEFAULTS = { intervalMin: 5, syncOnOpen: true, syncOnQuit: true, notifyManual: true, fastSsh: true };
 // Каждое SSH-подключение к GitHub — 4–5 с. Быстрое соединение (ControlMaster) держит одно подключение
 // 15 минут и переиспользует его: повторные fetch/push — доли секунды. На Windows OpenSSH так не умеет.
+// Важно: фоновое соединение (ControlPersist) нельзя создавать из git — оно унаследует вывод git,
+// и git «висит», пока соединение живо (было в 1.3: «Command failed» по таймауту).
+// Поэтому соединение поднимает ensureMaster() отдельным процессом без вывода, а git только
+// пользуется им (ControlMaster=no); нет соединения — git подключается обычным образом.
+const CTL = path.join(os.tmpdir(), "vault-sync-%C");
+const SSH_BASE = ["-o", "BatchMode=yes", "-o", "ConnectTimeout=15"];
+const canFast = fast => fast && process.platform !== "win32";
 function gitEnv(fast) {
-  let ssh = "ssh -o BatchMode=yes -o ConnectTimeout=15";
-  if (fast && process.platform !== "win32") {
-    ssh += ` -o ControlMaster=auto -o ControlPersist=15m -o ControlPath=${path.join(os.tmpdir(), "vault-sync-%C")}`;
-  }
+  let ssh = "ssh " + SSH_BASE.join(" ");
+  if (canFast(fast)) ssh += ` -o ControlMaster=no -o ControlPath=${CTL}`;
   return { ...process.env, GIT_TERMINAL_PROMPT: "0", GIT_SSH_COMMAND: ssh };
 }
+// ssh-хост из адреса origin: git@github.com:user/repo.git → git@github.com
+function sshTarget(url) {
+  const m = url.match(/^ssh:\/\/([^/]+)/) || url.match(/^([^@\s]+@[^:\s]+):/);
+  return m ? m[1] : null;
+}
+// Запуск без вывода: ждём только выхода процесса.
+const quiet = (args, ms) => new Promise(res => {
+  const p = spawn("ssh", args, { stdio: "ignore", detached: true });
+  const t = setTimeout(() => { try { p.kill(); } catch {} res(1); }, ms);
+  p.on("exit", c => { clearTimeout(t); res(c ?? 1); });
+  p.on("error", () => { clearTimeout(t); res(1); });
+  p.unref();
+});
 const HOST = os.hostname();
 const stamp = () => new Date().toISOString().slice(0, 16).replace(/[-:T]/g, "");
 const time = () => new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
@@ -68,6 +86,16 @@ module.exports = class VaultSync extends Plugin {
     this.startTimer();
   }
 
+  // Поднять фоновое SSH-соединение к GitHub, если его ещё нет (живёт 15 мин после последнего использования).
+  async ensureMaster() {
+    if (!canFast(this.settings.fastSsh)) return;
+    if (!this.target) this.target = sshTarget(await this.git(["remote", "get-url", "origin"]).catch(() => "")) || "none";
+    if (this.target === "none") return;
+    const ctl = ["-o", `ControlPath=${CTL}`];
+    if (await quiet([...ctl, "-O", "check", this.target], 5000) === 0) return;
+    await quiet([...SSH_BASE, ...ctl, "-o", "ControlMaster=yes", "-o", "ControlPersist=15m", "-f", "-N", this.target], 20000);
+  }
+
   // ── git ──
   // Подпись коммитов: если на устройстве не задан user.name/user.email — подставляем имя устройства,
   // чтобы синхронизация не вставала на «Author identity unknown».
@@ -83,7 +111,9 @@ module.exports = class VaultSync extends Plugin {
     args = [...this.identity(), ...args];
     return new Promise((resolve, reject) =>
       execFile("git", args, { cwd: this.cwd, env: this.env, timeout: 60000, maxBuffer: 20 * 1024 * 1024 }, (err, stdout, stderr) =>
-        err ? reject(new Error((stderr || stdout || err.message).trim())) : resolve(stdout.trim())));
+        err ? reject(new Error(err.killed && !stderr
+          ? `GitHub не ответил за 60 с (git ${args.filter(a => !a.startsWith("-") && !a.includes("=")).slice(0, 2).join(" ")}). Проверь интернет.`
+          : (stderr || stdout || err.message).trim())) : resolve(stdout.trim())));
   }
   async count(range) { return parseInt(await this.git(["rev-list", "--count", range]), 10) || 0; }
   async commitAll() {
@@ -162,6 +192,7 @@ module.exports = class VaultSync extends Plugin {
       const t0 = Date.now();
       const n = await this.commitAll();                 // мгновенно; коммит — только если что-то менялось
       this.setStatus("⟳ GitHub…");
+      await this.ensureMaster();
       await this.git(["fetch", "-q", "origin", "main"]); // одно обращение к GitHub
       const mine = await this.count("origin/main..HEAD");
       const theirs = await this.count("HEAD..origin/main");
