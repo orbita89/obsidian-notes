@@ -1,114 +1,238 @@
 // Vault Sync — синхронизация хранилища Obsidian через системный git (SSH-ключ устройства).
-//   • при открытии: pull (подтянуть актуальное);
-//   • каждые 5 минут и по кнопке: commit → pull --rebase → push;
-//   • при закрытии: то же, блокирующе (до 20 с).
-// Конфликт в одном и том же месте: побеждает версия этого устройства (rebase -X theirs),
-// другая остаётся в истории git. Ошибки — в строке состояния и уведомлении.
-const { Plugin, Notice } = require("obsidian");
+// Наш плагин (orbita89): при открытии, каждые 5 минут, при закрытии и по кнопке 🔄.
+//
+// Как идёт синхронизация:
+//   1. commit всех изменений этого устройства;
+//   2. fetch; если GitHub не ушёл вперёд — push; если вперёд ушёл только GitHub — fast-forward;
+//   3. если ушли оба — rebase; без конфликтов → push;
+//   4. конфликт или сильное расхождение — ничего не трогаем, статус «⚠ конфликт»,
+//      клик открывает окно: по каждому файлу «моя / с GitHub» или «всё целиком» (с резервной веткой).
+// Прочие ошибки (сеть, ключ, доступ) — только предупреждение с текстом ошибки.
+const { Plugin, Notice, Modal, Setting } = require("obsidian");
 const { execFile, execFileSync } = require("child_process");
 const os = require("os");
 
 const INTERVAL_MIN = 5;
+const BIG_DIVERGENCE = 30;   // столько своих коммитов, которых нет на GitHub, = «устройство сильно разошлось»
 const ENV = { ...process.env, GIT_TERMINAL_PROMPT: "0", GIT_SSH_COMMAND: "ssh -o BatchMode=yes -o ConnectTimeout=10" };
+const HOST = os.hostname();
+const stamp = () => new Date().toISOString().slice(0, 16).replace(/[-:T]/g, "");
+const time = () => new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
 
 module.exports = class VaultSync extends Plugin {
   async onload() {
     this.cwd = this.app.vault.adapter.basePath;
     this.busy = false;
-
+    this.problem = null;   // { kind: "conflict" | "diverged" | "error", ... }
 
     this.status = this.addStatusBarItem();
     this.status.style.cursor = "pointer";
-    this.status.onclick = () => this.sync("кнопка");
+    this.status.onclick = () => (this.problem && this.problem.kind !== "error" ? this.openResolver() : this.sync("кнопка"));
     this.setStatus("…");
 
     this.addRibbonIcon("refresh-cw", "Синхронизировать хранилище (git)", () => this.sync("кнопка"));
     this.addCommand({ id: "sync-now", name: "Синхронизировать сейчас", callback: () => this.sync("кнопка") });
-    this.addCommand({ id: "pull-now", name: "Только подтянуть (pull)", callback: () => this.pull(true) });
+    this.addCommand({ id: "resolve", name: "Разобрать конфликт", callback: () => this.openResolver() });
 
-    // Сразу после открытия — подтянуть актуальное, до того как начнутся правки.
-    // Сразу после открытия — подтянуть актуальное, до того как начнутся правки.
-    this.app.workspace.onLayoutReady(() => this.pull(false));
+    this.app.workspace.onLayoutReady(() => this.sync("открытие"));
     this.registerInterval(window.setInterval(() => this.sync("таймер"), INTERVAL_MIN * 60 * 1000));
-
-    // Закрытие приложения: блокирующая синхронизация, чтобы успеть до выхода.
     this.registerEvent(this.app.workspace.on("quit", () => this.syncBlocking()));
   }
 
+  // ── git ──
   git(args) {
     return new Promise((resolve, reject) =>
-      execFile("git", args, { cwd: this.cwd, env: ENV, timeout: 60000, maxBuffer: 10 * 1024 * 1024 }, (err, stdout, stderr) =>
+      execFile("git", args, { cwd: this.cwd, env: ENV, timeout: 60000, maxBuffer: 20 * 1024 * 1024 }, (err, stdout, stderr) =>
         err ? reject(new Error((stderr || stdout || err.message).trim())) : resolve(stdout.trim())));
   }
-
-  setStatus(text, title) {
-    this.status.setText(`git ${text}`);
-    this.status.setAttr("title", title ?? "Клик — синхронизировать сейчас");
-  }
-
-  fail(step, e) {
-    const msg = String(e.message || e).split("\n").slice(0, 6).join("\n");
-    this.setStatus("⚠ ошибка", `${step}: ${msg}\nКлик — повторить`);
-    new Notice(`Синхронизация: ошибка (${step})\n${msg}`, 15000);
-    console.error("[vault-sync]", step, e);
-  }
-
+  async count(range) { return parseInt(await this.git(["rev-list", "--count", range]), 10) || 0; }
   async commitAll() {
     await this.git(["add", "-A"]);
     const changed = await this.git(["status", "--porcelain"]);
     if (!changed) return 0;
     const n = changed.split("\n").length;
-    await this.git(["commit", "-q", "-m", `${os.hostname()} ${new Date().toLocaleString("ru-RU")} (${n})`]);
+    await this.git(["commit", "-q", "-m", `${HOST} ${new Date().toLocaleString("ru-RU")} (${n})`]);
     return n;
   }
-
-  async pullRebase() {
-    try {
-      await this.git(["pull", "--rebase", "--autostash", "-X", "theirs", "origin", "main"]);
-    } catch (e) {
-      // Застрявший rebase не оставляем: откатываем и сообщаем.
-      await this.git(["rebase", "--abort"]).catch(() => {});
-      throw e;
-    }
+  async inProgress() {
+    const fs = require("fs"), path = require("path");
+    const gd = await this.git(["rev-parse", "--git-dir"]);
+    const dir = path.isAbsolute(gd) ? gd : path.join(this.cwd, gd);
+    return ["rebase-merge", "rebase-apply", "MERGE_HEAD"].some(f => fs.existsSync(path.join(dir, f)));
   }
 
-  async pull(loud) {
-    if (this.busy) return;
-    this.busy = true;
-    this.setStatus("⟳ pull");
-    try {
-      await this.commitAll();          // незакоммиченное не мешает rebase
-      await this.pullRebase();
-      this.setStatus(`✓ ${new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })}`);
-      if (loud) new Notice("Хранилище обновлено");
-    } catch (e) { this.fail("pull", e); }
-    finally { this.busy = false; }
+  // ── статус ──
+  setStatus(text, title) {
+    this.status.setText(`git ${text}`);
+    this.status.setAttr("title", title ?? "Клик — синхронизировать сейчас");
+  }
+  ok(reason, n, sent) {
+    this.problem = null;
+    this.setStatus(`✓ ${time()}`, `Синхронизировано (${reason}): изменений ${n}, отправлено коммитов ${sent}. Клик — ещё раз`);
+    if (reason === "кнопка") new Notice(`Синхронизировано: изменений ${n}, отправлено ${sent}`);
+  }
+  warn(e) {
+    const msg = String(e.message || e).split("\n").slice(0, 8).join("\n");
+    this.problem = { kind: "error", msg };
+    this.setStatus("⚠ ошибка", `${msg}\n\nКлик — повторить`);
+    new Notice(`Синхронизация не удалась:\n${msg}`, 15000);
+    console.error("[vault-sync]", e);
   }
 
+  // ── синхронизация ──
   async sync(reason) {
     if (this.busy) return;
+    if (this.problem && this.problem.kind !== "error" && reason !== "кнопка") return;   // ждём решения человека
     this.busy = true;
     this.setStatus("⟳");
     try {
+      if (await this.inProgress()) {
+        await this.git(["rebase", "--abort"]).catch(() => {});
+        await this.git(["merge", "--abort"]).catch(() => {});
+      }
       const n = await this.commitAll();
-      await this.pullRebase();
-      const ahead = await this.git(["rev-list", "--count", "origin/main..HEAD"]);
-      if (ahead !== "0") await this.git(["push", "-q", "origin", "HEAD:main"]);
-      this.setStatus(`✓ ${new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })}`,
-        `Последняя синхронизация (${reason}): изменений ${n}, отправлено коммитов ${ahead}`);
-      if (reason === "кнопка") new Notice(`Синхронизировано: изменений ${n}, отправлено ${ahead}`);
-    } catch (e) { this.fail("sync", e); }
+      await this.git(["fetch", "-q", "origin", "main"]);
+      const mine = await this.count("origin/main..HEAD");
+      const theirs = await this.count("HEAD..origin/main");
+
+      if (mine > 0 && theirs > 0) {
+        if (mine >= BIG_DIVERGENCE) { this.diverged(mine, theirs); return; }
+        try {
+          await this.git(["rebase", "-q", "origin/main"]);
+        } catch (e) {
+          const files = (await this.git(["diff", "--name-only", "--diff-filter=U"]).catch(() => "")).split("\n").filter(Boolean);
+          await this.git(["rebase", "--abort"]).catch(() => {});
+          if (!files.length) throw e;
+          this.conflict(files); return;
+        }
+      } else if (theirs > 0) {
+        await this.git(["merge", "-q", "--ff-only", "origin/main"]);
+      }
+      const sent = await this.count("origin/main..HEAD");
+      if (sent > 0) await this.git(["push", "-q", "origin", "HEAD:main"]);
+      this.ok(reason, n, sent);
+    } catch (e) { this.warn(e); }
     finally { this.busy = false; }
   }
 
+  conflict(files) {
+    this.problem = { kind: "conflict", files };
+    this.setStatus("⚠ конфликт", `Одни и те же места изменены здесь и на GitHub: ${files.length} файл(ов).\nКлик — выбрать, что оставить`);
+    new Notice(`Синхронизация: конфликт в ${files.length} файл(ах). Кликни «git ⚠ конфликт» внизу, чтобы выбрать.`, 15000);
+  }
+  diverged(mine, theirs) {
+    this.problem = { kind: "diverged", mine, theirs };
+    this.setStatus("⚠ расхождение", `Это устройство сильно разошлось с GitHub: здесь ${mine} своих коммитов, там ${theirs}.\nКлик — выбрать версию`);
+    new Notice("Синхронизация: это устройство сильно разошлось с GitHub. Кликни «git ⚠ расхождение» внизу.", 15000);
+  }
+  openResolver() {
+    if (!this.problem || this.problem.kind === "error") return this.sync("кнопка");
+    new Resolver(this.app, this).open();
+  }
+
+  // ── решения ──
+  async backupBranch(ref, side) {
+    const name = `backup/${side}-${HOST}-${stamp()}`;
+    await this.git(["push", "-q", "origin", `${ref}:refs/heads/${name}`]);
+    return name;
+  }
+  async takeAllGithub() {
+    await this.commitAll();
+    const b = await this.backupBranch("HEAD", "local");
+    await this.git(["reset", "-q", "--hard", "origin/main"]);
+    return `Взята версия с GitHub. Прежнее с этого устройства — в ветке ${b}.`;
+  }
+  async keepAllMine() {
+    await this.git(["fetch", "-q", "origin", "main"]);
+    const b = await this.backupBranch("origin/main", "github");
+    await this.git(["push", "-q", "--force-with-lease=main:origin/main", "origin", "HEAD:main"]);
+    return `GitHub перезаписан версией этого устройства. Прежняя с GitHub — в ветке ${b}.`;
+  }
+  // По файлам: merge (один шаг), в каждом спорном файле — выбранная сторона. ours = это устройство.
+  async resolveFiles(choice) {
+    try { await this.git(["merge", "--no-edit", "-q", "origin/main"]); return "Слито без конфликтов."; }
+    catch {}
+    const files = (await this.git(["diff", "--name-only", "--diff-filter=U"])).split("\n").filter(Boolean);
+    for (const f of files) {
+      const side = choice?.[f] === "github" ? "--theirs" : "--ours";
+      try { await this.git(["checkout", side, "--", f]); await this.git(["add", "--", f]); }
+      catch { await this.git(["rm", "-q", "--", f]); }     // на выбранной стороне файл удалён
+    }
+    await this.git(["commit", "-q", "--no-edit"]);
+    return `Конфликт разобран: ${files.length} файл(ов).`;
+  }
+  async apply(action, choice) {
+    this.busy = true;
+    this.setStatus("⟳");
+    try {
+      const msg = action === "github" ? await this.takeAllGithub()
+        : action === "mine" ? await this.keepAllMine()
+        : await this.resolveFiles(choice);
+      if (action === "files") await this.git(["push", "-q", "origin", "HEAD:main"]);
+      this.problem = null;
+      this.setStatus(`✓ ${time()}`, msg);
+      new Notice(msg, 10000);
+    } catch (e) {
+      await this.git(["merge", "--abort"]).catch(() => {});
+      this.warn(e);
+    } finally { this.busy = false; }
+  }
+
+  // ── закрытие приложения ──
   syncBlocking() {
+    if (this.problem && this.problem.kind !== "error") return;   // конфликт решим при следующем открытии
     const run = args => execFileSync("git", args, { cwd: this.cwd, env: ENV, timeout: 20000, stdio: "pipe" }).toString().trim();
     try {
       run(["add", "-A"]);
-      if (run(["status", "--porcelain"])) run(["commit", "-q", "-m", `${os.hostname()} ${new Date().toLocaleString("ru-RU")} (закрытие)`]);
-      try { run(["pull", "--rebase", "--autostash", "-X", "theirs", "origin", "main"]); }
-      catch (e) { try { run(["rebase", "--abort"]); } catch {} }
-      run(["push", "-q", "origin", "HEAD:main"]);
-    } catch (e) { console.error("[vault-sync] quit", e); }   // при выходе показать некому; следующий запуск догонит
+      if (run(["status", "--porcelain"])) run(["commit", "-q", "-m", `${HOST} ${new Date().toLocaleString("ru-RU")} (закрытие)`]);
+      run(["fetch", "-q", "origin", "main"]);
+      if (run(["rev-list", "--count", "HEAD..origin/main"]) === "0") run(["push", "-q", "origin", "HEAD:main"]);
+      else {
+        try { run(["rebase", "-q", "origin/main"]); run(["push", "-q", "origin", "HEAD:main"]); }
+        catch { try { run(["rebase", "--abort"]); } catch {} }   // конфликт — разберём при следующем открытии
+      }
+    } catch (e) { console.error("[vault-sync] quit", e); }
   }
 };
+
+// ── Окно разбора ──
+class Resolver extends Modal {
+  constructor(app, plugin) { super(app); this.plugin = plugin; }
+  onOpen() {
+    const { contentEl } = this;
+    const p = this.plugin.problem;
+    contentEl.createEl("h2", { text: p.kind === "diverged" ? "Устройство разошлось с GitHub" : "Конфликт синхронизации" });
+
+    if (p.kind === "diverged") {
+      contentEl.createEl("p", { text: `На этом устройстве ${p.mine} коммитов, которых нет на GitHub, а на GitHub ${p.theirs}, которых нет здесь. Так бывает, если устройство долго не синхронизировалось или историю на GitHub переписали.` });
+      contentEl.createEl("p", { text: "Обычно правильно взять версию с GitHub. В любом случае проигравшая версия сохранится в резервной ветке backup/… на GitHub." });
+    } else {
+      contentEl.createEl("p", { text: "Эти файлы изменены и здесь, и на GitHub в одних и тех же местах. Выбери, какую версию оставить. Остальные изменения сольются сами." });
+      this.choice = Object.fromEntries(p.files.map(f => [f, "mine"]));
+      const list = contentEl.createDiv();
+      const draw = () => {
+        list.empty();
+        for (const f of p.files) {
+          new Setting(list).setName(f).addDropdown(d => d
+            .addOption("mine", "💻 моя (с этого устройства)")
+            .addOption("github", "☁ с GitHub")
+            .setValue(this.choice[f])
+            .onChange(v => (this.choice[f] = v)));
+        }
+      };
+      draw();
+      new Setting(contentEl)
+        .addButton(b => b.setButtonText("Все — мои").onClick(() => { p.files.forEach(f => (this.choice[f] = "mine")); draw(); }))
+        .addButton(b => b.setButtonText("Все — с GitHub").onClick(() => { p.files.forEach(f => (this.choice[f] = "github")); draw(); }))
+        .addButton(b => b.setButtonText("Применить").setCta().onClick(() => this.run("files")));
+      contentEl.createEl("hr");
+      contentEl.createEl("p", { text: "Или целиком:", attr: { style: "color:var(--text-muted)" } });
+    }
+    new Setting(contentEl)
+      .setDesc("Резервная копия проигравшей версии сохранится в ветке backup/… на GitHub.")
+      .addButton(b => { b.setButtonText("☁ Взять всё с GitHub").onClick(() => this.run("github")); if (p.kind === "diverged") b.setCta(); })
+      .addButton(b => b.setButtonText("💻 Оставить всё моё").setWarning().onClick(() => this.run("mine")));
+  }
+  run(action) { this.close(); this.plugin.apply(action, this.choice); }
+  onClose() { this.contentEl.empty(); }
+}
