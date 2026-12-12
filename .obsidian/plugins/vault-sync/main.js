@@ -108,11 +108,15 @@ module.exports = class VaultSync extends Plugin {
     } catch {}
   }
   // Файлы больше MAX_FILE_MB не отправляем: дописываем в .gitignore и предупреждаем.
+  bigFiles(changed) {
+    const fs = require("fs");
+    return changed.split("\n").filter(l => l && !l.startsWith(" D") && !l.startsWith("D "))
+      .map(l => l.slice(3).replace(/^"|"$/g, "").split(" -> ").pop())
+      .filter(f => { try { return fs.statSync(path.join(this.cwd, f)).size > MAX_FILE_MB * 1048576; } catch { return false; } });
+  }
   async skipBigFiles(changed) {
     const fs = require("fs");
-    const big = changed.split("\n").filter(l => !l.startsWith(" D") && !l.startsWith("D ")).map(l => l.slice(3).replace(/^"|"$/g, "")).filter(f => {
-      try { return fs.statSync(path.join(this.cwd, f)).size > MAX_FILE_MB * 1048576; } catch { return false; }
-    });
+    const big = this.bigFiles(changed);
     if (!big.length) return;
     fs.appendFileSync(path.join(this.cwd, ".gitignore"), `\n# Больше ${MAX_FILE_MB} МБ — не синхронизируется (Vault Sync ${new Date().toLocaleDateString("ru-RU")})\n` + big.map(f => "/" + f).join("\n") + "\n");
     new Notice(`Не синхронизируется (больше ${MAX_FILE_MB} МБ, остаётся только на этом устройстве):\n${big.join("\n")}`, 20000);
@@ -158,6 +162,8 @@ module.exports = class VaultSync extends Plugin {
         await this.git(["rebase", "--abort"]).catch(() => {});
         await this.git(["merge", "--abort"]).catch(() => {});
       }
+      const branch = await this.git(["rev-parse", "--abbrev-ref", "HEAD"]);
+      if (branch !== "main") throw new Error(`В хранилище открыта ветка «${branch}», а синхронизируется только main. Переключи обратно: git switch main`);
       const t0 = Date.now();
       const n = await this.commitAll();                 // мгновенно; коммит — только если что-то менялось
       this.setStatus("⟳ GitHub…");
@@ -186,7 +192,14 @@ module.exports = class VaultSync extends Plugin {
       if (sent > 0) { this.setStatus("⟳ отправка…"); await this.git(["push", "-q", "origin", "HEAD:main"]); }
       this.took = ((Date.now() - t0) / 1000).toFixed(1);
       this.ok(reason, n, sent);
-    } catch (e) { this.warn(e, reason); }
+    } catch (e) {
+      // Другое устройство успело отправить между нашими fetch и push — просто повторить один раз.
+      if (/rejected|fetch first|non-fast-forward/i.test(e.message) && !this.retrying) {
+        this.busy = false; this.retrying = true;
+        try { return await this.sync(reason); } finally { this.retrying = false; }
+      }
+      this.warn(e, reason);
+    }
     finally { this.busy = false; }
   }
 
@@ -269,6 +282,11 @@ module.exports = class VaultSync extends Plugin {
     if (this.problem && this.problem.kind !== "error") return;   // конфликт решим при следующем открытии
     const run = args => execFileSync("git", [...this.identity(), ...args], { cwd: this.cwd, env: this.env, timeout: 20000, stdio: "pipe" }).toString().trim();
     try {
+      if (run(["rev-parse", "--abbrev-ref", "HEAD"]) !== "main") return;
+      const changed = run(["status", "--porcelain", "-uall"]);
+      if (!changed && run(["rev-list", "--count", "origin/main..HEAD"]) === "0") return;   // нечего отправлять — не тратим время на GitHub
+      const big = this.bigFiles(changed);
+      if (big.length) require("fs").appendFileSync(path.join(this.cwd, ".gitignore"), `\n# Больше ${MAX_FILE_MB} МБ — не синхронизируется (Vault Sync)\n` + big.map(f => "/" + f).join("\n") + "\n");
       run(["add", "-A"]);
       if (run(["status", "--porcelain"])) run(["commit", "-q", "-m", `${HOST} ${new Date().toLocaleString("ru-RU")} (закрытие)`]);
       run(["fetch", "-q", "origin", "main"]);
