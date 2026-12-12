@@ -25,6 +25,17 @@
     "TQ_show_tree": "checkbox",
     "TQ_show_urgency": "checkbox",
     "важное": "text",
-    "date": "date"
+    "date": "date",
+    "id": "text",
+    "type": "text",
+    "status": "text",
+    "executor": "text",
+    "priority": "text",
+    "area": "text",
+    "created": "date",
+    "updated": "date",
+    "done": "date",
+    "source": "text",
+    "parent": "text"
   }
 }

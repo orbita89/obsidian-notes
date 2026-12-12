@@ -1,0 +1,165 @@
+filters:
+  or:
+    - file.path.contains("/Задачи/Задачи/")
+    - file.path.contains("/Задачи/Списки/")
+properties:
+  note.project:
+    displayName: Проект
+  note.status:
+    displayName: Статус
+  note.executor:
+    displayName: Кто
+  note.priority:
+    displayName: P
+  note.type:
+    displayName: Тип
+  note.area:
+    displayName: Область
+  note.updated:
+    displayName: Обновлена
+  note.created:
+    displayName: Создана
+  note.done:
+    displayName: Закрыта
+  note.source:
+    displayName: Из списка
+  note.parent:
+    displayName: Родитель
+views:
+  - type: table
+    name: Все записи
+    order:
+      - file.name
+      - project
+      - type
+      - status
+      - executor
+      - priority
+      - area
+      - updated
+    sort:
+      - property: updated
+        direction: DESC
+  - type: table
+    name: В работе
+    filters:
+      or:
+        - status == "in-progress"
+        - status == "review"
+        - status == "blocked"
+    order:
+      - file.name
+      - project
+      - status
+      - executor
+      - priority
+      - area
+      - updated
+    sort: []
+  - type: table
+    name: Задачи
+    filters:
+      and:
+        - type == "task"
+        - status != "done"
+        - status != "cancelled"
+    order:
+      - file.name
+      - project
+      - status
+      - executor
+      - priority
+      - area
+      - updated
+      - file.backlinks
+      - source
+      - parent
+    sort:
+      - property: area
+        direction: ASC
+      - property: priority
+        direction: ASC
+  - type: table
+    name: Баги
+    filters:
+      and:
+        - type == "bug"
+        - status != "done"
+        - status != "cancelled"
+    order:
+      - file.name
+      - project
+      - status
+      - executor
+      - priority
+      - area
+      - updated
+    sort:
+      - property: priority
+        direction: ASC
+  - type: table
+    name: Для ИИ
+    filters:
+      and:
+        - status == "todo"
+        - executor == "ai"
+        - type != "list"
+    order:
+      - file.name
+      - project
+      - type
+      - priority
+      - area
+    sort:
+      - property: priority
+        direction: ASC
+  - type: table
+    name: Нужен человек
+    filters:
+      and:
+        - executor != "ai"
+        - type != "list"
+        - status != "done"
+        - status != "cancelled"
+    order:
+      - file.name
+      - project
+      - type
+      - executor
+      - status
+      - priority
+  - type: table
+    name: Списки задач
+    filters:
+      and:
+        - type == "list"
+    order:
+      - file.name
+      - project
+      - status
+      - created
+      - file.backlinks
+    sort:
+      - property: file.backlinks
+        direction: ASC
+      - property: created
+        direction: DESC
+  - type: table
+    name: Завершённые
+    filters:
+      and:
+        - type != "list"
+        - or:
+            - status == "done"
+            - status == "cancelled"
+    order:
+      - file.name
+      - project
+      - type
+      - status
+      - done
+      - area
+      - executor
+    sort:
+      - property: done
+        direction: DESC
