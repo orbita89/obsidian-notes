@@ -21,19 +21,22 @@ const open = recs.filter(p => !closed(p));
 const prio = p => String(p.priority ?? "P9");
 const byPrio = (a, b) => prio(a).localeCompare(prio(b)) || String(b.updated ?? "").localeCompare(String(a.updated ?? ""));
 const byDone = (a, b) => String(b.done ?? b.updated ?? "").localeCompare(String(a.done ?? a.updated ?? ""));
+// Даты: Dataview отдаёт DateTime — показываем как 12.12.2026.
+const d = v => (v && v.toFormat ? v.toFormat("dd.MM.yyyy") : String(v ?? ""));
 const projOf = p => p.project ?? p.file.path.split("/Задачи/")[0];
 
 const tabs = [
   { key: "work", label: "🔥 В работе", rows: open.filter(p => ["in-progress", "review", "blocked"].includes(p.status)).sort(byPrio) },
-  { key: "tasks", label: "✅ Задачи", rows: open.filter(p => p.type === "task").sort(byPrio) },
+  { key: "tasks", label: "📝 Задачи", rows: open.filter(p => p.type === "task").sort(byPrio) },
   { key: "bugs", label: "🐞 Баги", rows: open.filter(p => p.type === "bug").sort(byPrio) },
   { key: "ai", label: "🤖 Для ИИ", rows: open.filter(p => p.status === "todo" && p.executor === "ai").sort(byPrio) },
   { key: "human", label: "🧑 Нужен человек", rows: open.filter(p => p.executor && p.executor !== "ai").sort(byPrio) },
   { key: "ready", label: "🟢 Готово к деплою", rows: recs.filter(awaitingDeploy).sort(byDone) },
   { key: "deploys", label: "🚀 Деплои", rows: [...deploys].sort((a, b) => String(b.file.name).localeCompare(String(a.file.name))), isDeploy: true },
   { key: "lists", label: "📋 Списки", rows: [...lists].sort((a, b) => String(b.created ?? "").localeCompare(String(a.created ?? ""))), isList: true },
-  // Архив: выкаченные, отменённые и завершённые без кода. Растёт бесконечно — поэтому лимит + «Показать все».
-  { key: "done", label: "📦 Архив", rows: recs.filter(archived).sort(byDone), isDone: true },
+  // Завершённые: выкаченные на прод, завершённые без кода (нечего деплоить) и отменённые.
+  // Растёт бесконечно — поэтому лимит + «Показать все».
+  { key: "done", label: "✅ Завершённые", rows: recs.filter(archived).sort(byDone), isDone: true },
 ];
 
 const STATUS = { deployed: "🚀 выкачена", planned: "📝 план", "rolled-back": "↩ откат", todo: "⚪ todo", "in-progress": "🔵 в работе", review: "🟣 проверка", blocked: "🔴 blocked", done: "✅ готова", cancelled: "⚫ отменена", new: "🆕 новый", "разобран": "🗂 разобран" };
@@ -102,13 +105,13 @@ function render() {
     link(tr.createEl("td"), p);
     if (!project) tr.createEl("td", { text: projOf(p) });
     const cells = tab.isDeploy
-      ? [STATUS[p.status] ?? p.status ?? "", [].concat(p.tasks ?? []).map(l => String(l.path ?? l).split("/").pop().split(" ")[0]).join(", "), String(p.deployed ?? "")]
+      ? [STATUS[p.status] ?? p.status ?? "", [].concat(p.tasks ?? []).map(l => String(l.path ?? l).split("/").pop().split(" ")[0]).join(", "), d(p.deployed)]
       : tab.isList
-      ? [STATUS[p.status] ?? p.status ?? "", String(recs.filter(r => String(r.source ?? "").includes(p.file.name)).length), String(p.created ?? "")]
+      ? [STATUS[p.status] ?? p.status ?? "", String(recs.filter(r => String(r.source ?? "").includes(p.file.name)).length), d(p.created)]
       : tab.isDone
         ? [p.type === "bug" ? "🐞" : "✅", STATUS[p.status] ?? p.status,
-           String(p.deploy?.path ?? p.deploy ?? "").split("/").pop().split(" ")[0].replace(/[\[\]"]/g, ""), String(p.done ?? p.updated ?? "")]
-        : [STATUS[p.status] ?? p.status ?? "", WHO[p.executor] ?? p.executor ?? "", p.priority ?? "", String(p.updated ?? "")];
+           String(p.deploy?.path ?? p.deploy ?? "").split("/").pop().split(" ")[0].replace(/[\[\]"]/g, ""), d(p.done ?? p.updated)]
+        : [STATUS[p.status] ?? p.status ?? "", WHO[p.executor] ?? p.executor ?? "", p.priority ?? "", d(p.updated)];
     cells.forEach(c => tr.createEl("td", { text: c }));
   }
   if (tab.rows.length > LIMIT) {
