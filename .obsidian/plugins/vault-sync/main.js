@@ -9,7 +9,7 @@
 //      клик открывает окно: по каждому файлу «моя / с GitHub» или «всё целиком» (с резервной веткой).
 // Прочие ошибки (сеть, ключ, доступ) — только предупреждение с текстом ошибки.
 const { Plugin, Notice, Modal, Setting, PluginSettingTab } = require("obsidian");
-const { execFile, execFileSync, spawn } = require("child_process");
+const { execFile, execFileSync } = require("child_process");
 const os = require("os");
 
 const path = require("path");
@@ -19,34 +19,13 @@ const path = require("path");
 const DIVERGED_DAYS = 30;
 const MAX_FILE_MB = 50;        // больше — GitHub предупреждает, >100 МБ отказывает; такие файлы не отправляем
 const STALE_LOCK_MIN = 10;     // index.lock старше — брошен упавшим git
-const DEFAULTS = { intervalMin: 5, syncOnOpen: true, syncOnQuit: true, notifyManual: true, fastSsh: true };
-// Каждое SSH-подключение к GitHub — 4–5 с. Быстрое соединение (ControlMaster) держит одно подключение
-// 15 минут и переиспользует его: повторные fetch/push — доли секунды. На Windows OpenSSH так не умеет.
-// Важно: фоновое соединение (ControlPersist) нельзя создавать из git — оно унаследует вывод git,
-// и git «висит», пока соединение живо (было в 1.3: «Command failed» по таймауту).
-// Поэтому соединение поднимает ensureMaster() отдельным процессом без вывода, а git только
-// пользуется им (ControlMaster=no); нет соединения — git подключается обычным образом.
-const CTL = path.join(os.tmpdir(), "vault-sync-%C");
-const SSH_BASE = ["-o", "BatchMode=yes", "-o", "ConnectTimeout=15"];
-const canFast = fast => fast && process.platform !== "win32";
-function gitEnv(fast) {
-  let ssh = "ssh " + SSH_BASE.join(" ");
-  if (canFast(fast)) ssh += ` -o ControlMaster=no -o ControlPath=${CTL}`;
-  return { ...process.env, GIT_TERMINAL_PROMPT: "0", GIT_SSH_COMMAND: ssh };
+const DEFAULTS = { intervalMin: 5, syncOnOpen: true, syncOnQuit: true, notifyManual: true };
+// Каждое SSH-подключение к GitHub — несколько секунд. Синхронизация без изменений здесь — одно
+// подключение (fetch), с изменениями — два (fetch + push). Фоновое переиспользование соединения
+// (ControlMaster) было в 1.3–1.5 и убрано: из-за него git зависал.
+function gitEnv() {
+  return { ...process.env, GIT_TERMINAL_PROMPT: "0", GIT_SSH_COMMAND: "ssh -o BatchMode=yes -o ConnectTimeout=15 -o ServerAliveInterval=10 -o ServerAliveCountMax=3" };
 }
-// ssh-хост из адреса origin: git@github.com:user/repo.git → git@github.com
-function sshTarget(url) {
-  const m = url.match(/^ssh:\/\/([^/]+)/) || url.match(/^([^@\s]+@[^:\s]+):/);
-  return m ? m[1] : null;
-}
-// Запуск без вывода: ждём только выхода процесса.
-const quiet = (args, ms) => new Promise(res => {
-  const p = spawn("ssh", args, { stdio: "ignore", detached: true });
-  const t = setTimeout(() => { try { p.kill(); } catch {} res(1); }, ms);
-  p.on("exit", c => { clearTimeout(t); res(c ?? 1); });
-  p.on("error", () => { clearTimeout(t); res(1); });
-  p.unref();
-});
 const HOST = os.hostname();
 const stamp = () => new Date().toISOString().slice(0, 16).replace(/[-:T]/g, "");
 const time = () => new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
@@ -56,7 +35,7 @@ module.exports = class VaultSync extends Plugin {
     this.cwd = this.app.vault.adapter.basePath;
     this.busy = false;
     this.settings = Object.assign({}, DEFAULTS, await this.loadData());
-    this.env = gitEnv(this.settings.fastSsh);
+    this.env = gitEnv();
     this.addSettingTab(new SyncSettings(this.app, this));
     this.problem = null;   // { kind: "conflict" | "diverged" | "error", ... }
 
@@ -82,18 +61,8 @@ module.exports = class VaultSync extends Plugin {
   }
   async saveSettings() {
     await this.saveData(this.settings);
-    this.env = gitEnv(this.settings.fastSsh);
+    this.env = gitEnv();
     this.startTimer();
-  }
-
-  // Поднять фоновое SSH-соединение к GitHub, если его ещё нет (живёт 15 мин после последнего использования).
-  async ensureMaster() {
-    if (!canFast(this.settings.fastSsh)) return;
-    if (!this.target) this.target = sshTarget(await this.git(["remote", "get-url", "origin"]).catch(() => "")) || "none";
-    if (this.target === "none") return;
-    const ctl = ["-o", `ControlPath=${CTL}`];
-    if (await quiet([...ctl, "-O", "check", this.target], 5000) === 0) return;
-    await quiet([...SSH_BASE, ...ctl, "-o", "ControlMaster=yes", "-o", "ControlPersist=15m", "-f", "-N", this.target], 20000);
   }
 
   // ── git ──
@@ -192,7 +161,6 @@ module.exports = class VaultSync extends Plugin {
       const t0 = Date.now();
       const n = await this.commitAll();                 // мгновенно; коммит — только если что-то менялось
       this.setStatus("⟳ GitHub…");
-      await this.ensureMaster();
       await this.git(["fetch", "-q", "origin", "main"]); // одно обращение к GitHub
       const mine = await this.count("origin/main..HEAD");
       const theirs = await this.count("HEAD..origin/main");
@@ -378,8 +346,6 @@ class SyncSettings extends PluginSettingTab {
       .addToggle(t => t.setValue(st.syncOnQuit).onChange(v => { st.syncOnQuit = v; save(); }));
     new Setting(containerEl).setName("Уведомление после 🔄").setDesc("Показывать «Синхронизировано» / «Всё уже актуально» при ручной синхронизации.")
       .addToggle(t => t.setValue(st.notifyManual).onChange(v => { st.notifyManual = v; save(); }));
-    new Setting(containerEl).setName("Быстрое соединение").setDesc("Держать одно SSH-подключение к GitHub 15 минут: повторные синхронизации за доли секунды вместо 4–5 с. Не работает на Windows (там игнорируется).")
-      .addToggle(t => t.setValue(st.fastSsh).onChange(v => { st.fastSsh = v; save(); }));
     new Setting(containerEl).setName("Синхронизировать сейчас")
       .addButton(b => b.setButtonText("🔄 Синхронизировать").setCta().onClick(() => this.plugin.sync("кнопка")));
   }
