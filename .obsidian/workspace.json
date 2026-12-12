@@ -49,16 +49,30 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Инструменты/Niri.md",
+                "file": "nexus/Задачи/Бэклог.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Niri"
+              "title": "Бэклог"
+            }
+          },
+          {
+            "id": "a2df6ef470840165",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "nexus/Задачи/Бэклог.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "Бэклог"
             }
           }
         ],
-        "currentTab": 2
+        "currentTab": 3
       }
     ],
     "direction": "vertical"
@@ -219,6 +233,20 @@
               "icon": "git-pull-request",
               "title": "Source Control"
             }
+          },
+          {
+            "id": "94800a7276bbee20",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "Все свойства"
+            }
           }
         ],
         "currentTab": 4
@@ -248,49 +276,49 @@
       "obsidian-task-progress-bar:Открыть вид Task Genius": false
     }
   },
-  "active": "1102905eebef04f0",
+  "active": "a2df6ef470840165",
   "lastOpenFiles": [
-    "copied-to-obsidian/bin/backlight-set.bak-20260921-154647",
-    "copied-to-obsidian/bin/cliphist.bak-20260921-154647",
-    "copied-to-obsidian/bin/keytop.bak-20260921-154647",
-    "copied-to-obsidian/bin/quickshell.bak-20260921-154647",
-    "copied-to-obsidian/bin/waybar-hotspot.py.tmp.1082317.c362b8b9680a",
-    "copied-to-obsidian/bin/waybar-hotspot.py.tmp.1082317.7cdea3029860",
-    "copied-to-obsidian/bin/waybar-hotspot.py.tmp.941019.4c84264de367",
-    "copied-to-obsidian/bin/waybar-hotspot.py.tmp.941019.75e0f1934bd5",
-    "copied-to-obsidian/bin/waybar-hotspot.py.tmp.941019.47d49a04b5fa",
-    "copied-to-obsidian/bin/waybar-hotspot.py.tmp.941019.d3e33e122e34",
-    "copied-to-obsidian/bin/waybar-visibility.sh.tmp.941019.2d0466e8ef9b",
-    "Инструменты/Браузеры.md",
+    "nexus/Задачи/Деплои/D-0001 Деплой 2026-12-12.md",
+    "nexus/Задачи/Бэклог.md",
+    "nexus/Задачи/Задачи/B-0002 Зелёный CI фронта (e2e на чистом бэкенде).md",
+    "nexus/Задачи/Деплои",
+    "nexus/Задачи/Списки/Список задач 2026-12-12.md",
+    "nexus/Задачи/Деплой — чек-лист.md",
     "Инструменты/Niri.md",
-    "init.md",
-    "Большой проект по фильмам книгам и т.д(веб,андроид,ios).md",
+    "Шаблоны/Задачи/Задачи",
+    "Шаблоны/Задачи/Списки",
+    "Шаблоны/Задачи/Деплои",
+    "Шаблоны/Задачи/Задачи/B-0001 Список задач.md",
+    "Шаблоны/Задачи/Новый проект.md",
+    "Шаблоны/Задачи/Новая запись.md",
+    "Шаблоны/Задачи/Задача.md",
+    "Шаблоны/Задачи/Деплой.md",
+    "Шаблоны/Задачи/Баг.md",
+    "Шаблоны/Задачи",
+    "Шаблоны/tasks_new.js",
+    "Системное/views/list-tasks.js",
+    "Системное/views/deploy-tasks.js",
+    "Системное/views/backlog.js",
+    "Системное/views",
+    "Задачи — как работать.md",
+    "Задачи — все проекты.md",
+    "nexus/Тесты/Фронт/Фронт — юнит читалка.md",
+    "nexus/Тесты/Фронт/Фронт — юнит каталог.md",
+    "nexus/Тесты/Фронт/Фронт — юнит utils, pages, tutor.md",
+    "nexus/Тесты/Фронт/Фронт — юнит social.md",
+    "nexus/Тесты/Фронт/Фронт — юнит realtime и чат.md",
+    "nexus/Тесты/Фронт/Фронт — юнит auth, api, tauri, ISR.md",
+    "nexus/Тесты/Фронт/Фронт — юнит admin.md",
+    "nexus/Тесты/Фронт/Фронт — инфраструктура.md",
+    "nexus/Тесты/Фронт/Фронт — e2e соцслой.md",
+    "nexus/Тесты/Фронт/Фронт — e2e каталог.md",
+    "nexus/Тесты/Фронт/Фронт — e2e админка.md",
+    "nexus/Тесты/Фронт/Фронт — e2e auth, профили, сессии.md",
     "Pasted image 20260518183700.png",
     "Pasted image 20260518160226.png",
     "Pasted image 20260709142415.png",
     "Pasted image 20260709142250.png",
     "Pasted image 20260630152110.png",
-    "Seting_OC_instal/README.md",
-    "Seting_OC_instal/README_UBUNTU.md",
-    "Работа Optimax/Error and fixed/Случайное замена или удаление картинок в magento.md",
-    "Проблемы и решение/Backend/Проблема в запуске тестов в Magento.md",
-    "Инструменты/Linux.md",
-    "Инструменты/Obsidian.md",
-    "Задача codeception парального запуска тестов как лучше.md",
-    "Работа Optimax/Задачи OPTIMAX.md",
-    "Category(test and admin bundle).md",
-    "Зада.md",
-    "Разработка/PHP/Внутренние устройстве PHP.md",
-    "Краткое самое важное прохождение собеседование.md",
-    "Работа Optimax/Задача codeception документация интеграция.md",
-    "Разработка/PHP/xdebug и инструменты для дебага PHP.md",
-    "Разработка/СУБД/Mysql.md",
-    "База данных(СУБД) - алгоритмы работы субд и так же внутрение устройство Базы данных.По книге распределённые данные.md",
-    "Подробное прохождение собеседование.md",
-    "Работа Optimax/Без названия/Задача импорт динамических категория Magento and catalog.md",
-    "git.md",
-    "Разработка/PHP/Php.md",
-    "Задача по валидации и реиндекс динамических категорий.md",
     "Pasted image 20260626112220.png",
     "Pasted image 20260626115114.png",
     "Без названия.canvas",
