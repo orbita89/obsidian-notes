@@ -1,0 +1,9 @@
+# Состояние окна на конкретном устройстве: меняется постоянно, главный источник конфликтов.
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+.obsidian/workspaces.json
+# Корзина Obsidian, настройки IDE, системный мусор.
+.trash/
+.idea/
+.DS_Store
+Thumbs.db
