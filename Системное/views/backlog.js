@@ -81,6 +81,45 @@ const link = (parent, p) => {
   a.onclick = e => { e.preventDefault(); app.workspace.openLinkText(p.file.path, "", e.ctrlKey || e.metaKey); };
 };
 
+// ── Назначение завершённых задач в деплой (вкладка «Готово к деплою») ──
+const linkName = v => String(v?.path ?? v ?? "").split("/").pop().replace(/\.md$/, "").replace(/[\[\]"]/g, "");
+const plannedDeploys = deploys.filter(p => p.status === "planned").sort((a, b) => a.file.name.localeCompare(b.file.name));
+const selected = new Set();   // пути отмеченных задач
+
+async function setTaskDeploy(taskPath, deployName) {
+  const f = app.vault.getAbstractFileByPath(taskPath);
+  await app.fileManager.processFrontMatter(f, fm => { fm.deploy = deployName ? `[[${deployName}]]` : null; fm.updated = moment().format("YYYY-MM-DD"); });
+}
+async function setDeployTasks(deployPath, mutate) {
+  const f = app.vault.getAbstractFileByPath(deployPath);
+  await app.fileManager.processFrontMatter(f, fm => {
+    const names = new Set([].concat(fm.tasks ?? []).map(linkName));
+    mutate(names);
+    fm.tasks = [...names].sort().map(n => `[[${n}]]`);
+    fm.updated = moment().format("YYYY-MM-DD");
+  });
+}
+async function addToDeploy(paths, target) {
+  if (!paths.length) return new Notice("Отметь задачи флажками");
+  if (target === "__new") {
+    // Новый деплой: шаблон возьмёт отмеченные задачи вместо выбора из списка.
+    window.__deploySelection = paths;
+    const t = app.vault.getAbstractFileByPath("Шаблоны/Система задач/Деплой.md");
+    return T.create_new_note_from_template(t, app.vault.getAbstractFileByPath(`${project ?? projOf(recs.find(r => r.file.path === paths[0]))}/Задачи/Деплои`), undefined, true);
+  }
+  const dep = plannedDeploys.find(p => p.file.path === target);
+  for (const path of paths) {
+    const task = recs.find(r => r.file.path === path);
+    const old = linkName(task.deploy);
+    const oldDep = plannedDeploys.find(p => p.file.name === old);
+    if (oldDep && oldDep !== dep) await setDeployTasks(oldDep.file.path, s => s.delete(task.file.name));   // перенос из другого деплоя
+    await setTaskDeploy(path, dep.file.name);
+  }
+  await setDeployTasks(dep.file.path, s => paths.forEach(p => s.add(recs.find(r => r.file.path === p).file.name)));
+  new Notice(`Добавлено в ${dep.file.name}: ${paths.length}`);
+  selected.clear();
+}
+
 function render() {
   bar.empty(); body.empty();
   for (const t of tabs) {
@@ -90,21 +129,53 @@ function render() {
   }
   const tab = tabs.find(t => t.key === active);
   if (!tab.rows.length) { body.createEl("p", { text: "Пусто.", attr: { style: "color:var(--text-muted)" } }); return; }
+  const isReady = tab.key === "ready";
   const cols = tab.isDeploy ? ["Деплой", "Статус", "Задачи", "Выкачен"]
     : tab.isList ? ["Список", "Статус", "Задач", "Создан"]
     : tab.isDone ? ["Запись", "Тип", "Итог", "Деплой", "Дата"]
+    : isReady ? ["Запись", "Репо", "P", "В деплое", "Готова"]
     : ["Запись", "Статус", "Кто", "P", "Обновлена"];
   if (!project) cols.splice(1, 0, "Проект");
+  const rows = showAll ? tab.rows : tab.rows.slice(0, LIMIT);
+
+  // Панель назначения: [деплой ▾] [Добавить N] — только на «Готово к деплою».
+  let countBtn = null;
+  const refreshCount = () => countBtn && (countBtn.textContent = `🚀 Добавить отмеченные (${selected.size})`);
+  if (isReady) {
+    const panel = body.createDiv({ attr: { style: "display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-bottom:.5rem" } });
+    const sel = panel.createEl("select", { attr: { style: "padding:.25rem" } });
+    for (const p of plannedDeploys) sel.createEl("option", { text: `${p.file.name} (${[].concat(p.tasks ?? []).length})`, value: p.file.path });
+    sel.createEl("option", { text: "➕ Новый деплой", value: "__new" });
+    countBtn = panel.createEl("button");
+    countBtn.setAttr("style", css);
+    countBtn.onclick = () => addToDeploy([...selected], sel.value);
+    refreshCount();
+    panel.createEl("span", { text: "Деплой можно собрать по частям: отметь нужные и добавь, остальные останутся ждать.",
+      attr: { style: "color:var(--text-muted);font-size:.85em" } });
+  }
+
   const table = body.createEl("table", { cls: "dataview table-view-table" });
   const hr = table.createEl("thead").createEl("tr");
+  if (isReady) {
+    const all = hr.createEl("th").createEl("input", { type: "checkbox", attr: { title: "Выбрать все на странице" } });
+    all.checked = rows.length > 0 && rows.every(p => selected.has(p.file.path));
+    all.onchange = () => { rows.forEach(p => all.checked ? selected.add(p.file.path) : selected.delete(p.file.path)); render(); };
+  }
   cols.forEach(c => hr.createEl("th", { text: c }));
   const tb = table.createEl("tbody");
-  const rows = showAll ? tab.rows : tab.rows.slice(0, LIMIT);
   for (const p of rows) {
     const tr = tb.createEl("tr");
+    if (isReady) {
+      const cb = tr.createEl("td").createEl("input", { type: "checkbox" });
+      cb.checked = selected.has(p.file.path);
+      cb.onchange = () => { cb.checked ? selected.add(p.file.path) : selected.delete(p.file.path); refreshCount(); };
+    }
     link(tr.createEl("td"), p);
     if (!project) tr.createEl("td", { text: projOf(p) });
-    const cells = tab.isDeploy
+    const cells = isReady
+      ? [[].concat(p.repos ?? []).map(r => r.replace("nexus_", "")).join("+"), p.priority ?? "",
+         linkName(p.deploy) ? linkName(p.deploy).split(" ")[0] : "—", d(p.done ?? p.updated)]
+      : tab.isDeploy
       ? [STATUS[p.status] ?? p.status ?? "", [].concat(p.tasks ?? []).map(l => String(l.path ?? l).split("/").pop().split(" ")[0]).join(", "), d(p.deployed)]
       : tab.isList
       ? [STATUS[p.status] ?? p.status ?? "", String(recs.filter(r => String(r.source ?? "").includes(p.file.name)).length), d(p.created)]
