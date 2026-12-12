@@ -29,6 +29,8 @@ const isStale = p => ["in-progress", "review", "blocked"].includes(p.status) && 
 const d = v => (v && v.toFormat ? v.toFormat("dd.MM.yyyy") : String(v ?? ""));
 const projOf = p => p.project ?? p.file.path.split("/Задачи/")[0];
 const linkName = v => String(v?.path ?? v ?? "").split("/").pop().replace(/\.md$/, "").replace(/[\[\]"]/g, "");
+const deployTasks = dep => [...new Set([...recs.filter(r => linkName(r.deploy) === dep.file.name).map(r => r.file.name),
+  ...[].concat(dep.tasks ?? []).map(linkName)])].map(n => n.split(" ")[0]).sort();
 const plannedDeploys = deploys.filter(p => p.status === "planned").sort((a, b) => a.file.name.localeCompare(b.file.name));
 
 const STATUS = { todo: "⚪ todo", "in-progress": "🔵 в работе", review: "🟣 проверка", blocked: "🔴 blocked", done: "✅ готова", deployed: "🚀 выкачена", cancelled: "❌ не сделана", planned: "📝 план", "rolled-back": "↩ откат", new: "🆕 новый", "разобран": "🗂 разобран" };
@@ -142,7 +144,8 @@ const COLS = {
   doneAt:  { h: "Дата", v: p => String(p.done ?? p.updated ?? ""), cell: (td, p) => td.setText(d(p.done ?? p.updated)) },
   result:  { h: "Итог", v: p => p.status, cell: (td, p) => select(td, p.status, TASK_STATUSES.concat("deployed"), STATUS, v => setStatus(p, v)) },
   dstatus: { h: "Статус", v: p => p.status, cell: (td, p) => td.setText(STATUS[p.status] ?? p.status ?? "") },
-  dtasks:  { h: "Задачи", v: p => [].concat(p.tasks ?? []).length, cell: (td, p) => td.setText([].concat(p.tasks ?? []).map(l => linkName(l).split(" ")[0]).join(", ") || "—") },
+  // Состав деплоя — по полю deploy в задачах (главный источник) плюс список tasks самого деплоя.
+  dtasks:  { h: "Задачи", v: p => deployTasks(p).length, cell: (td, p) => td.setText(deployTasks(p).join(", ") || "—") },
   dflags:  { h: "", v: p => 0, cell: (td, p) => td.setText([p.hotfix ? "🚑 hotfix" : "", p.release_notes ? "📰 notes" : "", p.conflicts ? "⚠ конфликты" : ""].filter(Boolean).join(" ")) },
   deployed:{ h: "Выкачен", v: p => String(p.deployed ?? ""), cell: (td, p) => td.setText(d(p.deployed)) },
   created: { h: "Создан", v: p => String(p.created ?? ""), cell: (td, p) => td.setText(d(p.created)) },
