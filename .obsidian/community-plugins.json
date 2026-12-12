@@ -1,6 +1,5 @@
 [
   "vault-sync",
-  "pdf-plus",
   "obsidian-task-progress-bar",
   "obsidian-excalidraw-plugin",
   "omnisearch",
@@ -8,7 +7,5 @@
   "dataview",
   "templater-obsidian",
   "obsidian-charts",
-  "obsidian-tagfolder",
-  "obsidian-mind-map",
-  "terminal"
+  "obsidian-tagfolder"
 ]
