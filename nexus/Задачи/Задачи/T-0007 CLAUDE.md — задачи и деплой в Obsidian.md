@@ -6,15 +6,18 @@ status: done
 executor: ai
 priority: P2
 area: docs
-repos: [nexus_project, nexus_web]
+repos:
+  - nexus_project
+  - nexus_web
 branch: T-0007-claude-md-obsidian
 created: 2026-12-13
 updated: 2026-12-13
 done: 2026-12-13
-deploy:
+deploy: "[[D-0001 Деплой 2026-12-12]]"
 source:
 parent:
-tags: [задача]
+tags:
+  - задача
 ---
 # T-0007 CLAUDE.md — задачи и деплой в Obsidian
 
