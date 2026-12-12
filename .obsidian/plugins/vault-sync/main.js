@@ -16,6 +16,11 @@ module.exports = class VaultSync extends Plugin {
     this.cwd = this.app.vault.adapter.basePath;
     this.busy = false;
 
+    // obsidian-git включён в общем списке ради телефона (там нет системного git, Vault Sync не грузится).
+    // На компьютере его выключаем только в памяти — без сохранения, список плагинов общий для всех устройств.
+    const stopObsidianGit = () => this.app.plugins.plugins["obsidian-git"] && this.app.plugins.disablePlugin("obsidian-git");
+    stopObsidianGit();
+
     this.status = this.addStatusBarItem();
     this.status.style.cursor = "pointer";
     this.status.onclick = () => this.sync("кнопка");
@@ -26,7 +31,8 @@ module.exports = class VaultSync extends Plugin {
     this.addCommand({ id: "pull-now", name: "Только подтянуть (pull)", callback: () => this.pull(true) });
 
     // Сразу после открытия — подтянуть актуальное, до того как начнутся правки.
-    this.app.workspace.onLayoutReady(() => this.pull(false));
+    // Сразу после открытия — подтянуть актуальное (через 3 с: сперва гасим obsidian-git, чтобы не было двух git сразу).
+    this.app.workspace.onLayoutReady(() => { stopObsidianGit(); window.setTimeout(() => this.pull(false), 3000); });
     this.registerInterval(window.setInterval(() => this.sync("таймер"), INTERVAL_MIN * 60 * 1000));
 
     // Закрытие приложения: блокирующая синхронизация, чтобы успеть до выхода.
