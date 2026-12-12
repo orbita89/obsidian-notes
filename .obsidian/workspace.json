@@ -42,9 +42,23 @@
               "icon": "lucide-file",
               "title": "Niri"
             }
+          },
+          {
+            "id": "1102905eebef04f0",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "Инструменты/Niri.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "Niri"
+            }
           }
         ],
-        "currentTab": 1
+        "currentTab": 2
       }
     ],
     "direction": "vertical"
@@ -211,7 +225,8 @@
       }
     ],
     "direction": "horizontal",
-    "width": 544.5
+    "width": 544.5,
+    "collapsed": true
   },
   "left-ribbon": {
     "hiddenItems": {
@@ -233,7 +248,7 @@
       "obsidian-task-progress-bar:Открыть вид Task Genius": false
     }
   },
-  "active": "00f15020e023c866",
+  "active": "1102905eebef04f0",
   "lastOpenFiles": [
     "copied-to-obsidian/bin/backlight-set.bak-20260921-154647",
     "copied-to-obsidian/bin/cliphist.bak-20260921-154647",
