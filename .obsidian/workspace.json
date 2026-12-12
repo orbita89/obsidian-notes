@@ -1,64 +1,71 @@
 {
   "main": {
-    "id": "432e89a114db4789",
+    "id": "a53cd6a184e21482",
     "type": "split",
     "children": [
       {
-        "id": "91bd8a3375f97c9c",
+        "id": "7d7539f0f2b10e3e",
         "type": "tabs",
         "children": [
           {
-            "id": "c93b2eb93d10d28c",
+            "id": "09f496e3c48a6a51",
             "type": "leaf",
             "pinned": true,
             "state": {
-              "type": "fluent-task-genius-view",
+              "type": "markdown",
               "state": {
-                "currentWorkspace": "ws_1769305922420_hcptf2vli",
-                "viewMode": "list",
-                "viewModeByViewId": {
-                  "forecast": "list"
-                },
-                "searchQuery": "",
-                "filters": {},
-                "filterInputValue": "",
-                "currentViewId": "forecast"
+                "file": "nexus/Задачи/Бэклог.md",
+                "mode": "preview",
+                "source": false
               },
               "pinned": true,
-              "icon": "task-genius",
-              "title": "Task Genius"
+              "icon": "lucide-file",
+              "title": "Бэклог"
             }
           },
           {
-            "id": "36fce6fe93ab3ee1",
+            "id": "bf2ccd76e20eae58",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Инструменты/Niri.md",
+                "file": "nexus/Задачи/Бэклог.md",
+                "mode": "preview",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "Бэклог"
+            }
+          },
+          {
+            "id": "2c92e21a171add21",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "sadasdasd.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Niri"
+              "title": "sadasdasd"
             }
           }
-        ],
-        "currentTab": 1
+        ]
       }
     ],
     "direction": "vertical"
   },
   "left": {
-    "id": "fe111c168e119bba",
+    "id": "1e5007ad8b953757",
     "type": "split",
     "children": [
       {
-        "id": "763d5d367b62d045",
+        "id": "be26cd849864839d",
         "type": "tabs",
         "children": [
           {
-            "id": "0e2669d907cb20bd",
+            "id": "b20447fa7fc1677b",
             "type": "leaf",
             "state": {
               "type": "file-explorer",
@@ -73,7 +80,7 @@
             }
           },
           {
-            "id": "9533e7f593e65e48",
+            "id": "f0d0dadc8b112e5d",
             "type": "leaf",
             "state": {
               "type": "search",
@@ -90,33 +97,16 @@
             }
           },
           {
-            "id": "734c9a93ae096fda",
+            "id": "57fe4560fc198a66",
             "type": "leaf",
             "state": {
               "type": "bookmarks",
-              "state": {},
+              "state": {
+                "showSearch": false,
+                "searchQuery": ""
+              },
               "icon": "lucide-bookmark",
               "title": "Закладки"
-            }
-          },
-          {
-            "id": "ec3063579e741c37",
-            "type": "leaf",
-            "state": {
-              "type": "tagfolder-link-view",
-              "state": {},
-              "icon": "lucide-ghost",
-              "title": "tagfolder-link-view"
-            }
-          },
-          {
-            "id": "518b9caa24441607",
-            "type": "leaf",
-            "state": {
-              "type": "tagfolder-view",
-              "state": {},
-              "icon": "lucide-ghost",
-              "title": "tagfolder-view"
             }
           }
         ]
@@ -126,20 +116,20 @@
     "width": 300
   },
   "right": {
-    "id": "ad9865416a954910",
+    "id": "a8cac75f484d4883",
     "type": "split",
     "children": [
       {
-        "id": "eb92cacca330b841",
+        "id": "ca4ac7b78f730f84",
         "type": "tabs",
         "children": [
           {
-            "id": "d74d740f64ad3067",
+            "id": "722eb5d439430109",
             "type": "leaf",
             "state": {
               "type": "backlink",
               "state": {
-                "file": "Инструменты/Niri.md",
+                "file": "nexus/Задачи/Бэклог.md",
                 "collapseAll": false,
                 "extraContext": false,
                 "sortOrder": "alphabetical",
@@ -153,12 +143,12 @@
             }
           },
           {
-            "id": "f5e83c7da6da0bd1",
+            "id": "818ea7fa35760990",
             "type": "leaf",
             "state": {
               "type": "outgoing-link",
               "state": {
-                "file": "Инструменты/Niri.md",
+                "file": "nexus/Задачи/Бэклог.md",
                 "linksCollapsed": false,
                 "unlinkedCollapsed": true
               },
@@ -167,13 +157,13 @@
             }
           },
           {
-            "id": "f32cf826ac827c49",
+            "id": "60e6e6bd5c8b492a",
             "type": "leaf",
             "state": {
               "type": "tag",
               "state": {
                 "sortOrder": "frequency",
-                "useHierarchy": true,
+                "useHierarchy": false,
                 "showSearch": false,
                 "searchQuery": ""
               },
@@ -182,22 +172,36 @@
             }
           },
           {
-            "id": "acb226224bba9734",
+            "id": "e1c6a12e1abb6018",
             "type": "leaf",
             "state": {
               "type": "outline",
               "state": {
-                "file": "Untitled.md",
+                "file": "nexus/Задачи/Бэклог.md",
                 "followCursor": false,
                 "showSearch": false,
                 "searchQuery": ""
               },
               "icon": "lucide-list",
-              "title": "Структура Untitled"
+              "title": "Структура"
             }
           },
           {
-            "id": "00f15020e023c866",
+            "id": "0103969d52cd55ab",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "Все свойства"
+            }
+          },
+          {
+            "id": "67b472b6eb2c015b",
             "type": "leaf",
             "state": {
               "type": "git-view",
@@ -207,11 +211,11 @@
             }
           }
         ],
-        "currentTab": 4
+        "currentTab": 5
       }
     ],
     "direction": "horizontal",
-    "width": 544.5
+    "width": 695.4137573242188
   },
   "left-ribbon": {
     "hiddenItems": {
@@ -226,60 +230,57 @@
       "pdf-plus:PDF++: Toggle auto-copy": false,
       "pdf-plus:PDF++: Toggle auto-focus": false,
       "pdf-plus:PDF++: Toggle auto-paste": false,
-      "obsidian-excalidraw-plugin:New drawing": false,
       "omnisearch:Omnisearch": false,
       "templater-obsidian:Templater": false,
       "terminal:Open terminal": false,
+      "obsidian-excalidraw-plugin:Создать новый чертеж": false,
       "obsidian-task-progress-bar:Открыть вид Task Genius": false
     }
   },
-  "active": "00f15020e023c866",
+  "active": "722eb5d439430109",
   "lastOpenFiles": [
-    "copied-to-obsidian/bin/backlight-set.bak-20260921-154647",
-    "copied-to-obsidian/bin/cliphist.bak-20260921-154647",
-    "copied-to-obsidian/bin/keytop.bak-20260921-154647",
-    "copied-to-obsidian/bin/quickshell.bak-20260921-154647",
-    "copied-to-obsidian/bin/waybar-hotspot.py.tmp.1082317.c362b8b9680a",
-    "copied-to-obsidian/bin/waybar-hotspot.py.tmp.1082317.7cdea3029860",
-    "copied-to-obsidian/bin/waybar-hotspot.py.tmp.941019.4c84264de367",
-    "copied-to-obsidian/bin/waybar-hotspot.py.tmp.941019.75e0f1934bd5",
-    "copied-to-obsidian/bin/waybar-hotspot.py.tmp.941019.47d49a04b5fa",
-    "copied-to-obsidian/bin/waybar-hotspot.py.tmp.941019.d3e33e122e34",
-    "copied-to-obsidian/bin/waybar-visibility.sh.tmp.941019.2d0466e8ef9b",
-    "Инструменты/Браузеры.md",
-    "Инструменты/Niri.md",
-    "init.md",
-    "Большой проект по фильмам книгам и т.д(веб,андроид,ios).md",
-    "Pasted image 20260518183700.png",
-    "Pasted image 20260518160226.png",
-    "Pasted image 20260709142415.png",
-    "Pasted image 20260709142250.png",
-    "Pasted image 20260630152110.png",
-    "Seting_OC_instal/README.md",
-    "Seting_OC_instal/README_UBUNTU.md",
-    "Работа Optimax/Error and fixed/Случайное замена или удаление картинок в magento.md",
-    "Проблемы и решение/Backend/Проблема в запуске тестов в Magento.md",
-    "Инструменты/Linux.md",
-    "Инструменты/Obsidian.md",
-    "Задача codeception парального запуска тестов как лучше.md",
-    "Работа Optimax/Задачи OPTIMAX.md",
-    "Category(test and admin bundle).md",
-    "Зада.md",
-    "Разработка/PHP/Внутренние устройстве PHP.md",
-    "Краткое самое важное прохождение собеседование.md",
-    "Работа Optimax/Задача codeception документация интеграция.md",
+    "sadasdasd.md",
+    "QuickCapture.md",
+    "Разработка/Термины.md",
+    "Разработка/Symfony/Exception.md",
+    "Разработка/Symfony/Doctrine/Doctrine.md",
     "Разработка/PHP/xdebug и инструменты для дебага PHP.md",
-    "Разработка/СУБД/Mysql.md",
-    "База данных(СУБД) - алгоритмы работы субд и так же внутрение устройство Базы данных.По книге распределённые данные.md",
-    "Подробное прохождение собеседование.md",
-    "Работа Optimax/Без названия/Задача импорт динамических категория Magento and catalog.md",
-    "git.md",
     "Разработка/PHP/Php.md",
-    "Задача по валидации и реиндекс динамических категорий.md",
+    "Разработка/PHP/Внутренние устройстве PHP.md",
+    "Разработка/Magento/Magento.md",
+    "Разработка/СУБД/Mysql.md",
+    "Разработка/Инструменты/Sentry.md",
+    "Разработка/Архитектура и подходы/Сервисы и хранилище.md",
+    "Работа Optimax/Шаблоны ДЛЯ chatGpt OPTIMAX.md",
+    "Работа Optimax/Хлам работа.md",
+    "Работа Optimax/Заметки Optimax.md",
+    "Работа Optimax/Задачи OPTIMAX.md",
+    "Работа Optimax/Задача codeception документация интеграция.md",
+    "Работа Optimax/Error and fixed/Случайное замена или удаление картинок в magento.md",
+    "Проблемы и решение/Devops/Проблемы и решения.md",
+    "Проблемы и решение/Backend/Проблема в запуске тестов в Magento.md",
+    "Питание/Режим питания на неделю.md",
+    "Книги/1984.md",
+    "Инструменты/Obsidian.md",
+    "Инструменты/Niri.md",
+    "Инструменты/Linux.md",
+    "Инструменты/Браузеры.md",
+    "Pasted image 20260922151607.png",
+    "Pasted image 20260518160226.png",
+    "Pasted image 20260518183700.png",
     "Pasted image 20260626112220.png",
     "Pasted image 20260626115114.png",
-    "Без названия.canvas",
-    "Работа/Без названия.canvas",
-    "Книги/Закладки.canvas"
+    "Системное/views/backlog.js.tmp.70416.5680af449069",
+    "Системное/views/deploy-tasks.js.tmp.70416.af9f22072bca",
+    "Системное/views/backlog.js.tmp.70416.d82092cbc7fe",
+    "Системное/views/backlog.js.tmp.70416.6969061d999d",
+    "sedxvFcGX",
+    "Шаблоны/sedv40vUG",
+    "Шаблоны/Система задач",
+    "Системное/views/sedFsoRf7",
+    "Системное/views/backlog.js.tmp.70416.91ed04d6e723",
+    "Системное/views/backlog.js.tmp.70416.8acb46f2f26b",
+    "image.png",
+    "cdRHtfzxbpjxD5yOyFrRummb0yO.webp"
   ]
 }
