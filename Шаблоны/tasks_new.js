@@ -169,11 +169,14 @@ async function deploy(tp, app, root) {
     .filter(f => fm(f).status === "done" && [].concat(fm(f).repos ?? []).length > 0)
     .sort((a, b) => a.basename.localeCompare(b.basename));
   if (!cands.length) throw new Error("Нет завершённых задач (status: done) — деплоить нечего");
-  const chosen = new Set(cands);
-  for (;;) {
+  // Отмеченные в бэклоге (вкладка «Готово к деплою») — без вопросов.
+  const preset = window.__deploySelection; delete window.__deploySelection;
+  const assigned = f => String(fm(f).deploy ?? "").includes("D-");
+  const chosen = new Set(preset ? cands.filter(f => preset.includes(f.path)) : cands.filter(f => !assigned(f)));
+  for (; !preset;) {
     const items = [`✅ Создать деплой (${chosen.size})`, ...cands.map(f =>
       `${chosen.has(f) ? "☑" : "☐"} ${f.basename}  ·  ${[].concat(fm(f).repos ?? []).join("+")}`)];
-    const v = await tp.system.suggester(items, [null, ...cands], false, "Завершённые задачи — все отмечены; кликом можно снять");
+    const v = await tp.system.suggester(items, [null, ...cands], false, "Отмечены ещё не назначенные в деплой; кликом — снять/добавить");
     if (v === null || v === undefined) break;
     chosen.has(v) ? chosen.delete(v) : chosen.add(v);
   }
@@ -189,6 +192,15 @@ async function deploy(tp, app, root) {
   else checklist = "## 🤖 ИИ\n- [ ] \n\n## 🧑 Человек\n- [ ] \n";
 
   await moveTo(tp, app, dir, `${id} Деплой ${today}`);
+  // Задачи помнят свой деплой (колонка «В деплое» в бэклоге); из прежнего запланированного — убираем.
+  for (const f of tasks) {
+    const prev = String(fm(f).deploy ?? "").replace(/[\[\]"]/g, "");
+    const prevFile = prev && app.vault.getAbstractFileByPath(`${dir}/${prev}.md`);
+    if (prevFile && app.metadataCache.getFileCache(prevFile)?.frontmatter?.status === "planned") {
+      await app.fileManager.processFrontMatter(prevFile, d => { d.tasks = [].concat(d.tasks ?? []).filter(l => !String(l).includes(f.basename)); });
+    }
+    await app.fileManager.processFrontMatter(f, t => { t.deploy = `[[${id} Деплой ${today}]]`; });
+  }
   return `---
 id: ${id}
 project: ${root}
