@@ -1,0 +1,9 @@
+{
+  "id": "vault-sync",
+  "name": "Vault Sync",
+  "version": "1.0.0",
+  "minAppVersion": "1.5.0",
+  "description": "Синхронизация хранилища через git (SSH): при открытии, каждые 5 минут, при закрытии и по кнопке.",
+  "author": "nexus",
+  "isDesktopOnly": true
+}
