@@ -1,20 +1,29 @@
 // Vault Sync — синхронизация хранилища Obsidian через системный git (SSH-ключ устройства).
 // Наш плагин (orbita89): при открытии, каждые 5 минут, при закрытии и по кнопке 🔄.
 //
-// Как идёт синхронизация:
-//   1. commit всех изменений этого устройства;
-//   2. fetch; если GitHub не ушёл вперёд — push; если вперёд ушёл только GitHub — fast-forward;
-//   3. если ушли оба — rebase; без конфликтов → push;
+// Как идёт синхронизация (лишнего не делает):
+//   1. есть ли изменения здесь — git status (мгновенно); commit — только если есть;
+//   2. одно обращение к GitHub — fetch; ничего нового нигде → готово;
+//   3. новое только на GitHub → fast-forward; только здесь → push; и там и там → rebase и push;
 //   4. конфликт или сильное расхождение — ничего не трогаем, статус «⚠ конфликт»,
 //      клик открывает окно: по каждому файлу «моя / с GitHub» или «всё целиком» (с резервной веткой).
 // Прочие ошибки (сеть, ключ, доступ) — только предупреждение с текстом ошибки.
-const { Plugin, Notice, Modal, Setting } = require("obsidian");
+const { Plugin, Notice, Modal, Setting, PluginSettingTab } = require("obsidian");
 const { execFile, execFileSync } = require("child_process");
 const os = require("os");
 
-const INTERVAL_MIN = 5;
+const path = require("path");
 const BIG_DIVERGENCE = 30;   // столько своих коммитов, которых нет на GitHub, = «устройство сильно разошлось»
-const ENV = { ...process.env, GIT_TERMINAL_PROMPT: "0", GIT_SSH_COMMAND: "ssh -o BatchMode=yes -o ConnectTimeout=10" };
+const DEFAULTS = { intervalMin: 5, syncOnOpen: true, syncOnQuit: true, notifyManual: true, fastSsh: true };
+// Каждое SSH-подключение к GitHub — 4–5 с. Быстрое соединение (ControlMaster) держит одно подключение
+// 15 минут и переиспользует его: повторные fetch/push — доли секунды. На Windows OpenSSH так не умеет.
+function gitEnv(fast) {
+  let ssh = "ssh -o BatchMode=yes -o ConnectTimeout=15";
+  if (fast && process.platform !== "win32") {
+    ssh += ` -o ControlMaster=auto -o ControlPersist=15m -o ControlPath=${path.join(os.tmpdir(), "vault-sync-%C")}`;
+  }
+  return { ...process.env, GIT_TERMINAL_PROMPT: "0", GIT_SSH_COMMAND: ssh };
+}
 const HOST = os.hostname();
 const stamp = () => new Date().toISOString().slice(0, 16).replace(/[-:T]/g, "");
 const time = () => new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
@@ -23,6 +32,9 @@ module.exports = class VaultSync extends Plugin {
   async onload() {
     this.cwd = this.app.vault.adapter.basePath;
     this.busy = false;
+    this.settings = Object.assign({}, DEFAULTS, await this.loadData());
+    this.env = gitEnv(this.settings.fastSsh);
+    this.addSettingTab(new SyncSettings(this.app, this));
     this.problem = null;   // { kind: "conflict" | "diverged" | "error", ... }
 
     this.status = this.addStatusBarItem();
@@ -34,9 +46,21 @@ module.exports = class VaultSync extends Plugin {
     this.addCommand({ id: "sync-now", name: "Синхронизировать сейчас", callback: () => this.sync("кнопка") });
     this.addCommand({ id: "resolve", name: "Разобрать конфликт", callback: () => this.openResolver() });
 
-    this.app.workspace.onLayoutReady(() => this.sync("открытие"));
-    this.registerInterval(window.setInterval(() => this.sync("таймер"), INTERVAL_MIN * 60 * 1000));
+    this.app.workspace.onLayoutReady(() => this.settings.syncOnOpen && this.sync("открытие"));
+    this.startTimer();
     this.registerEvent(this.app.workspace.on("quit", () => this.syncBlocking()));
+  }
+
+  startTimer() {
+    if (this.timer) window.clearInterval(this.timer);
+    const min = Math.max(1, Number(this.settings.intervalMin) || 5);
+    this.timer = window.setInterval(() => this.sync("таймер"), min * 60 * 1000);
+    this.registerInterval(this.timer);
+  }
+  async saveSettings() {
+    await this.saveData(this.settings);
+    this.env = gitEnv(this.settings.fastSsh);
+    this.startTimer();
   }
 
   // ── git ──
@@ -53,14 +77,14 @@ module.exports = class VaultSync extends Plugin {
   git(args) {
     args = [...this.identity(), ...args];
     return new Promise((resolve, reject) =>
-      execFile("git", args, { cwd: this.cwd, env: ENV, timeout: 60000, maxBuffer: 20 * 1024 * 1024 }, (err, stdout, stderr) =>
+      execFile("git", args, { cwd: this.cwd, env: this.env, timeout: 60000, maxBuffer: 20 * 1024 * 1024 }, (err, stdout, stderr) =>
         err ? reject(new Error((stderr || stdout || err.message).trim())) : resolve(stdout.trim())));
   }
   async count(range) { return parseInt(await this.git(["rev-list", "--count", range]), 10) || 0; }
   async commitAll() {
-    await this.git(["add", "-A"]);
     const changed = await this.git(["status", "--porcelain"]);
     if (!changed) return 0;
+    await this.git(["add", "-A"]);
     const n = changed.split("\n").length;
     await this.git(["commit", "-q", "-m", `${HOST} ${new Date().toLocaleString("ru-RU")} (${n})`]);
     return n;
@@ -79,8 +103,10 @@ module.exports = class VaultSync extends Plugin {
   }
   ok(reason, n, sent) {
     this.problem = null;
-    this.setStatus(`✓ ${time()}`, `Синхронизировано (${reason}): изменений ${n}, отправлено коммитов ${sent}. Клик — ещё раз`);
-    if (reason === "кнопка") new Notice(`Синхронизировано: изменений ${n}, отправлено ${sent}`);
+    this.setStatus(`✓ ${time()}`, `Синхронизировано (${reason}, ${this.took} с): изменений здесь ${n}, отправлено коммитов ${sent}, получено ${this.pulled}. Клик — ещё раз`);
+    if (reason === "кнопка" && this.settings.notifyManual) {
+      new Notice(n || sent || this.pulled ? `Синхронизировано: отправлено ${sent}, получено ${this.pulled}` : "Всё уже актуально");
+    }
   }
   warn(e) {
     const msg = String(e.message || e).split("\n").slice(0, 8).join("\n");
@@ -101,13 +127,17 @@ module.exports = class VaultSync extends Plugin {
         await this.git(["rebase", "--abort"]).catch(() => {});
         await this.git(["merge", "--abort"]).catch(() => {});
       }
-      const n = await this.commitAll();
-      await this.git(["fetch", "-q", "origin", "main"]);
+      const t0 = Date.now();
+      const n = await this.commitAll();                 // мгновенно; коммит — только если что-то менялось
+      this.setStatus("⟳ GitHub…");
+      await this.git(["fetch", "-q", "origin", "main"]); // одно обращение к GitHub
       const mine = await this.count("origin/main..HEAD");
       const theirs = await this.count("HEAD..origin/main");
+      this.pulled = theirs;
 
       if (mine > 0 && theirs > 0) {
         if (mine >= BIG_DIVERGENCE) { this.diverged(mine, theirs); return; }
+        this.setStatus("⟳ слияние…");
         try {
           await this.git(["rebase", "-q", "origin/main"]);
         } catch (e) {
@@ -120,7 +150,8 @@ module.exports = class VaultSync extends Plugin {
         await this.git(["merge", "-q", "--ff-only", "origin/main"]);
       }
       const sent = await this.count("origin/main..HEAD");
-      if (sent > 0) await this.git(["push", "-q", "origin", "HEAD:main"]);
+      if (sent > 0) { this.setStatus("⟳ отправка…"); await this.git(["push", "-q", "origin", "HEAD:main"]); }
+      this.took = ((Date.now() - t0) / 1000).toFixed(1);
       this.ok(reason, n, sent);
     } catch (e) { this.warn(e); }
     finally { this.busy = false; }
@@ -201,8 +232,9 @@ module.exports = class VaultSync extends Plugin {
 
   // ── закрытие приложения ──
   syncBlocking() {
+    if (!this.settings.syncOnQuit) return;
     if (this.problem && this.problem.kind !== "error") return;   // конфликт решим при следующем открытии
-    const run = args => execFileSync("git", [...this.identity(), ...args], { cwd: this.cwd, env: ENV, timeout: 20000, stdio: "pipe" }).toString().trim();
+    const run = args => execFileSync("git", [...this.identity(), ...args], { cwd: this.cwd, env: this.env, timeout: 20000, stdio: "pipe" }).toString().trim();
     try {
       run(["add", "-A"]);
       if (run(["status", "--porcelain"])) run(["commit", "-q", "-m", `${HOST} ${new Date().toLocaleString("ru-RU")} (закрытие)`]);
@@ -263,4 +295,27 @@ class Resolver extends Modal {
   }
   run(action) { this.close(); this.plugin.apply(action, this.choice); }
   onClose() { this.contentEl.empty(); }
+}
+
+// ── Настройки ──
+class SyncSettings extends PluginSettingTab {
+  constructor(app, plugin) { super(app, plugin); this.plugin = plugin; }
+  display() {
+    const { containerEl } = this; const st = this.plugin.settings;
+    containerEl.empty();
+    containerEl.createEl("p", { text: "Синхронизация хранилища через git и SSH-ключ устройства. Подробно — заметка git-obsidian." });
+    const save = () => this.plugin.saveSettings();
+    new Setting(containerEl).setName("Интервал, минут").setDesc("Как часто синхронизироваться в фоне (не меньше 1).")
+      .addText(t => t.setValue(String(st.intervalMin)).onChange(v => { st.intervalMin = Math.max(1, parseInt(v, 10) || 5); save(); }));
+    new Setting(containerEl).setName("При открытии Obsidian").setDesc("Сразу подтянуть актуальную версию.")
+      .addToggle(t => t.setValue(st.syncOnOpen).onChange(v => { st.syncOnOpen = v; save(); }));
+    new Setting(containerEl).setName("При закрытии Obsidian").setDesc("Отправить последние изменения перед выходом (до 20 с).")
+      .addToggle(t => t.setValue(st.syncOnQuit).onChange(v => { st.syncOnQuit = v; save(); }));
+    new Setting(containerEl).setName("Уведомление после 🔄").setDesc("Показывать «Синхронизировано» / «Всё уже актуально» при ручной синхронизации.")
+      .addToggle(t => t.setValue(st.notifyManual).onChange(v => { st.notifyManual = v; save(); }));
+    new Setting(containerEl).setName("Быстрое соединение").setDesc("Держать одно SSH-подключение к GitHub 15 минут: повторные синхронизации за доли секунды вместо 4–5 с. Не работает на Windows (там игнорируется).")
+      .addToggle(t => t.setValue(st.fastSsh).onChange(v => { st.fastSsh = v; save(); }));
+    new Setting(containerEl).setName("Синхронизировать сейчас")
+      .addButton(b => b.setButtonText("🔄 Синхронизировать").setCta().onClick(() => this.plugin.sync("кнопка")));
+  }
 }
