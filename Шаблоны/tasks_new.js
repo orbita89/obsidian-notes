@@ -163,16 +163,17 @@ async function deploy(tp, app, root) {
   const id = "D-" + String(Math.max(0, ...n) + 1).padStart(4, "0");
 
   const fm = f => app.metadataCache.getFileCache(f)?.frontmatter ?? {};
+  // Только завершённые задачи с кодом: status done + repos. Незавершённые в деплой не попадают.
   const cands = app.vault.getMarkdownFiles()
     .filter(f => f.path.startsWith(`${root}/Задачи/Задачи/`))
-    .filter(f => fm(f).branch && !["done", "cancelled"].includes(fm(f).status))
-    .sort((a, b) => (fm(a).status === "ready" ? 0 : 1) - (fm(b).status === "ready" ? 0 : 1) || a.basename.localeCompare(b.basename));
-  if (!cands.length) throw new Error("Нет задач с веткой: деплоить нечего");
-  const chosen = new Set(cands.filter(f => fm(f).status === "ready"));
+    .filter(f => fm(f).status === "done" && [].concat(fm(f).repos ?? []).length > 0)
+    .sort((a, b) => a.basename.localeCompare(b.basename));
+  if (!cands.length) throw new Error("Нет завершённых задач (status: done) — деплоить нечего");
+  const chosen = new Set(cands);
   for (;;) {
-    const items = ["✅ Готово — создать деплой", ...cands.map(f =>
-      `${chosen.has(f) ? "☑" : "☐"} ${f.basename}  ·  ${fm(f).status} · ${[].concat(fm(f).repos ?? []).join("+")}`)];
-    const v = await tp.system.suggester(items, [null, ...cands], false, "Отметь задачи для деплоя (готовые отмечены)");
+    const items = [`✅ Создать деплой (${chosen.size})`, ...cands.map(f =>
+      `${chosen.has(f) ? "☑" : "☐"} ${f.basename}  ·  ${[].concat(fm(f).repos ?? []).join("+")}`)];
+    const v = await tp.system.suggester(items, [null, ...cands], false, "Завершённые задачи — все отмечены; кликом можно снять");
     if (v === null || v === undefined) break;
     chosen.has(v) ? chosen.delete(v) : chosen.add(v);
   }
@@ -203,7 +204,7 @@ deployed:
 tags: [деплой]
 ---
 # ${id} Деплой ${today}
-Статусы: \`planned\` → \`approved\` (🧑 одобрил состав) → \`in-progress\` → \`done\` · \`rolled-back\`.
+Статусы: \`planned\` → \`in-progress\` → \`done\` · \`blocked\` · \`rolled-back\`. Делает ИИ целиком; 🧑 — только при сбое.
 Скажи Claude: **«выкати ${id} ${root}»**.
 
 ## Состав

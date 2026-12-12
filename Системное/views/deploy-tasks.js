@@ -9,7 +9,7 @@ if (!links.length) {
   rows.forEach(p => [].concat(p.repos ?? []).forEach(r => (byRepo[r] ??= []).push(p.branch)));
   dv.table(["Задача", "Ветка", "Репозитории", "Статус"],
     rows.map(p => [p.file.link, p.branch ? "`" + p.branch + "`" : "—", [].concat(p.repos ?? []).join(" + "), p.status]));
-  const notReady = rows.filter(p => p.status !== "ready" && p.status !== "done");
-  if (notReady.length) dv.paragraph(`⚠ Не в статусе ready: ${notReady.map(p => p.id).join(", ")}. Claude спросит, катить ли их.`);
+  const notReady = rows.filter(p => p.status !== "done" && p.status !== "deployed");
+  if (notReady.length) dv.paragraph(`⚠ Не завершены (не done): ${notReady.map(p => p.id).join(", ")} — в деплой не пойдут, ИИ уберёт их из состава.`);
   for (const [r, bs] of Object.entries(byRepo)) dv.paragraph(`**${r}** ← ${bs.map(b => "`" + b + "`").join(", ")}`);
 }
