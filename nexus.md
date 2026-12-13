@@ -327,7 +327,5 @@ cd ~/nexus_web && git fetch origin && git switch main && git pull --ff-only && p
 
 nano ~/.config/nexus/admin.env
 
-NEXUS_ADMIN_LOGIN=admin
-NEXUS_ADMIN_PASSWORD=<пароль>
 
-GxAEk0-iQ_forXtwCAZPACWs-eIELdvi
+
