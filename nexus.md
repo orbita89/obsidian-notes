@@ -321,4 +321,9 @@ cd ~/nexus_web && git switch main && git pull
 
 
 cd ~/nexus_project && git fetch origin && git switch main && git pull --ff-only
+
+
 cd ~/nexus_web && git fetch origin && git switch main && git pull --ff-only && pnpm install
+
+
+GxAEk0-iQ_forXtwCAZPACWs-eIELdvi
