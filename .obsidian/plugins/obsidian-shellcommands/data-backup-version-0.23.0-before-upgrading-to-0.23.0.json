@@ -1,0 +1,159 @@
+{
+  "settings_version": "0.23.0",
+  "enable_events": true,
+  "shell_commands": [
+    {
+      "id": "nxplan",
+      "platform_specific_commands": {
+        "default": "cd '/home/dev/nexus_project' && scripts/deploy.sh plan {{file_path:absolute}} --no-color 2>&1 | grep -E '✓|!|✗|Готово' | tail -12"
+      },
+      "shells": {},
+      "alias": "🔍 Деплой: проверить (plan)",
+      "icon": null,
+      "confirm_execution": false,
+      "ignore_error_codes": [],
+      "input_contents": {
+        "stdin": null
+      },
+      "output_handlers": {
+        "stdout": {
+          "handler": "notification",
+          "convert_ansi_code": true
+        },
+        "stderr": {
+          "handler": "notification",
+          "convert_ansi_code": true
+        }
+      },
+      "output_wrappers": {
+        "stdout": null,
+        "stderr": null
+      },
+      "output_channel_order": "stdout-first",
+      "output_handling_mode": "buffered",
+      "execution_notification_mode": null,
+      "events": {},
+      "debounce": null,
+      "command_palette_availability": "enabled",
+      "preactions": [],
+      "variable_default_values": {}
+    },
+    {
+      "id": "nxdeploy",
+      "platform_specific_commands": {
+        "default": "cd '/home/dev/nexus_project' && nohup scripts/deploy.sh {{file_path:absolute}} --no-color >/dev/null 2>&1 & echo 'Деплой запущен. Живой лог — make deployd → http://localhost/admin/deploy'"
+      },
+      "shells": {},
+      "alias": "🚀 Деплой: выкатить",
+      "icon": null,
+      "confirm_execution": true,
+      "ignore_error_codes": [],
+      "input_contents": {
+        "stdin": null
+      },
+      "output_handlers": {
+        "stdout": {
+          "handler": "notification",
+          "convert_ansi_code": true
+        },
+        "stderr": {
+          "handler": "notification",
+          "convert_ansi_code": true
+        }
+      },
+      "output_wrappers": {
+        "stdout": null,
+        "stderr": null
+      },
+      "output_channel_order": "stdout-first",
+      "output_handling_mode": "buffered",
+      "execution_notification_mode": null,
+      "events": {},
+      "debounce": null,
+      "command_palette_availability": "enabled",
+      "preactions": [],
+      "variable_default_values": {}
+    },
+    {
+      "id": "nxstatus",
+      "platform_specific_commands": {
+        "default": "cd '/home/dev/nexus_project' && scripts/deploy.sh status {{file_path:absolute}} --no-color 2>&1 | grep -v '──' | tail -20"
+      },
+      "shells": {},
+      "alias": "📊 Деплой: статус",
+      "icon": null,
+      "confirm_execution": false,
+      "ignore_error_codes": [],
+      "input_contents": {
+        "stdin": null
+      },
+      "output_handlers": {
+        "stdout": {
+          "handler": "notification",
+          "convert_ansi_code": true
+        },
+        "stderr": {
+          "handler": "notification",
+          "convert_ansi_code": true
+        }
+      },
+      "output_wrappers": {
+        "stdout": null,
+        "stderr": null
+      },
+      "output_channel_order": "stdout-first",
+      "output_handling_mode": "buffered",
+      "execution_notification_mode": null,
+      "events": {},
+      "debounce": null,
+      "command_palette_availability": "enabled",
+      "preactions": [],
+      "variable_default_values": {}
+    },
+    {
+      "id": "nxnext",
+      "platform_specific_commands": {
+        "default": "cd '/home/dev/nexus_project' && NEXT_QUIET=1 scripts/deploy.sh next --no-color 2>/dev/null | grep -v '──' || true"
+      },
+      "shells": {},
+      "alias": "Деплой: авто-состав из done-задач",
+      "icon": null,
+      "confirm_execution": false,
+      "ignore_error_codes": [],
+      "input_contents": {
+        "stdin": null
+      },
+      "output_handlers": {
+        "stdout": {
+          "handler": "notification",
+          "convert_ansi_code": true
+        },
+        "stderr": {
+          "handler": "notification",
+          "convert_ansi_code": true
+        }
+      },
+      "output_wrappers": {
+        "stdout": null,
+        "stderr": null
+      },
+      "output_channel_order": "stdout-first",
+      "output_handling_mode": "buffered",
+      "execution_notification_mode": null,
+      "events": {
+        "file-content-modified": {
+          "enabled": true
+        }
+      },
+      "debounce": {
+        "executeEarly": false,
+        "executeLate": true,
+        "cooldownDuration": 5,
+        "prolongCooldown": true
+      },
+      "command_palette_availability": "enabled",
+      "preactions": [],
+      "variable_default_values": {}
+    }
+  ]
+}
