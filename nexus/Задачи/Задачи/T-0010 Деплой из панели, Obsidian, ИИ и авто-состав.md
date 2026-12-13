@@ -2,7 +2,7 @@
 id: T-0010
 project: nexus
 type: task
-status: in-progress
+status: review
 executor: ai
 priority: P1
 area: infra
@@ -101,5 +101,9 @@ tags:
 - 2026-12-13 — добавлен блок «ИИ внутри деплоя»: провайдер и ключ берутся из админки книг (`catalog_ai_providers`), решения на остановках (состав, миграции, конфликты, сбой, «что нового»), транспорты prod/local/cmd/off, аудит и ключи `--no-ai`.
 - 2026-12-13 — прототип ИИ-слоя был написан и проверен на заглушках (вердикты PROCEED/STOP/SAFE/UNSAFE, пустой ответ, сбой шага, `--no-ai`) и по просьбе откачен: код в репозиториях не менялся. Патч лежит в `~/.local/state/nexus/prototype-ai-in-deploy-20261213-1347.patch` (717 строк), применяется `git apply` — если решим делать, начинаем с него.
 - 2026-12-13 — решения человека: панель — отдельный `deployd` на localhost; revert задачи — делать; Shell commands уже стоит. Старт работы.
+- 2026-12-13 — Э1–Э5, Э7: `nexus ai ask` (catalog::ai::complete + юнит-тесты), ИИ в deploy.sh (review/migrations/conflicts/diagnose/release notes), `--json`, коды 0/1/2/3/4, стоп между шагами, `next`, `list`, `revert`, панель `deployd` + dev-nginx; make lint/boundaries зелёные. Заглушки: PROCEED/STOP/мусор/пусто/сбой/--no-ai/диагноз — ок.
+- 2026-12-13 — HTTP-проверку панели ИИ запустить не дали (ограничение среды) — проверяет 🧑.
 
 ## Результат
+- nexus_project `be64533`, nexus_web `850666c` (ветки `T-0010-deploy-panel` запушены, в main не влиты — ждут проверки).
+- Осталось: Э6 кнопки Obsidian (Shell commands: `scripts/deploy.sh plan|<ID>|status {{file_name}}`), Э8 проверка на реальном деплое, 🧑 проверка панели.
