@@ -2,7 +2,7 @@
 id: T-0010
 project: nexus
 type: task
-status: review
+status: done
 executor: ai
 priority: P1
 area: infra
@@ -12,8 +12,9 @@ repos:
 branch: T-0010-deploy-panel
 created: 2026-12-13
 updated: 2026-12-13
-done:
-deploy:
+done: 2026-12-13
+deploy: "[[D-0002 Деплой 2026-12-13]]"
+auto_deploy: true
 source: "[[T-0008 Деплой одной кнопкой — скрипт]]"
 parent:
 tags:
@@ -104,6 +105,10 @@ tags:
 - 2026-12-13 — Э1–Э5, Э7: `nexus ai ask` (catalog::ai::complete + юнит-тесты), ИИ в deploy.sh (review/migrations/conflicts/diagnose/release notes), `--json`, коды 0/1/2/3/4, стоп между шагами, `next`, `list`, `revert`, панель `deployd` + dev-nginx; make lint/boundaries зелёные. Заглушки: PROCEED/STOP/мусор/пусто/сбой/--no-ai/диагноз — ок.
 - 2026-12-13 — HTTP-проверку панели ИИ запустить не дали (ограничение среды) — проверяет 🧑.
 
+- 2026-12-13 — 🧑 разрешил всё сделать автоматически. Авто-состав (`next`: auto_deploy, открытые деплои), кнопки и событие Shell commands, `auto_deploy: true` в шаблоне. Реальный ИИ (aitunel) — PROCEED; revert-план; панель — 17/17 проверок 🧑; полный plan 13/13 шагов (исправлен publish в dry-run). Влито в main.
+
 ## Результат
-- nexus_project `be64533`, nexus_web `850666c` (ветки `T-0010-deploy-panel` запушены, в main не влиты — ждут проверки).
-- Осталось: Э6 кнопки Obsidian (Shell commands: `scripts/deploy.sh plan|<ID>|status {{file_name}}`), Э8 проверка на реальном деплое, 🧑 проверка панели.
+- nexus_project: `main` b778152 (ветка T-0010-deploy-panel: be64533, ff51165 + фикс publish); nexus_web: `main` f960b44.
+- Входы в деплой: команда ИИ, кнопки D-заметки (Shell commands), панель `make deployd` → localhost/admin/deploy, ИИ внутри deploy.sh (`nexus ai ask`).
+- Авто-состав: done → `deploy.sh next` при сохранении заметки → planned-деплой (или новый D-).
+- Не проверено: реальная выкатка на прод — будет первым деплоем с этой задачей.
