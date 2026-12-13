@@ -2,7 +2,7 @@
 id: B-0004
 project: nexus
 type: bug
-status: done
+status: deployed
 executor: ai
 priority: P1
 area: frontend
@@ -35,6 +35,7 @@ tags:
 
 ## Журнал
 - 2026-12-13 — найден 🧑 при входе в панель после T-0011; исправлен и влит в main.
+- 2026-12-13 18:28 — выкачена на прод ([[D-0003 Деплой 2026-12-13]])
 
 ## Результат
 - nexus_web: ветка `B-0004-login-next-vne-prilozheniya`, влита в main.
