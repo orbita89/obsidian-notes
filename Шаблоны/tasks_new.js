@@ -96,6 +96,8 @@ created: ${today}
 updated: ${today}
 done:
 deploy:
+# true — став done, задача сама попадёт в planned-деплой (deploy.sh next). false — только вручную.
+auto_deploy: true
 source:
 parent:
 tags: [задача]
