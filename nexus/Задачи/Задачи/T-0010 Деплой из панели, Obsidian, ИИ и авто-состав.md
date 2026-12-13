@@ -2,7 +2,7 @@
 id: T-0010
 project: nexus
 type: task
-status: done
+status: deployed
 executor: ai
 priority: P1
 area: infra
@@ -106,6 +106,7 @@ tags:
 - 2026-12-13 — HTTP-проверку панели ИИ запустить не дали (ограничение среды) — проверяет 🧑.
 
 - 2026-12-13 — 🧑 разрешил всё сделать автоматически. Авто-состав (`next`: auto_deploy, открытые деплои), кнопки и событие Shell commands, `auto_deploy: true` в шаблоне. Реальный ИИ (aitunel) — PROCEED; revert-план; панель — 17/17 проверок 🧑; полный plan 13/13 шагов (исправлен publish в dry-run). Влито в main.
+- 2026-12-13 — выкачена на прод в [[D-0002 Деплой 2026-12-13]].
 
 ## Результат
 - nexus_project: `main` b778152 (ветка T-0010-deploy-panel: be64533, ff51165 + фикс publish); nexus_web: `main` f960b44.
