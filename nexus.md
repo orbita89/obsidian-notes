@@ -325,5 +325,9 @@ cd ~/nexus_project && git fetch origin && git switch main && git pull --ff-only
 
 cd ~/nexus_web && git fetch origin && git switch main && git pull --ff-only && pnpm install
 
+nano ~/.config/nexus/admin.env
+
+NEXUS_ADMIN_LOGIN=admin
+NEXUS_ADMIN_PASSWORD=<пароль>
 
 GxAEk0-iQ_forXtwCAZPACWs-eIELdvi
