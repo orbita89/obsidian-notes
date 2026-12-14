@@ -1,0 +1,1 @@
+{"target": "D-0004", "exit_code": 1, "result": "error", "plan": false, "revert": false, "message": "в составе нет ни одной задачи с repos", "tasks": ["T-0015", "T-0016"], "ai": {"transport": "local", "notes": ["diagnose: см. diagnosis.md"]}, "migrations": "", "conflicts": "", "state": {"TARGET": "D-0004", "STARTED_AT": "2026-12-14 11:17"}, "report": null}
