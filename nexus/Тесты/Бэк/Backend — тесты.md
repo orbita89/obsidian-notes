@@ -18,7 +18,7 @@ updated: 2026-12-11
 
 | Область | Заметки | Тестов |
 |---|---|---|
-| catalog | [[Тесты — catalog]] · [[Тесты — catalog_sorts]] · [[Тесты — catalog_index]] · [[Тесты — works_tantivy и people_tantivy]] (удалены) | 61 + 4 + 8 |
+| catalog | [[Тесты — catalog]] · [[Тесты — catalog_sorts]] · [[Тесты — catalog_index]] · [[Тесты — site_pages]] · [[Тесты — works_tantivy и people_tantivy]] (удалены) | 61 + 4 + 8 + 3 |
 | social | [[Тесты — social (рецензии, оценки, личное)]] · [[Тесты — social (профиль, подписки, комментарии)]] · [[Тесты — social (коллекции и модерация)]] | 30 + 9 + 21 |
 | чат / realtime / форум | [[Тесты — chat]] · [[Тесты — realtime]] · [[Тесты — forum]] · [[Тесты — interests]] · [[Тесты — profile]] | 22 + 6 + 12 + 2 + 12 |
 | auth / ИИ / прочее | [[Тесты — auth]] · [[Тесты — oauth]] · [[Тесты — app]] · [[Тесты — admin_scripts]] · [[Тесты — ai_providers]] · [[Тесты — ai_tutor]] · [[Тесты — media]] | 28 + 15 + 8 + 1 + 2 + 4 + 5 |
