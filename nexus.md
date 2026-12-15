@@ -328,4 +328,6 @@ cd ~/nexus_web && git fetch origin && git switch main && git pull --ff-only && p
 nano ~/.config/nexus/admin.env
 
 
+GxAEk0-iQ_forXtwCAZPACWs-eIELdvi
+
 
