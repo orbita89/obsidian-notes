@@ -7,6 +7,9 @@
 // Внизу — статистика. Закрытые задачи кнопкой «В архив» уходят в Задачи/Архив/<ГГГГ-ММ>/.
 const LIMIT = 15;
 const STALE_DAYS = 7;
+const P1_DAYS = 3;              // P1 открыт дольше — просрочен (или поле due: в задаче)
+const DEPLOYS_KEEP = 50;        // деплоев больше — выкаченные старше последних 20 можно убрать в Деплои/Архив/<ГГГГ>/
+const DEPLOYS_RECENT = 20;
 const project = input?.project ?? null;
 const T = app.plugins.plugins["templater-obsidian"]?.templater;
 const tasksDir = project ? `${project}/Задачи/Задачи` : null;
@@ -21,7 +24,8 @@ const inProject = p => !project || p.file.path.startsWith(project + "/");
 const all = dv.pages().where(inProject).array();
 const recs = all.filter(p => p.file.path.includes("/Задачи/Задачи/") && /^[TB]-\d+/.test(p.file.name));
 const lists = all.filter(p => p.file.folder.endsWith("/Задачи/Списки"));
-const deploys = all.filter(p => p.file.folder.endsWith("/Задачи/Деплои") && /^D-\d+/.test(p.file.name));
+const deploys = all.filter(p => /\/Задачи\/Деплои(\/Архив\/\d{4})?$/.test(p.file.folder) && /^D-\d+/.test(p.file.name));
+const deployArchived = p => p.file.folder.includes("/Деплои/Архив/");
 const archived = p => p.file.path.includes("/Задачи/Задачи/Архив/");
 
 const hasCode = p => [].concat(p.repos ?? []).length > 0;
@@ -33,6 +37,8 @@ const archivable = finished.filter(p => !archived(p));
 const today = moment().startOf("day");
 const mom = v => v?.toISODate ? moment(v.toISODate()) : moment(String(v ?? ""), "YYYY-MM-DD", true);
 const ageDays = p => { const u = mom(p.updated); return u.isValid() ? today.diff(u, "days") : 0; };
+// Просроченный P1: открыт и либо прошёл due:, либо создан больше P1_DAYS дней назад.
+const isOverdue = p => p.priority === "P1" && !closed(p) && (mom(p.due).isValid() ? mom(p.due).isBefore(today) : (mom(p.created).isValid() && today.diff(mom(p.created), "days") > P1_DAYS));
 const isStale = p => ["in-progress", "review", "blocked"].includes(p.status) && ageDays(p) > STALE_DAYS;
 const d = v => (v && v.toFormat ? v.toFormat("dd.MM.yyyy") : String(v ?? ""));
 const projOf = p => p.project ?? p.file.path.split("/Задачи/")[0];
@@ -43,7 +49,7 @@ const deployTaskNames = dep => [...new Set([...recs.filter(r => linkName(r.deplo
 const deployTasks = dep => deployTaskNames(dep).map(short);
 const plannedDeploys = deploys.filter(p => p.status === "planned").sort((a, b) => a.file.name.localeCompare(b.file.name));
 const recByShort = id => recs.find(r => short(r.file.name) === id);
-const reportOf = p => app.vault.getAbstractFileByPath(`${p.file.folder.replace(/Деплои$/, "Отчёты деплоев")}/${p.file.name}/report.md`)?.path ?? null;
+const reportOf = p => app.vault.getAbstractFileByPath(`${p.file.folder.replace(/Деплои(\/Архив\/\d{4})?$/, "Отчёты деплоев")}/${p.file.name}/report.md`)?.path ?? null;
 const openNote = (path, e) => app.workspace.openLinkText(path, "", !!(e && (e.ctrlKey || e.metaKey)));
 
 const STATUS = { todo: "⚪ todo", "in-progress": "🔵 в работе", review: "🟣 проверка", blocked: "🔴 blocked", done: "✅ готова", deployed: "🚀 выкачена", cancelled: "❌ не сделана", planned: "📝 план", "rolled-back": "↩ откат", new: "🆕 новый", "разобран": "🗂 разобран" };
@@ -56,6 +62,7 @@ const FILTERS = [
   { key: "all", label: "Все", fn: () => true },
   { key: "work", label: "🔥 В работе", fn: p => ["in-progress", "review", "blocked"].includes(p.status) },
   { key: "stale", label: "⏰ Зависшие", fn: isStale },
+  { key: "overdue", label: "🔥 Просроченные P1", fn: isOverdue },
   { key: "bugs", label: "🐞 Баги", fn: p => p.type === "bug" },
   { key: "ai", label: "🤖 Для ИИ", fn: p => p.status === "todo" && p.executor === "ai" },
   { key: "human", label: "🧑 Нужен человек", fn: p => p.executor && p.executor !== "ai" },
@@ -135,6 +142,17 @@ async function trashNote(p) {
   await app.vault.trash(fileOf(p.file.path), false);
   new Notice(`${p.file.name} → корзина хранилища (.trash)`);
 }
+const doneDeploys = deploys.filter(p => ["done", "rolled-back"].includes(p.status) && !deployArchived(p)).sort((a, b) => b.file.name.localeCompare(a.file.name));
+const deploysToArchive = deploys.length > DEPLOYS_KEEP ? doneDeploys.slice(DEPLOYS_RECENT) : [];
+async function archiveDeploys() {
+  for (const p of deploysToArchive) {
+    const m = mom(p.deployed ?? p.created);
+    const dir = `${p.file.folder}/Архив/${(m.isValid() ? m : moment()).format("YYYY")}`;
+    if (!fileOf(dir)) await app.vault.createFolder(dir).catch(() => {});
+    await app.fileManager.renameFile(fileOf(p.file.path), `${dir}/${p.file.name}.md`);
+  }
+  new Notice(`Деплоев в архив: ${deploysToArchive.length}`);
+}
 async function archiveClosed() {
   let n = 0;
   for (const p of archivable) {
@@ -190,6 +208,7 @@ function chip(el, text, title, onClick) {
 }
 function titleCell(td, p) {
   link(td, p.file.name, p.file.path);
+  if (isOverdue(p)) td.createSpan({ text: " 🔥 просрочен", attr: { title: p.due ? `срок ${d(p.due)}` : `P1 открыт больше ${P1_DAYS} дн.`, style: "color:var(--color-red);font-size:.8em;font-weight:600" } });
   if (archived(p)) td.createEl("span", { text: " 🗄", attr: { title: "в архиве", style: "opacity:.6" } });
   if (!/^[TB]-/.test(p.file.name)) return;
   const pen = td.createEl("span", { text: " ✎", attr: { title: "Переименовать", style: "cursor:pointer;opacity:.5" } });
@@ -219,7 +238,7 @@ const COLS = {
   result:  { h: "Итог", v: p => p.status, cell: (td, p) => select(td, p.status, TASK_STATUSES.concat("deployed"), STATUS, v => setStatus(p, v)) },
   dstatus: { h: "Статус", v: p => p.status, cell: (td, p) => td.setText(STATUS[p.status] ?? p.status ?? "") },
   dstate:  { h: "Статус", v: p => p.status, cell: (td, p) => { const [t, c] = DSTATUS[p.status] ?? [p.status ?? "—", "var(--text-muted)"]; pill(td, t, c); } },
-  dname:   { h: "Деплой", v: p => p.file.name, cell: (td, p) => link(td, p.file.name.replace(/ Деплой /, " · "), p.file.path) },
+  dname:   { h: "Деплой", v: p => p.file.name, cell: (td, p) => { link(td, p.file.name.replace(/ Деплой /, " · "), p.file.path); if (deployArchived(p)) td.createSpan({ text: " 🗄", attr: { title: "в архиве", style: "opacity:.6" } }); } },
   report:  { h: "Отчёт", v: p => reportOf(p) ? 1 : 0, cell: (td, p) => { const r = reportOf(p); r ? link(td, "📄 отчёт", r) : td.setText("—"); } },
   dtasks:  { h: "Задачи", v: p => deployTasks(p).length, cell: (td, p) => {
     const ids = deployTasks(p); if (!ids.length) return td.setText("—");
@@ -240,7 +259,7 @@ const LAYOUT = {
   done:    ["type", "title", "result", "indeploy", "doneAt"],
 };
 const DEFAULT_SORT = {
-  tasks: (a, b) => (isStale(b) - isStale(a)) || (prioN(a) - prioN(b)) || String(b.updated ?? "").localeCompare(String(a.updated ?? "")),
+  tasks: (a, b) => (isOverdue(b) - isOverdue(a)) || (isStale(b) - isStale(a)) || (prioN(a) - prioN(b)) || String(b.updated ?? "").localeCompare(String(a.updated ?? "")),
   ready: (a, b) => (prioN(a) - prioN(b)) || String(b.done ?? "").localeCompare(String(a.done ?? "")),
   deploys: (a, b) => ((a.status === "done") - (b.status === "done")) || b.file.name.localeCompare(a.file.name),
   lists: (a, b) => String(b.created ?? "").localeCompare(String(a.created ?? "")),
@@ -371,7 +390,9 @@ search.onfocus = () => showResults();
 // Карточки-счётчики: клик — нужная вкладка с фильтром.
 const head = root.createDiv({ attr: { style: "display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.8rem" } });
 const stale = open.filter(isStale);
+const overdue = open.filter(isOverdue);
 const CARDS = [
+  ...(overdue.length ? [{ n: overdue.length, label: "просрочено P1", tab: "tasks", f: "overdue", c: "var(--color-red)", alarm: true }] : []),
   { n: open.filter(p => p.type !== "bug").length, label: "задач открыто", tab: "tasks", f: "all" },
   { n: open.filter(p => p.type === "bug").length, label: "багов", tab: "tasks", f: "bugs", c: "var(--color-red)" },
   { n: open.filter(FILTERS[1].fn).length, label: "в работе", tab: "tasks", f: "work", c: "var(--color-blue)" },
@@ -381,7 +402,8 @@ const CARDS = [
   { n: recs.filter(p => p.status === "deployed").length, label: "выкачено", tab: "done" },
 ];
 for (const c of CARDS) {
-  const card = head.createDiv({ attr: { style: "cursor:pointer;min-width:6.5rem;padding:.45rem .7rem;border-radius:8px;border:1px solid var(--background-modifier-border);background:var(--background-secondary)" } });
+  const card = head.createDiv({ attr: { title: c.alarm ? overdue.map(p => p.file.name).join("\n") : "", style: "cursor:pointer;min-width:6.5rem;padding:.45rem .7rem;border-radius:8px;" + (c.alarm
+    ? "border:2px solid var(--color-red);background:rgba(var(--color-red-rgb),.15)" : "border:1px solid var(--background-modifier-border);background:var(--background-secondary)") } });
   card.createDiv({ text: String(c.n), attr: { style: `font-size:1.4em;font-weight:600;line-height:1.1;color:${c.n && c.c ? c.c : "var(--text-normal)"}` } });
   card.createDiv({ text: c.label, attr: { style: "font-size:.8em;" + MUTED } });
   card.onclick = () => { active = c.tab; save("tab", active); if (c.f) { filter = c.f; save("filter", filter); } showAll = false; render(); };
@@ -415,6 +437,12 @@ function render() {
     const panel = body.createDiv({ attr: { style: "display:flex;gap:.5rem;align-items:center;margin-bottom:.5rem;flex-wrap:wrap" } });
     panel.createSpan({ text: `В архиве: ${finished.filter(archived).length}. Закрытые задачи кнопкой уходят в Задачи/Архив/<месяц>/ — папка не разрастается, поиск и ссылки работают.`, attr: { style: "font-size:.85em;" + MUTED } });
     if (archivable.length) dangerButton(panel, `🗄 В архив (${archivable.length})`, archiveClosed);
+  }
+  if (active === "deploys") {
+    const panel = body.createDiv({ attr: { style: "display:flex;gap:.5rem;align-items:center;margin-bottom:.5rem;flex-wrap:wrap" } });
+    const na = deploys.filter(deployArchived).length;
+    panel.createSpan({ text: `В архиве: ${na}. Когда деплоев больше ${DEPLOYS_KEEP}, выкаченные (кроме последних ${DEPLOYS_RECENT}) можно убрать в Деплои/Архив/<год>/.`, attr: { style: "font-size:.85em;" + MUTED } });
+    if (deploysToArchive.length) dangerButton(panel, `🗄 Деплои в архив (${deploysToArchive.length})`, archiveDeploys);
   }
   if (!rows.length) { body.createEl("p", { text: "Пусто.", attr: { style: MUTED } }); return; }
 
@@ -455,7 +483,8 @@ function render() {
   for (const p of visible) {
     const isOpen = expanded.has(p.file.path);
     const tr = tb.createEl("tr");
-    if (isStale(p)) tr.setAttr("style", "background:rgba(var(--color-red-rgb),.12)");
+    if (isOverdue(p)) tr.setAttr("style", "background:rgba(var(--color-red-rgb),.22);box-shadow:inset 3px 0 0 var(--color-red)");
+    else if (isStale(p)) tr.setAttr("style", "background:rgba(var(--color-red-rgb),.12)");
     const tog = tr.createEl("td", { text: isOpen ? "▾" : "▸", attr: { title: "Управление", style: "cursor:pointer;width:1.2rem;color:var(--text-muted)" } });
     tog.onclick = () => { isOpen ? expanded.delete(p.file.path) : expanded.add(p.file.path); save("expanded", [...expanded]); render(); };
     if (isReady) {
