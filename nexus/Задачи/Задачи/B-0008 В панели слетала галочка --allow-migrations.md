@@ -2,7 +2,7 @@
 id: B-0008
 project: nexus
 type: bug
-status: done
+status: deployed
 executor: ai
 priority: P1
 area: infra
@@ -12,7 +12,7 @@ branch: B-0008-galochki-paneli
 created: 2026-12-15
 updated: 2026-12-15
 done: 2026-12-15
-deploy:
+deploy: "[[D-0004 Деплой 2026-12-14]]"
 auto_deploy: false
 source: "[[D-0004 Деплой 2026-12-14]]"
 parent:
@@ -34,6 +34,7 @@ tags:
 - 2026-12-15 — сообщение владельца: на D-0004 не ставится галочка «миграции проверены». Проверено: JS-синтаксис (`node --check`), панель отдаёт новую версию, страница 200.
 
 - 2026-12-15 — добавлена в текущий деплой D-0004 (ветка `B-0008-galochki-paneli`).
+- 2026-12-15 05:24 — выкачена на прод ([[D-0004 Деплой 2026-12-14]])
 
 ## Результат
 - nexus_project: `scripts/deployd/panel.html`; коммит `8655884` (main). Выкатки на прод не требует — панель локальная.

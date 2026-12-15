@@ -2,7 +2,7 @@
 id: B-0009
 project: nexus
 type: bug
-status: done
+status: deployed
 executor: ai
 priority: P1
 area: infra
@@ -12,7 +12,7 @@ branch: B-0009-path-paneli
 created: 2026-12-13
 updated: 2026-12-15
 done: 2026-12-15
-deploy:
+deploy: "[[D-0004 Деплой 2026-12-14]]"
 auto_deploy: false
 source: "[[D-0003 Деплой 2026-12-13]]"
 parent:
@@ -34,6 +34,7 @@ tags:
 - 2026-12-15 — юнит поправлен, панель перезапущена: PATH `/home/anton/.local/bin:…`, `pnpm` найден, страница панели 200.
 
 - 2026-12-15 — добавлена в текущий деплой D-0004 (ветка `B-0009-path-paneli`).
+- 2026-12-15 05:24 — выкачена на прод ([[D-0004 Деплой 2026-12-14]])
 
 ## Результат
 - nexus_project: `scripts/deployd/nexus-deployd.service`; коммит `724fa9d` (main). Для Obsidian остаётся прописать PATH в настройках плагина Shell commands (или запускать деплой из панели/терминала).

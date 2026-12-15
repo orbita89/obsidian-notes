@@ -2939,3 +2939,1709 @@ https://svelte.dev/e/kit/transform_index_html_unsupported
   $ ssh root@155.212.187.93: systemctl is-active nexus-web
   фронт-сервис: active
 ✓ шаг preflight — готово
+✓ файлы деплоя: /home/anton/Документы/Obsidian Vault/nexus/Задачи/Деплои/D-0004 Деплой 2026-12-14
+✓ шаг conflicts уже сделан — пропускаю
+✓ шаг release уже сделан — пропускаю
+3a. Миграции
+  новые миграции: 20270112100000_catalog_site_pages_whats_new.sql
+! миграции подтверждены: откат бэка после них невозможен
+✓ шаг ai_review уже сделан — пропускаю
+✓ шаг checks уже сделан — пропускаю
+5. Образ бэкенда (локально, 10–40 минут)
+  $ cd '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_project' && docker build -f infra/Dockerfile -t nexus-project:prod .
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon  8.301MB
+Step 1/20 : FROM rust:1.98-bookworm AS chef
+ ---> 93ce27a88655
+Step 2/20 : RUN cargo install cargo-chef --locked
+ ---> Using cache
+ ---> 7d2dda0d8255
+Step 3/20 : WORKDIR /app
+ ---> Using cache
+ ---> 5de041ca652b
+Step 4/20 : FROM chef AS planner
+ ---> 5de041ca652b
+Step 5/20 : COPY . .
+ ---> e5816a4ed203
+Step 6/20 : RUN cargo chef prepare --recipe-path recipe.json
+ ---> Running in 2bef84e68feb
+[91minfo: syncing channel updates for 1.98-x86_64-unknown-linux-gnu
+[0m[91minfo: latest update on 2026-09-03 for version 1.98.1 (48a229cea 2026-09-01)
+info: downloading 5 components
+[0m[91mwarn: the missing active toolchain `1.98-x86_64-unknown-linux-gnu` has been auto-installed
+warn: this might cause rustup commands to take longer time to finish than expected
+info: you may opt out with `RUSTUP_AUTO_INSTALL=0` or `rustup set auto-install disable`
+[0m ---> Removed intermediate container 2bef84e68feb
+ ---> d3dbb1e74420
+Step 7/20 : FROM chef AS builder
+ ---> 5de041ca652b
+Step 8/20 : COPY --from=planner /app/recipe.json recipe.json
+ ---> e4da64369084
+Step 9/20 : RUN cargo chef cook --release --recipe-path recipe.json
+ ---> Running in eb26da6d25a1
+[91m    Updating crates.io index
+[0m[91m Downloading crates ...
+[0m[91m  Downloaded home v0.5.12
+[0m[91m  Downloaded httpdate v1.0.3
+[0m[91m  Downloaded idna_adapter v1.2.2
+[0m[91m  Downloaded ident_case v1.0.1
+[0m[91m  Downloaded konst_macro_rules v0.2.19
+[0m[91m  Downloaded itoa v1.0.18
+[0m[91m  Downloaded inventory v0.3.25
+[0m[91m  Downloaded hostname v0.4.2
+[0m[91m  Downloaded sync_wrapper v1.0.2
+[0m[91m  Downloaded lazy_static v1.5.0
+[0m[91m  Downloaded adler2 v2.0.1
+[0m[91m  Downloaded http-body v1.1.0
+[0m[91m  Downloaded levenshtein_automata v0.2.1
+[0m[91m  Downloaded lru-slab v0.1.3
+[0m[91m  Downloaded matchers v0.2.0
+[0m[91m  Downloaded mimalloc v0.1.52
+[0m[91m  Downloaded num-conv v0.2.2
+[0m[91m  Downloaded multiversion_no_op v1.0.0
+[0m[91m  Downloaded ownedbytes v0.9.0
+[0m[91m  Downloaded maplit v1.0.2
+[0m[91m  Downloaded new_debug_unreachable v1.0.6
+[0m[91m  Downloaded md-5 v0.10.6
+[0m[91m  Downloaded parking v2.2.1
+[0m[91m  Downloaded nonzero_ext v0.3.0
+[0m[91m  Downloaded murmurhash32 v0.3.1
+[0m[91m  Downloaded mime v0.3.17
+[0m[91m  Downloaded measure_time v0.9.0
+[0m[91m  Downloaded num-iter v0.1.46
+[0m[91m  Downloaded hyper-rustls v0.27.10
+[0m[91m  Downloaded hashlink v0.10.0
+[0m[91m  Downloaded http-body-util v0.1.5
+[0m[91m  Downloaded typetag-impl v0.2.23
+[0m[91m  Downloaded group v0.13.0
+[0m[91m  Downloaded ipnet v2.12.2
+[0m[91m  Downloaded hex v0.4.3
+[0m[91m  Downloaded jobserver v0.1.35
+[0m[91m  Downloaded time-core v0.1.9
+[0m[91m  Downloaded fxhash v0.2.1
+[0m[91m  Downloaded mime_guess v2.0.5
+[0m[91m  Downloaded markup5ever v0.40.0
+[0m[91m  Downloaded thread_local v1.1.10
+[0m[91m  Downloaded tagptr v0.2.0
+[0m[91m  Downloaded mockall v0.15.0
+[0m[91m  Downloaded lru v0.16.4
+[0m[91m  Downloaded multer v3.1.0
+[0m[91m  Downloaded nu-ansi-term v0.50.3
+[0m[91m  Downloaded num-integer v0.1.47
+[0m[91m  Downloaded hybrid-array v0.4.15
+[0m[91m  Downloaded termtree v0.5.1
+[0m[91m  Downloaded libarx v0.4.2
+[0m[91m  Downloaded httparse v1.10.1
+[0m[91m  Downloaded tower-layer v0.3.3
+[0m[91m  Downloaded try-lock v0.2.5
+[0m[91m  Downloaded iana-time-zone v0.1.65
+[0m[91m  Downloaded hmac v0.12.1
+[0m[91m  Downloaded want v0.3.2
+[0m[91m  Downloaded utf8_iter v1.0.4
+[0m[91m  Downloaded ff v0.13.1
+[0m[91m  Downloaded fragile v2.1.0
+[0m[91m  Downloaded futures-executor v0.3.34
+[0m[91m  Downloaded memmap2 v0.9.11
+[0m[91m  Downloaded lock_api v0.4.14
+[0m[91m  Downloaded ordered-float v5.5.0
+[0m[91m  Downloaded matchit v0.8.4
+[0m[91m  Downloaded once_cell v1.21.4
+[0m[91m  Downloaded tantivy-tokenizer-api v0.7.0
+[0m[91m  Downloaded zerofrom v0.1.8
+[0m[91m  Downloaded oneshot v0.1.13
+[0m[91m  Downloaded untrusted v0.9.0
+[0m[91m  Downloaded utf8-ranges v1.0.5
+[0m[91m  Downloaded yoke-derive v0.8.3
+[0m[91m  Downloaded pastey v0.2.3
+[0m[91m  Downloaded phf v0.14.0
+[0m[91m  Downloaded predicates-tree v1.0.13
+[0m[91m  Downloaded webpki-roots v0.26.11
+[0m[91m  Downloaded getrandom v0.4.3
+[0m[91m  Downloaded typeid v1.0.3
+[0m[91m  Downloaded zerofrom-derive v0.1.8
+[0m[91m  Downloaded xattr v1.6.1
+[0m[91m  Downloaded icu_provider v2.3.1
+[0m[91m  Downloaded tower-service v0.3.3
+[0m[91m  Downloaded ppv-lite86 v0.2.21
+[0m[91m  Downloaded log v0.4.34
+[0m[91m  Downloaded tantivy-bitpacker v0.10.0
+[0m[91m  Downloaded parking_lot v0.12.5
+[0m[91m  Downloaded mockall_derive v0.15.0
+[0m[91m  Downloaded litemap v0.8.3
+[0m[91m  Downloaded lz4_flex v0.13.1
+[0m[91m  Downloaded num-traits v0.2.19
+[0m[91m  Downloaded p256 v0.13.2
+[0m[91m  Downloaded rand_pcg v0.10.2
+[0m[91m  Downloaded htmlescape v0.3.1
+[0m[91m  Downloaded konst v0.2.20
+[0m[91m  Downloaded tracing-serde v0.2.0
+[0m[91m  Downloaded image-webp v0.2.4
+[0m[91m  Downloaded zeroize_derive v1.5.0
+[0m[91m  Downloaded quote v1.0.47
+[0m[91m  Downloaded subtle v2.6.1
+[0m[91m  Downloaded block-buffer v0.10.4
+[0m[91m  Downloaded miniz_oxide v0.8.9
+[0m[91m  Downloaded clap_lex v1.1.2
+[0m[91m  Downloaded siphasher v1.0.4
+[0m[91m  Downloaded tinystr v0.8.4
+[0m[91m  Downloaded tokio-macros v2.7.2
+[0m[91m  Downloaded spmc v0.3.0
+[0m[91m  Downloaded tokio-rustls v0.26.6
+[0m[91m  Downloaded html5ever v0.40.1
+[0m[91m  Downloaded icu_normalizer_data v2.3.0
+[0m[91m  Downloaded tantivy-common v0.11.0
+[0m[91m  Downloaded thiserror v2.0.20
+[0m[91m  Downloaded tantivy-stacker v0.7.0
+[0m[91m  Downloaded unicase v2.10.0
+[0m[91m  Downloaded thiserror-impl v2.0.20
+[0m[91m  Downloaded tantivy-query-grammar v0.26.0
+[0m[91m  Downloaded unicode-xid v0.2.6
+[0m[91m  Downloaded tokio-tungstenite v0.29.0
+[0m[91m  Downloaded icu_locale_core v2.3.0
+[0m[91m  Downloaded utoipa-axum v0.3.0
+[0m[91m  Downloaded writeable v0.6.4
+[0m[91m  Downloaded anstyle-parse v1.0.0
+[0m[91m  Downloaded stable_deref_trait v1.2.1
+[0m[91m  Downloaded anstyle v1.0.14
+[0m[91m  Downloaded flume v0.11.1
+[0m[91m  Downloaded quinn-udp v0.5.16
+[0m[91m  Downloaded base16ct v0.2.0
+[0m[91m  Downloaded web-time v1.1.0
+[0m[91m  Downloaded rustversion v1.0.23
+[0m[91m  Downloaded walkdir v2.5.1
+[0m[91m  Downloaded zeroize v1.9.0
+[0m[91m  Downloaded sha2 v0.10.9
+[0m[91m  Downloaded sqlx-macros-core v0.8.6
+[0m[91m  Downloaded crc v3.4.0
+[0m[91m  Downloaded typetag v0.2.23
+[0m[91m  Downloaded crunchy v0.2.4
+[0m[91m  Downloaded icu_collections v2.3.0
+[0m[91m  Downloaded indexmap v2.14.2
+[0m[91m  Downloaded signal-hook-registry v1.4.8
+[0m[91m  Downloaded hyper-util v0.1.20
+[0m[91m  Downloaded jsonwebtoken v11.1.0
+[0m[91m  Downloaded governor v0.10.4
+[0m[91m  Downloaded zmij v1.0.23
+[0m[91m  Downloaded byteorder v1.5.0
+[0m[91m  Downloaded darling_macro v0.24.1
+[0m[91m  Downloaded minimal-lexical v0.2.1
+[0m[91m  Downloaded miniz_oxide v0.9.1
+[0m[91m  Downloaded whoami v1.6.1
+[0m[91m  Downloaded tracing-log v0.2.0
+[0m[91m  Downloaded zerovec-derive v0.11.6
+[0m[91m  Downloaded memchr v2.8.3
+[0m[91m  Downloaded pin-project-lite v0.2.17
+[0m[91m  Downloaded synstructure v0.14.0
+[0m[91m  Downloaded futures-intrusive v0.5.0
+[0m[91m  Downloaded semver v1.0.28
+[0m[91m  Downloaded constant_time_eq v0.6.2
+[0m[91m  Downloaded form_urlencoded v1.2.3
+[0m[91m  Downloaded http v1.5.0
+[0m[91m  Downloaded fastdivide v0.4.2
+[0m[91m  Downloaded crossbeam-deque v0.8.8
+[0m[91m  Downloaded icu_properties v2.3.0
+[0m[91m  Downloaded time-macros v0.2.32
+[0m[91m  Downloaded arrayvec v0.7.8
+[0m[91m  Downloaded async-lock v3.4.2
+[0m[91m  Downloaded unicode-properties v0.1.4
+[0m[91m  Downloaded tokio-stream v0.1.19
+[0m[91m  Downloaded tracing-attributes v0.1.31
+[0m[91m  Downloaded anstream v1.0.0
+[0m[91m  Downloaded nom v7.1.3
+[0m[91m  Downloaded ed25519 v2.2.3
+[0m[91m  Downloaded email-encoding v0.4.4
+[0m[91m  Downloaded mio v1.2.3
+[0m[91m  Downloaded socket2 v0.6.5
+[0m[91m  Downloaded find-msvc-tools v0.1.12
+[0m[91m  Downloaded fs4 v0.13.1
+[0m[91m  Downloaded tempfile v3.27.0
+[0m[91m  Downloaded password-hash v0.6.1
+[0m[91m  Downloaded phf_codegen v0.14.0
+[0m[91m  Downloaded pkcs8 v0.10.2
+[0m[91m  Downloaded pkg-config v0.3.34
+[0m[91m  Downloaded atoi v2.0.0
+[0m[91m  Downloaded futures-timer v3.0.4
+[0m[91m  Downloaded yoke v0.8.3
+[0m[91m  Downloaded web_atoms v0.3.0
+[0m[91m  Downloaded zstd v0.13.5
+[0m[91m  Downloaded census v0.4.2
+[0m[91m  Downloaded zune-core v0.5.3
+[0m[91m  Downloaded num-bigint-dig v0.8.6
+[0m[91m  Downloaded zstd-safe v7.4.1
+[0m[91m  Downloaded axum-core v0.5.6
+[0m[91m  Downloaded dtoa-short v0.3.5
+[0m[91m  Downloaded bytemuck_derive v1.12.1
+[0m[91m  Downloaded idna v1.1.0
+[0m[91m  Downloaded primeorder v0.13.6
+[0m[91m  Downloaded dotenvy v0.15.7
+[0m[91m  Downloaded rand_core v0.9.5
+[0m[91m  Downloaded rand_core v0.6.4
+[0m[91m  Downloaded displaydoc v0.2.7
+[0m[91m  Downloaded cssparser v0.38.0
+[0m[91m  Downloaded email_address v0.2.9
+[0m[91m  Downloaded futures-macro v0.3.34
+[0m[91m  Downloaded downcast v0.11.0
+[0m[91m  Downloaded errno v0.3.14
+[0m[91m  Downloaded rustls-pki-types v1.15.1
+[0m[91m  Downloaded generic-array v0.14.7
+[0m[91m  Downloaded quick-error v2.0.1
+[0m[91m  Downloaded rustc-hash v2.1.3
+[0m[91m  Downloaded unicode-bidi v0.3.18
+[0m[91m  Downloaded tendril v0.5.1
+[0m[91m  Downloaded nom v8.0.0
+[0m[91m  Downloaded stringprep v0.1.5
+[0m[91m  Downloaded const-oid v0.10.2
+[0m[91m  Downloaded fdeflate v0.3.7
+[0m[91m  Downloaded hashbrown v0.17.1
+[0m[91m  Downloaded const-oid v0.9.6
+[0m[91m  Downloaded jubako v0.4.1
+[0m[91m  Downloaded png v0.18.1
+[0m[91m  Downloaded core_detect v1.0.0
+[0m[91m  Downloaded base64 v0.22.1
+[0m[91m  Downloaded sharded-slab v0.1.7
+[0m[91m  Downloaded crc32fast v1.5.2
+[0m[91m  Downloaded crossbeam-utils v0.8.23
+[0m[91m  Downloaded tantivy-sstable v0.7.0
+[0m[91m  Downloaded tracing-core v0.1.36
+[0m[91m  Downloaded string_cache v0.11.0
+[0m[91m  Downloaded icu_properties_data v2.3.0
+[0m[91m  Downloaded allocator-api2 v0.2.21
+[0m[91m  Downloaded hkdf v0.12.4
+[0m[91m  Downloaded hyper v1.11.1
+[0m[91m  Downloaded libm v0.2.16
+[0m[91m  Downloaded predicates-core v1.0.10
+[0m[91m  Downloaded rand_chacha v0.3.1
+[0m[91m  Downloaded rustc_version v0.4.1
+[0m[91m  Downloaded signature v2.2.0
+[0m[91m  Downloaded sha1 v0.10.7
+[0m[91m  Downloaded sqlx-macros v0.8.6
+[0m[91m  Downloaded string_cache_codegen v0.11.2
+[0m[91m  Downloaded const_format_proc_macros v0.2.37
+[0m[91m  Downloaded crc-catalog v2.5.0
+[0m[91m  Downloaded atomic-waker v1.1.2
+[0m[91m  Downloaded simdutf8 v0.1.5
+[0m[91m  Downloaded sketches-ddsketch v0.4.1
+[0m[91m  Downloaded cc v1.4.6
+[0m[91m  Downloaded parking_lot_core v0.9.12
+[0m[91m  Downloaded erased-serde v0.4.10
+[0m[91m  Downloaded bitpacking v0.9.3
+[0m[91m  Downloaded filetime v0.2.30
+[0m[91m  Downloaded percent-encoding v2.3.2
+[0m[91m  Downloaded precomputed-hash v0.1.1
+[0m[91m  Downloaded roaring v0.10.12
+[0m[91m  Downloaded bon v3.10.2
+[0m[91m  Downloaded epochs v0.2.4
+[0m[91m  Downloaded foldhash v0.2.0
+[0m[91m  Downloaded hashbrown v0.14.5
+[0m[91m  Downloaded phf_shared v0.14.0
+[0m[91m  Downloaded phc v0.6.1
+[0m[91m  Downloaded predicates v3.1.4
+[0m[91m  Downloaded byteorder-lite v0.1.0
+[0m[91m  Downloaded futures-core v0.3.34
+[0m[91m  Downloaded lettre v0.11.26
+[0m[91m  Downloaded clap v4.6.7
+[0m[91m  Downloaded clap_derive v4.6.7
+[0m[91m  Downloaded futures-sink v0.3.34
+[0m[91m  Downloaded smallvec v1.16.1
+[0m[91m  Downloaded csv-core v0.1.13
+[0m[91m  Downloaded tinyvec v1.13.3
+[0m[91m  Downloaded cfg_aliases v0.2.2
+[0m[91m  Downloaded zopfli v0.8.3
+[0m[91m  Downloaded utoipa-swagger-ui v10.0.2
+[0m[91m  Downloaded sqlx-sqlite v0.8.6
+[0m[91m  Downloaded uuid v1.26.1
+[0m[91m  Downloaded der v0.7.10
+[0m[91m  Downloaded digest v0.10.7
+[0m[91m  Downloaded moxcms v0.8.1
+[0m[91m  Downloaded potential_utf v0.1.6
+[0m[91m  Downloaded p384 v0.13.1
+[0m[91m  Downloaded dtoa v1.0.11
+[0m[91m  Downloaded powerfmt v0.2.1
+[0m[91m  Downloaded cpufeatures v0.2.17
+[0m[91m  Downloaded ammonia v4.2.6
+[0m[91m  Downloaded phf_generator v0.14.0
+[0m[91m  Downloaded rand v0.9.5
+[0m[91m  Downloaded ctutils v0.4.9
+[0m[91m  Downloaded dashmap v6.2.1
+[0m[91m  Downloaded rustls-webpki v0.103.17
+[0m[91m  Downloaded serde_path_to_error v0.1.20
+[0m[91m  Downloaded shlex v2.0.1
+[0m[91m  Downloaded crossbeam-queue v0.3.14
+[0m[91m  Downloaded futures-task v0.3.34
+[0m[91m  Downloaded serde_urlencoded v0.7.1
+[0m[91m  Downloaded pem-rfc7468 v0.7.0
+[0m[91m  Downloaded relative-path v2.0.3
+[0m[91m  Downloaded async-trait v0.1.92
+[0m[91m  Downloaded fnv v1.0.7
+[0m[91m  Downloaded event-listener-strategy v0.5.4
+[0m[91m  Downloaded rfc6979 v0.4.0
+[0m[91m  Downloaded camino v1.2.6
+[0m[91m  Downloaded block-buffer v0.12.1
+[0m[91m  Downloaded regex v1.13.1
+[0m[91m  Downloaded reqwest v0.12.28
+[0m[91m  Downloaded data-encoding v2.11.1
+[0m[91m  Downloaded rand_chacha v0.9.0
+[0m[91m  Downloaded sec1 v0.7.3
+[0m[91m  Downloaded ecdsa v0.16.9
+[0m[91m  Downloaded cmov v0.5.4
+[0m[91m  Downloaded dropout v0.1.0
+[0m[91m  Downloaded curve25519-dalek-derive v0.1.1
+[0m[91m  Downloaded quanta v0.12.6
+[0m[91m  Downloaded cpufeatures v0.3.1
+[0m[91m  Downloaded serde_json v1.0.157
+[0m[91m  Downloaded blake2 v0.11.0
+[0m[91m  Downloaded ed25519-dalek v2.2.0
+[0m[91m  Downloaded quinn v0.11.12
+[0m[91m  Downloaded digest v0.11.3
+[0m[91m  Downloaded serde_core v1.0.229
+[0m[91m  Downloaded quoted_printable v0.5.2
+[0m[91m  Downloaded utoipa v6.0.0
+[0m[91m  Downloaded zerotrie v0.2.5
+[0m[91m  Downloaded crypto-common v0.1.7
+[0m[91m  Downloaded futures-io v0.3.34
+[0m[91m  Downloaded downcast-rs v2.0.2
+[0m[91m  Downloaded proc-macro2 v1.0.107
+[0m[91m  Downloaded tar v0.4.46
+[0m[91m  Downloaded getrandom v0.2.17
+[0m[91m  Downloaded fastrand v2.5.0
+[0m[91m  Downloaded rsa v0.9.10
+[0m[91m  Downloaded rayon-core v1.13.0
+[0m[91m  Downloaded scopeguard v1.2.0
+[0m[91m  Downloaded bumpalo v3.20.3
+[0m[91m  Downloaded colorchoice v1.0.5
+[0m[91m  Downloaded base64ct v1.8.3
+[0m[91m  Downloaded simd-adler32 v0.3.10
+[0m[91m  Downloaded tungstenite v0.29.0
+[0m[91m  Downloaded zune-jpeg v0.5.15
+[0m[91m  Downloaded moka v0.12.16
+[0m[91m  Downloaded flate2 v1.1.10
+[0m[91m  Downloaded slab v0.4.12
+[0m[91m  Downloaded crossbeam-channel v0.5.17
+[0m[91m  Downloaded autocfg v1.5.1
+[0m[91m  Downloaded datasketches v0.2.0
+[0m[91m  Downloaded rand_core v0.10.1
+[0m[91m  Downloaded spin v0.9.9
+[0m[91m  Downloaded argon2 v0.6.0
+[0m[91m  Downloaded crypto-common v0.2.2
+[0m[91m  Downloaded deranged v0.5.9
+[0m[91m  Downloaded prettyplease v0.3.0
+[0m[91m  Downloaded darling v0.24.1
+[0m[91m  Downloaded elliptic-curve v0.13.8
+[0m[91m  Downloaded either v1.18.0
+[0m[91m  Downloaded spki v0.7.3
+[0m[91m  Downloaded url v2.5.9
+[0m[91m  Downloaded constant_time_eq v0.4.2
+[0m[91m  Downloaded image v0.25.10
+[0m[91m  Downloaded bon-macros v3.10.2
+[0m[91m  Downloaded rand v0.10.3
+[0m[91m  Downloaded bytemuck v1.25.2
+[0m[91m  Downloaded quinn-proto v0.11.19
+[0m[91m  Downloaded portable-atomic v1.15.0
+[0m[91m  Downloaded chacha20 v0.10.2
+[0m[91m  Downloaded clap_builder v4.6.7
+[0m[91m  Downloaded crossbeam-epoch v0.9.21
+[0m[91m  Downloaded futures-util v0.3.34
+[0m[91m  Downloaded rayon v1.12.0
+[0m[91m  Downloaded pkcs1 v0.7.5
+[0m[91m  Downloaded sha2 v0.11.0
+[0m[91m  Downloaded typenum v1.20.1
+[0m[91m  Downloaded serde_derive v1.0.229
+[0m[91m  Downloaded event-listener v5.4.2
+[0m[91m  Downloaded tower v0.5.3
+[0m[91m  Downloaded axum v0.8.9
+[0m[91m  Downloaded sqlx-postgres v0.8.6
+[0m[91m  Downloaded anyhow v1.0.104
+[0m[91m  Downloaded bitflags v2.13.2
+[0m[91m  Downloaded futures-channel v0.3.34
+[0m[91m  Downloaded spinning_top v0.3.0
+[0m[91m  Downloaded tantivy-columnar v0.7.0
+[0m[91m  Downloaded typed-path v0.13.0
+[0m[91m  Downloaded unicode-normalization v0.1.25
+[0m[91m  Downloaded bstr v1.14.0
+[0m[91m  Downloaded zerovec v0.11.8
+[0m[91m  Downloaded sqlx-mysql v0.8.6
+[0m[91m  Downloaded crypto-bigint v0.5.5
+[0m[91m  Downloaded ryu v1.0.23
+[0m[91m  Downloaded base64 v0.23.1
+[0m[91m  Downloaded bytes v1.12.1
+[0m[91m  Downloaded rustix v1.1.5
+[0m[91m  Downloaded libmimalloc-sys v0.1.49
+[0m[91m  Downloaded tokio-util v0.7.19
+[0m[91m  Downloaded rand v0.8.8
+[0m[91m  Downloaded const_format v0.2.37
+[0m[91m  Downloaded icu_normalizer v2.3.0
+[0m[91m  Downloaded rustls v0.23.48
+[0m[91m  Downloaded sqlx-core v0.8.6
+[0m[91m  Downloaded arc-swap v1.9.2
+[0m[91m  Downloaded serde v1.0.229
+[0m[91m  Downloaded darling_core v0.24.1
+[0m[91m  Downloaded tower-http v0.6.11
+[0m[91m  Downloaded utoipa-gen v6.0.1
+[0m[91m  Downloaded raw-cpuid v11.6.0
+[0m[91m  Downloaded regex-automata v0.4.18
+[0m[91m  Downloaded libc v0.2.189
+[0m[91m  Downloaded aho-corasick v1.1.5
+[0m[91m  Downloaded tracing-subscriber v0.3.23
+[0m[91m  Downloaded zlib-rs v0.6.8
+[0m[91m  Downloaded pxfm v0.1.30
+[0m[91m  Downloaded csv v1.4.0
+[0m[91m  Downloaded vcpkg v0.2.15
+[0m[91m  Downloaded webpki-roots v1.0.12
+[0m[91m  Downloaded sqlx v0.8.6
+[0m[91m  Downloaded chrono v0.4.45
+[0m[91m  Downloaded blake3 v1.8.7
+[0m[91m  Downloaded zip v9.9.0
+[0m[91m  Downloaded time v0.3.55
+[0m[91m  Downloaded syn v2.0.119
+[0m[91m  Downloaded syn v3.0.5
+[0m[91m  Downloaded zerocopy v0.8.57
+[0m[91m  Downloaded curve25519-dalek v4.1.3
+[0m[91m  Downloaded ring v0.17.14
+[0m[91m  Downloaded regex-syntax v0.8.11
+[0m[91m  Downloaded tracing v0.1.44
+[0m[91m  Downloaded rust-stemmers v1.2.0
+[0m[91m  Downloaded encoding_rs v0.8.42
+[0m[91m  Downloaded linux-raw-sys v0.12.1
+[0m[91m  Downloaded zstd-sys v2.1.3+zstd.1.5.7
+[0m[91m  Downloaded libsqlite3-sys v0.30.1
+[0m[91m  Downloaded tokio v1.54.1
+[0m[91m  Downloaded tantivy v0.26.2
+[0m[91m  Downloaded tantivy-fst v0.5.0
+[0m[91m  Downloaded utoipa-swagger-ui-vendored v0.2.0
+[0m[91m   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+[0m[91m   Compiling unicode-ident v1.0.24
+[0m[91m   Compiling libc v0.2.189
+[0m[91m   Compiling cfg-if v1.0.4
+[0m[91m   Compiling serde v1.0.229
+[0m[91m   Compiling serde_core v1.0.229
+[0m[91m   Compiling version_check v0.9.5
+[0m[91m   Compiling memchr v2.8.3
+[0m[91m   Compiling shlex v2.0.1
+[0m[91m   Compiling find-msvc-tools v0.1.12
+[0m[91m   Compiling typenum v1.20.1
+[0m[91m   Compiling[0m[91m parking_lot_core v0.9.12
+[0m[91m   Compiling subtle v2.6.1
+[0m[91m   Compiling scopeguard v1.2.0
+[0m[91m   Compiling pin-project-lite v0.2.17
+[0m[91m   Compiling[0m[91m const-oid v0.9.6
+[0m[91m   Compiling autocfg v1.5.1
+[0m[91m   Compiling lock_api v0.4.14
+[0m[91m   Compiling[0m[91m itoa v1.0.18
+[0m[91m   Compiling once_cell v1.21.4
+[0m[91m   Compiling futures-core v0.3.34
+[0m[91m   Compiling[0m[91m log v0.4.34
+[0m[91m   Compiling zerocopy v0.8.57
+[0m[91m   Compiling icu_normalizer_data v2.3.0
+[0m[91m   Compiling[0m[91m stable_deref_trait v1.2.1
+[0m[91m   Compiling icu_properties_data v2.3.0
+[0m[91m   Compiling[0m[91m generic-array v0.14.7
+[0m[91m   Compiling bytes v1.12.1
+[0m[91m   Compiling[0m[91m futures-sink v0.3.34
+[0m[91m   Compiling zmij v1.0.23
+[0m[91m   Compiling getrandom v0.4.3
+[0m[91m   Compiling slab v0.4.12
+[0m[91m   Compiling futures-io v0.3.34
+[0m[91m   Compiling futures-task v0.3.34
+[0m[91m   Compiling serde_json v1.0.157
+[0m[91m   Compiling[0m[91m libm v0.2.16
+[0m[91m   Compiling[0m[91m num-traits v0.2.19
+[0m[91m   Compiling[0m[91m thiserror v2.0.20
+[0m[91m   Compiling crossbeam-utils v0.8.23
+[0m[91m   Compiling base64ct v1.8.3
+[0m[91m   Compiling[0m[91m bitflags v2.13.2
+[0m[91m   Compiling rustversion v1.0.23
+[0m[91m   Compiling[0m[91m tracing-core v0.1.36
+[0m[91m   Compiling equivalent v1.0.2
+[0m[91m   Compiling cpufeatures v0.2.17
+[0m[91m   Compiling percent-encoding v2.3.2
+[0m[91m   Compiling[0m[91m syn v3.0.5
+[0m[91m   Compiling syn v2.0.119
+[0m[91m   Compiling litemap v0.8.3
+[0m[91m   Compiling writeable v0.6.4
+[0m[91m   Compiling[0m[91m http v1.5.0
+[0m[91m   Compiling pem-rfc7468 v0.7.0
+[0m[91m   Compiling[0m[91m jobserver v0.1.35
+[0m[91m   Compiling[0m[91m getrandom v0.2.17
+[0m[91m   Compiling[0m[91m errno v0.3.14
+[0m[91m   Compiling mio v1.2.3
+[0m[91m   Compiling socket2 v0.6.5
+[0m[91m   Compiling cc v1.4.6
+[0m[91m   Compiling rand_core v0.6.4
+[0m[91m   Compiling[0m[91m signal-hook-registry v1.4.8
+[0m[91m   Compiling utf8_iter v1.0.4
+[0m[91m   Compiling crc32fast v1.5.2
+[0m[91m   Compiling form_urlencoded v1.2.3
+[0m[91m   Compiling byteorder v1.5.0
+[0m[91m   Compiling[0m[91m httparse v1.10.1
+[0m[91m   Compiling base64 v0.22.1
+[0m[91m   Compiling getrandom v0.3.4
+[0m[91m   Compiling allocator-api2 v0.2.21
+[0m[91m   Compiling http-body v1.1.0
+[0m[91m   Compiling regex-syntax v0.8.11
+[0m[91m   Compiling hashbrown v0.17.1
+[0m[91m   Compiling spin v0.9.9
+[0m[91m   Compiling untrusted v0.9.0
+[0m[91m   Compiling futures-channel v0.3.34
+[0m[91m   Compiling tower-service v0.3.3
+[0m[91m   Compiling[0m[91m crossbeam-epoch v0.9.21
+[0m[91m   Compiling[0m[91m rustls v0.23.48
+[0m[91m   Compiling pkg-config v0.3.34
+[0m[91m   Compiling uuid v1.26.1
+[0m[91m   Compiling[0m[91m rustix v1.1.5
+[0m[91m   Compiling deranged v0.5.9
+[0m[91m   Compiling rand_core v0.9.5
+[0m[91m   Compiling indexmap v2.14.2
+[0m[91m   Compiling block-buffer v0.10.4
+[0m[91m   Compiling crypto-common v0.1.7
+[0m[91m   Compiling ring v0.17.14
+[0m[91m   Compiling try-lock v0.2.5
+[0m[91m   Compiling digest v0.10.7
+[0m[91m   Compiling[0m[91m httpdate v1.0.3
+[0m[91m   Compiling[0m[91m zstd-sys v2.1.3+zstd.1.5.7
+[0m[91m   Compiling linux-raw-sys v0.12.1
+[0m[91m   Compiling want v0.3.2
+[0m[91m   Compiling[0m[91m ff v0.13.1
+[0m[91m   Compiling[0m[91m aho-corasick v1.1.5
+[0m[91m   Compiling sync_wrapper v1.0.2
+[0m[91m   Compiling[0m[91m heck v0.5.0
+[0m[91m   Compiling[0m[91m foldhash v0.1.5
+[0m[91m   Compiling atomic-waker v1.1.2
+[0m[91m   Compiling[0m[91m base16ct v0.2.0
+[0m[91m   Compiling[0m[91m tower-layer v0.3.3
+[0m[91m   Compiling parking v2.2.1
+[0m[91m   Compiling mime v0.3.17
+[0m[91m   Compiling[0m[91m crossbeam-deque v0.8.8
+[0m[91m   Compiling[0m[91m crunchy v0.2.4
+[0m[91m   Compiling synstructure v0.14.0
+[0m[91m   Compiling ppv-lite86 v0.2.21
+[0m[91m   Compiling hashbrown v0.15.5
+[0m[91m   Compiling tokio v1.54.1
+[0m[91m   Compiling event-listener v5.4.2
+[0m[91m   Compiling[0m[91m rand_chacha v0.9.0
+[0m[91m   Compiling[0m[91m rand_chacha v0.3.1
+[0m[91m   Compiling regex-automata v0.4.18
+[0m[91m   Compiling[0m[91m rand v0.9.5
+[0m[91m   Compiling[0m[91m group v0.13.0
+[0m[91m   Compiling zeroize_derive v1.5.0
+[0m[91m   Compiling[0m[91m tracing-attributes v0.1.31
+[0m[91m   Compiling[0m[91m http-body-util v0.1.5
+[0m[91m   Compiling serde_derive v1.0.229
+[0m[91m   Compiling zerofrom-derive v0.1.8
+[0m[91m   Compiling[0m[91m yoke-derive v0.8.3
+[0m[91m   Compiling[0m[91m zeroize v1.9.0
+[0m[91m   Compiling[0m[91m zerovec-derive v0.11.6
+[0m[91m   Compiling displaydoc v0.2.7
+[0m[91m   Compiling[0m[91m futures-macro v0.3.34
+[0m[91m   Compiling tokio-macros v2.7.2
+[0m[91m   Compiling zerofrom v0.1.8
+[0m[91m   Compiling thiserror-impl v2.0.20
+[0m[91m   Compiling yoke v0.8.3
+[0m[91m   Compiling tracing v0.1.44
+[0m[91m   Compiling der v0.7.10
+[0m[91m   Compiling rustls-pki-types v1.15.1
+[0m[91m   Compiling zerovec v0.11.8
+[0m[91m   Compiling zerotrie v0.2.5
+[0m[91m   Compiling futures-util v0.3.34
+[0m[91m   Compiling hmac v0.12.1
+[0m[91m   Compiling hkdf v0.12.4
+[0m[91m   Compiling webpki-roots v1.0.12
+[0m[91m   Compiling[0m[91m sha2 v0.10.9
+[0m[91m   Compiling signature v2.2.0
+[0m[91m   Compiling tinystr v0.8.4
+[0m[91m   Compiling[0m[91m potential_utf v0.1.6
+[0m[91m   Compiling icu_collections v2.3.0
+[0m[91m   Compiling[0m[91m icu_locale_core v2.3.0
+[0m[91m   Compiling crypto-bigint v0.5.5
+[0m[91m   Compiling[0m[91m spki v0.7.3
+[0m[91m   Compiling icu_provider v2.3.1
+[0m[91m   Compiling[0m[91m pkcs8 v0.10.2
+[0m[91m   Compiling icu_properties v2.3.0
+[0m[91m   Compiling smallvec v1.16.1
+[0m[91m   Compiling either v1.18.0
+[0m[91m   Compiling rustls-webpki v0.103.17
+[0m[91m   Compiling icu_normalizer v2.3.0
+[0m[91m   Compiling[0m[91m parking_lot v0.12.5
+[0m[91m   Compiling idna_adapter v1.2.2
+[0m[91m   Compiling[0m[91m idna v1.1.0
+[0m[91m   Compiling[0m[91m sec1 v0.7.3
+[0m[91m   Compiling async-trait v0.1.92
+[0m[91m   Compiling[0m[91m encoding_rs v0.8.42
+[0m[91m   Compiling url v2.5.9
+[0m[91m   Compiling rayon-core v1.13.0
+[0m[91m   Compiling time-core v0.1.9
+[0m[91m   Compiling[0m[91m num-conv v0.2.2
+[0m[91m   Compiling[0m[91m iana-time-zone v0.1.65
+[0m[91m   Compiling[0m[91m tinyvec v1.13.3
+[0m[91m   Compiling ryu v1.0.23
+[0m[91m   Compiling crc-catalog v2.5.0
+[0m[91m   Compiling foldhash v0.2.0
+[0m[91m   Compiling[0m[91m siphasher v1.0.4
+[0m[91m   Compiling[0m[91m powerfmt v0.2.1
+[0m[91m   Compiling[0m[91m ipnet v2.12.2
+[0m[91m   Compiling zstd-safe v7.4.1
+[0m[91m   Compiling[0m[91m semver v1.0.28
+[0m[91m   Compiling[0m[91m strsim v0.11.1
+[0m[91m   Compiling ident_case v1.0.1
+[0m[91m   Compiling[0m[91m crc v3.4.0
+[0m[91m   Compiling[0m[91m time v0.3.55
+[0m[91m   Compiling phf_shared v0.14.0
+[0m[91m   Compiling chrono v0.4.45
+[0m[91m   Compiling unicode-normalization v0.1.25
+[0m[91m   Compiling[0m[91m darling_core v0.24.1
+[0m[91m   Compiling[0m[91m rustc_version v0.4.1
+[0m[91m   Compiling hashbrown v0.16.1
+[0m[91m   Compiling elliptic-curve v0.13.8
+[0m[91m   Compiling futures-intrusive v0.5.0
+[0m[91m   Compiling tokio-stream v0.1.19
+[0m[91m   Compiling webpki-roots v0.26.11
+[0m[91m   Compiling sha1 v0.10.7
+[0m[91m   Compiling[0m[91m crossbeam-queue v0.3.14
+[0m[91m   Compiling rand v0.8.8
+[0m[91m   Compiling[0m[91m hashlink v0.10.0
+[0m[91m   Compiling lazy_static v1.5.0
+[0m[91m   Compiling crossbeam-channel v0.5.17
+[0m[91m   Compiling[0m[91m multer v3.1.0
+[0m[91m   Compiling[0m[91m ownedbytes v0.9.0
+[0m[91m   Compiling[0m[91m prettyplease v0.3.0
+[0m[91m   Compiling unicode-bidi v0.3.18
+[0m[91m   Compiling typeid v1.0.3
+[0m[91m   Compiling unicode-properties v0.1.4
+[0m[91m   Compiling simdutf8 v0.1.5
+[0m[91m   Compiling core_detect v1.0.0
+[0m[91m   Compiling fastrand v2.5.0
+[0m[91m   Compiling data-encoding v2.11.1
+[0m[91m   Compiling multiversion_no_op v1.0.0
+[0m[91m   Compiling phf_generator v0.14.0
+[0m[91m   Compiling stringprep v0.1.5
+[0m[91m   Compiling tantivy-common v0.11.0
+[0m[91m   Compiling tungstenite v0.29.0
+[0m[91m   Compiling bitpacking v0.9.3
+[0m[91m   Compiling darling_macro v0.24.1
+[0m[91m   Compiling curve25519-dalek v4.1.3
+[0m[91m   Compiling serde_urlencoded v0.7.1
+[0m[91m   Compiling rfc6979 v0.4.0
+[0m[91m   Compiling atoi v2.0.0
+[0m[91m   Compiling md-5 v0.10.6
+[0m[91m   Compiling num-integer v0.1.47
+[0m[91m   Compiling whoami v1.6.1
+[0m[91m   Compiling simd-adler32 v0.3.10
+[0m[91m   Compiling utf8-ranges v1.0.5
+[0m[91m   Compiling portable-atomic v1.15.0
+[0m[91m   Compiling dotenvy v0.15.7
+[0m[91m   Compiling hyper v1.11.1
+[0m[91m   Compiling tower v0.5.3
+[0m[91m   Compiling num-bigint-dig v0.8.6
+[0m[91m   Compiling home v0.5.12
+[0m[91m   Compiling erased-serde v0.4.10
+[0m[91m   Compiling sqlx-core v0.8.6
+[0m[91m   Compiling hex v0.4.3
+[0m[91m   Compiling tokio-tungstenite v0.29.0
+[0m[91m   Compiling tantivy-fst v0.5.0
+[0m[91m   Compiling[0m[91m num-iter v0.1.46
+[0m[91m   Compiling[0m[91m ecdsa v0.16.9
+[0m[91m   Compiling hyper-util v0.1.20
+[0m[91m   Compiling darling v0.24.1
+[0m[91m   Compiling rayon v1.12.0
+[0m[91m   Compiling tempfile v3.27.0
+[0m[91m   Compiling primeorder v0.13.6
+[0m[91m   Compiling lru v0.16.4
+[0m[91m   Compiling itertools v0.14.0
+[0m[91m   Compiling[0m[91m axum-core v0.5.6
+[0m[91m   Compiling utoipa-gen v6.0.1
+[0m[91m   Compiling sqlx-postgres v0.8.6
+[0m[91m   Compiling curve25519-dalek-derive v0.1.1
+[0m[91m   Compiling serde_path_to_error v0.1.20
+[0m[91m   Compiling[0m[91m memmap2 v0.9.11
+[0m[91m   Compiling typetag v0.2.23
+[0m[91m   Compiling cmov v0.5.4
+[0m[91m   Compiling adler2 v2.0.1
+[0m[91m   Compiling murmurhash32 v0.3.1
+[0m[91m   Compiling base64 v0.23.1
+[0m[91m   Compiling minimal-lexical v0.2.1
+[0m[91m   Compiling matchit v0.8.4
+[0m[91m   Compiling axum v0.8.9
+[0m[91m   Compiling[0m[91m tokio-rustls v0.26.6
+[0m[91m   Compiling[0m[91m nom v7.1.3
+[0m[91m   Compiling tantivy-stacker v0.7.0
+[0m[91m   Compiling ctutils v0.4.9
+[0m[91m   Compiling bon-macros v3.10.2
+[0m[91m   Compiling phf_codegen v0.14.0
+[0m[91m   Compiling[0m[91m string_cache_codegen v0.11.2
+[0m[91m   Compiling ed25519 v2.2.3
+[0m[91m   Compiling[0m[91m pkcs1 v0.7.5
+[0m[91m   Compiling[0m[91m typetag-impl v0.2.23
+[0m[91m   Compiling event-listener-strategy v0.5.4
+[0m[91m   Compiling[0m[91m ordered-float v5.5.0
+[0m[91m   Compiling sqlx-macros-core v0.8.6
+[0m[91m   Compiling hybrid-array v0.4.15
+[0m[91m   Compiling downcast-rs v2.0.2
+[0m[91m   Compiling cpufeatures v0.3.1
+[0m[91m   Compiling new_debug_unreachable v1.0.6
+[0m[91m   Compiling[0m[91m fastdivide v0.4.2
+[0m[91m   Compiling inventory v0.3.25
+[0m[91m   Compiling fnv v1.0.7
+[0m[91m   Compiling utf8parse v0.2.2
+[0m[91m   Compiling tantivy-query-grammar v0.26.0
+[0m[91m   Compiling anstyle-parse v1.0.0
+[0m[91m   Compiling async-lock v3.4.2
+[0m[91m   Compiling[0m[91m rsa v0.9.10
+[0m[91m   Compiling utoipa v6.0.0
+[0m[91m   Compiling web_atoms v0.3.0
+[0m[91m   Compiling bon v3.10.2
+[0m[91m   Compiling[0m[91m ed25519-dalek v2.2.0
+[0m[91m   Compiling hyper-rustls v0.27.10
+[0m[91m   Compiling email-encoding v0.4.4
+[0m[91m   Compiling sqlx-macros v0.8.6
+[0m[91m   Compiling miniz_oxide v0.9.1
+[0m[91m   Compiling[0m[91m p384 v0.13.1
+[0m[91m   Compiling p256 v0.13.2
+[0m[91m   Compiling tower-http v0.6.11
+[0m[91m   Compiling tokio-util v0.7.19
+[0m[91m   Compiling sharded-slab v0.1.7
+[0m[91m   Compiling tracing-serde v0.2.0
+[0m[91m   Compiling rust-stemmers v1.2.0
+[0m[91m   Compiling sketches-ddsketch v0.4.1
+[0m[91m   Compiling[0m[91m tantivy-tokenizer-api v0.7.0
+[0m[91m   Compiling[0m[91m regex v1.13.1
+[0m[91m   Compiling matchers v0.2.0
+[0m[91m   Compiling bytemuck_derive v1.12.1
+[0m[91m   Compiling fs4 v0.13.1
+[0m[91m   Compiling[0m[91m hostname v0.4.2
+[0m[91m   Compiling arc-swap v1.9.2
+[0m[91m   Compiling[0m[91m tracing-log v0.2.0
+[0m[91m   Compiling nom v8.0.0
+[0m[91m   Compiling measure_time v0.9.0
+[0m[91m   Compiling thread_local v1.1.10
+[0m[91m   Compiling is_terminal_polyfill v1.70.2
+[0m[91m   Compiling precomputed-hash v0.1.1
+[0m[91m   Compiling anstyle v1.0.14
+[0m[91m   Compiling[0m[91m colorchoice v1.0.5
+[0m[91m   Compiling[0m[91m rustc-hash v2.1.3
+[0m[91m   Compiling nu-ansi-term v0.50.3
+[0m[91m   Compiling quoted_printable v0.5.2
+[0m[91m   Compiling levenshtein_automata v0.2.1
+[0m[91m   Compiling oneshot v0.1.13
+[0m[91m   Compiling email_address v0.2.9
+[0m[91m   Compiling anstyle-query v1.1.5
+[0m[91m   Compiling tagptr v0.2.0
+[0m[91m   Compiling datasketches v0.2.0
+[0m[91m   Compiling[0m[91m census v0.4.2
+[0m[91m   Compiling htmlescape v0.3.1
+[0m[91m   Compiling[0m[91m lz4_flex v0.13.1
+[0m[91m   Compiling camino v1.2.6
+[0m[91m   Compiling[0m[91m tantivy-bitpacker v0.10.0
+[0m[91m   Compiling moka v0.12.16
+[0m[91m   Compiling tantivy-sstable v0.7.0
+[0m[91m   Compiling anstream v1.0.0
+[0m[91m   Compiling tracing-subscriber v0.3.23
+[0m[91m   Compiling string_cache v0.11.0
+[0m[91m   Compiling bytemuck v1.25.2
+[0m[91m   Compiling reqwest v0.12.28
+[0m[91m   Compiling jsonwebtoken v11.1.0
+[0m[91m   Compiling tantivy-columnar v0.7.0
+[0m[91m   Compiling[0m[91m sqlx v0.8.6
+[0m[91m   Compiling flate2 v1.1.10
+[0m[91m   Compiling crypto-common v0.2.2
+[0m[91m   Compiling block-buffer v0.12.1
+[0m[91m   Compiling[0m[91m phf v0.14.0
+[0m[91m   Compiling blake3 v1.8.7
+[0m[91m   Compiling constant_time_eq v0.6.2
+[0m[91m   Compiling[0m[91m const-oid v0.10.2
+[0m[91m   Compiling unicode-xid v0.2.6
+[0m[91m   Compiling[0m[91m konst_macro_rules v0.2.19
+[0m[91m   Compiling[0m[91m clap_lex v1.1.2
+[0m[91m   Compiling[0m[91m konst v0.2.20
+[0m[91m   Compiling lettre v0.11.26
+[0m[91m   Compiling clap_builder v4.6.7
+[0m[91m   Compiling const_format_proc_macros v0.2.37
+[0m[91m   Compiling digest v0.11.3
+[0m[91m   Compiling[0m[91m tendril v0.5.1
+[0m[91m   Compiling miniz_oxide v0.8.9
+[0m[91m   Compiling fdeflate v0.3.7
+[0m[91m   Compiling clap_derive v4.6.7
+[0m[91m   Compiling raw-cpuid v11.6.0
+[0m[91m   Compiling[0m[91m dtoa v1.0.11
+[0m[91m   Compiling zune-core v0.5.3
+[0m[91m   Compiling bumpalo v3.20.3
+[0m[91m   Compiling zlib-rs v0.6.8
+[0m[91m   Compiling pxfm v0.1.30
+[0m[91m   Compiling pastey v0.2.3
+[0m[91m   Compiling[0m[91m hashbrown v0.14.5
+[0m[91m   Compiling quick-error v2.0.1
+[0m[91m   Compiling constant_time_eq v0.4.2
+[0m[91m   Compiling[0m[91m byteorder-lite v0.1.0
+[0m[91m   Compiling arrayvec v0.7.8
+[0m[91m   Compiling image-webp v0.2.4
+[0m[91m   Compiling zopfli v0.8.3
+[0m[91m   Compiling dashmap v6.2.1
+[0m[91m   Compiling utoipa-axum v0.3.0
+[0m[91m   Compiling moxcms v0.8.1
+[0m[91m   Compiling quanta v0.12.6
+[0m[91m   Compiling clap v4.6.7
+[0m[91m   Compiling zune-jpeg v0.5.15
+[0m[91m   Compiling dtoa-short v0.3.5
+[0m[91m   Compiling png v0.18.1
+[0m[91m   Compiling markup5ever v0.40.0
+[0m[91m   Compiling pathdiff v0.2.3
+[0m[91m   Compiling[0m[91m const_format v0.2.37
+[0m[91m   Compiling phc v0.6.1
+[0m[91m   Compiling dropout v0.1.0
+[0m[91m   Compiling fxhash v0.2.1
+[0m[91m   Compiling spinning_top v0.3.0
+[0m[91m   Compiling unicase v2.10.0
+[0m[91m   Compiling web-time v1.1.0
+[0m[91m   Compiling spmc v0.3.0
+[0m[91m   Compiling[0m[91m nonzero_ext v0.3.0
+[0m[91m   Compiling same-file v1.0.6
+[0m[91m   Compiling typed-path v0.13.0
+[0m[91m   Compiling[0m[91m futures-timer v3.0.4
+[0m[91m   Compiling mime_guess v2.0.5
+[0m[91m   Compiling walkdir v2.5.1
+[0m[91m   Compiling password-hash v0.6.1
+[0m[91m   Compiling governor v0.10.4
+[0m[91m   Compiling[0m[91m html5ever v0.40.1
+[0m[91m   Compiling cssparser v0.38.0
+[0m[91m   Compiling blake2 v0.11.0
+[0m[91m   Compiling image v0.25.10
+[0m[91m   Compiling zip v9.9.0
+[0m[91m   Compiling epochs v0.2.4
+[0m[91m   Compiling bstr v1.14.0
+[0m[91m   Compiling libmimalloc-sys v0.1.49
+[0m[91m   Compiling csv-core v0.1.13
+[0m[91m   Compiling utoipa-swagger-ui-vendored v0.2.0
+[0m[91m   Compiling[0m[91m relative-path v2.0.3
+[0m[91m   Compiling maplit v1.0.2
+[0m[91m   Compiling filetime v0.2.30
+[0m[91m   Compiling ammonia v4.2.6
+[0m[91m   Compiling csv v1.4.0
+[0m[91m   Compiling argon2 v0.6.0
+[0m[91m   Compiling[0m[91m sha2 v0.11.0
+[0m[91m   Compiling roaring v0.10.12
+[0m[91m   Compiling anyhow v1.0.104
+[0m[91m   Compiling[0m[91m xattr v1.6.1
+[0m[91m   Compiling utoipa-swagger-ui v10.0.2
+[0m[91m   Compiling nexus v0.0.1 (/app/app)
+[0m[91m   Compiling tar v0.4.46
+[0m[91m   Compiling mimalloc v0.1.52
+[0m[91m   Compiling zstd v0.13.5
+[0m[91m   Compiling tantivy v0.26.2
+[0m[91m   Compiling jubako v0.4.1
+[0m[91m   Compiling libarx v0.4.2
+[0m[91m   Compiling shared v0.0.1 (/app/libs/shared)
+[0m[91m   Compiling social v0.0.1 (/app/modules/social)
+   Compiling catalog v0.0.1 (/app/modules/catalog)
+[0m[91m   Compiling auth v0.0.1 (/app/modules/auth)
+[0m[91m   Compiling realtime v0.0.1 (/app/modules/realtime)
+[0m[91m   Compiling test-utils v0.0.1 (/app/libs/test-utils)
+[0m[91m    Finished `release` profile [optimized] target(s) in 1m 44s
+[0m ---> Removed intermediate container eb26da6d25a1
+ ---> b91953e4a7a2
+Step 10/20 : COPY . .
+ ---> e3e4f21c5ebd
+Step 11/20 : RUN cargo build --release --locked -p nexus
+ ---> Running in eb3e840f8ab5
+[91minfo: syncing channel updates for 1.98-x86_64-unknown-linux-gnu
+[0m[91minfo: latest update on 2026-09-03 for version 1.98.1 (48a229cea 2026-09-01)
+info: downloading 5 components
+[0m[91mwarn: the missing active toolchain `1.98-x86_64-unknown-linux-gnu` has been auto-installed
+warn: this might cause rustup commands to take longer time to finish than expected
+info: you may opt out with `RUSTUP_AUTO_INSTALL=0` or `rustup set auto-install disable`
+[0m[91m   Compiling shared v0.1.0 (/app/libs/shared)
+[0m[91m   Compiling nexus v0.1.0 (/app/app)
+[0m[91m   Compiling realtime v0.1.0 (/app/modules/realtime)
+[0m[91m   Compiling auth v0.1.0 (/app/modules/auth)
+[0m[91m   Compiling social v0.1.0 (/app/modules/social)
+[0m[91m   Compiling catalog v0.1.0 (/app/modules/catalog)
+[0m[91m    Finished `release` profile [optimized] target(s) in 1m 35s
+[0m ---> Removed intermediate container eb3e840f8ab5
+ ---> fb4f480f6f81
+Step 12/20 : FROM debian:bookworm-slim AS runtime
+ ---> e67eeead736f
+Step 13/20 : RUN apt-get update     && apt-get install -y --no-install-recommends ca-certificates curl     && install -d /usr/share/postgresql-common/pgdg     && curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc         -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc     && echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt bookworm-pgdg main"         > /etc/apt/sources.list.d/pgdg.list     && apt-get update     && apt-get install -y --no-install-recommends postgresql-client-18     && rm -rf /var/lib/apt/lists/*
+ ---> Using cache
+ ---> 80aa09ffbec7
+Step 14/20 : RUN apt-get update     && apt-get install -y --no-install-recommends ca-certificates     && rm -rf /var/lib/apt/lists/*     && useradd --system --no-create-home nexus
+ ---> Using cache
+ ---> 547cae6b9298
+Step 15/20 : COPY --from=builder /app/target/release/nexus /usr/local/bin/nexus
+ ---> 480ac3b7be78
+Step 16/20 : RUN mkdir -p /var/lib/nexus/archive /var/lib/nexus/releases && chown -R nexus /var/lib/nexus
+ ---> Running in 7da9782c2b0c
+ ---> Removed intermediate container 7da9782c2b0c
+ ---> 1fdab8108aca
+Step 17/20 : USER nexus
+ ---> Running in a4b6b70966ec
+ ---> Removed intermediate container a4b6b70966ec
+ ---> f66a5862485a
+Step 18/20 : ENV BIND_ADDR=0.0.0.0:8080
+ ---> Running in 17399b5625cb
+ ---> Removed intermediate container 17399b5625cb
+ ---> 25f4f53a3480
+Step 19/20 : EXPOSE 8080
+ ---> Running in c209277b57b3
+ ---> Removed intermediate container c209277b57b3
+ ---> 12e3f1388401
+Step 20/20 : CMD ["nexus"]
+ ---> Running in 6ada7207ea54
+ ---> Removed intermediate container 6ada7207ea54
+ ---> f2f0e4e68907
+Successfully built f2f0e4e68907
+Successfully tagged nexus-project:prod
+✓ шаг build-backend — готово
+6. Выкатка бэкенда
+  $ ssh root@155.212.187.93: cd /root/apps/nexus_project && git rev-parse HEAD
+  $ ssh root@155.212.187.93: docker tag nexus-project:prod nexus-project:prev 2>/dev/null || true
+  $ ssh root@155.212.187.93: docker image inspect -f '{{.Id}}' nexus-project:prev 2>/dev/null || true
+  $ docker save nexus-project:prod | zstd -3 -T0 -c | ssh -o BatchMode=yes 'root@155.212.187.93' 'zstd -d -c | docker load'
+Loaded image: nexus-project:prod
+  $ ssh root@155.212.187.93: cd /root/apps/nexus_project && git fetch -q origin && git checkout -q -f origin/prod -- infra && DC="docker compose -f infra/docker-compose.prod.yml --env-file infra/.env.prod" && $DC up -d app
+time="2026-12-15T01:23:33Z" level=warning msg="volume \"nexus-production_archivedata\" already exists but was not created by Docker Compose. Use `external: true` to use an existing volume"
+ Container nexus-production-postgres-1 Running 
+ Container nexus-production-app-1 Recreate 
+ Container nexus-production-app-1 Recreated 
+ Container nexus-production-postgres-1 Waiting 
+ Container nexus-production-postgres-1 Healthy 
+ Container nexus-production-app-1 Starting 
+ Container nexus-production-app-1 Started 
+✓ шаг ship-backend — готово
+7. Проверка бэкенда
+✓ health 200
+✓ логи без ERROR
+✓ шаг verify-backend — готово
+8. Сборка фронта (локально)
+  $ cd '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_web' && pnpm install --frozen-lockfile
+✓ Lockfile passes supply-chain policies (verified 3d ago)
+Lockfile is up to date, resolution step is skipped
+Done in 30ms using pnpm v12.6.0
+  $ cd '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_web' && ORIGIN=https://usecassandra.ru PRERENDER_ENTITIES=0 pnpm build
+$ vite build
+vite v8.3.2 building ssr environment for production...
+transforming...
+/*! 🌼 daisyUI 5.7.47 */
+✓ 629 modules transformed.
+rendering chunks...
+computing gzip size...
+.svelte-kit/output/server/.vite/manifest.json                                                   93.54 kB │ gzip:  8.25 kB
+.svelte-kit/output/server/_app/immutable/assets/_page.B9pGDnKL.css                               0.10 kB │ gzip:  0.08 kB
+.svelte-kit/output/server/_app/immutable/assets/_page.CrKxiWNp.css                               0.15 kB │ gzip:  0.12 kB
+.svelte-kit/output/server/_app/immutable/assets/ChatPanel.BzrOrLsj.css                           0.25 kB │ gzip:  0.18 kB
+.svelte-kit/output/server/_app/immutable/assets/_page.CaOpZx3e.css                               0.63 kB │ gzip:  0.29 kB
+.svelte-kit/output/server/_app/immutable/assets/RelatedCollectionsEditor.CavVCBrN.css            0.70 kB │ gzip:  0.26 kB
+.svelte-kit/output/server/_app/immutable/assets/StudioCard.BmOrSsAo.css                          1.24 kB │ gzip:  0.53 kB
+.svelte-kit/output/server/_app/immutable/assets/_page.BRVaEUO-.css                               4.17 kB │ gzip:  1.08 kB
+.svelte-kit/output/server/_app/immutable/assets/SitePageBody.Ct-NdXdy.css                        5.02 kB │ gzip:  1.26 kB
+.svelte-kit/output/server/_app/immutable/assets/_page.DjZsubKe.css                              24.78 kB │ gzip:  4.64 kB
+.svelte-kit/output/server/_app/immutable/assets/_layout.C4WxaEuC.css                           307.54 kB │ gzip: 41.87 kB
+.svelte-kit/output/server/handler.js                                                             0.07 kB │ gzip:  0.08 kB
+.svelte-kit/output/server/chunks/SearchLayers.js                                                 0.08 kB │ gzip:  0.07 kB
+.svelte-kit/output/server/adapter-env.js                                                         0.09 kB │ gzip:  0.09 kB
+.svelte-kit/output/server/chunks/CollectionForm.js                                               0.09 kB │ gzip:  0.08 kB
+.svelte-kit/output/server/chunks/cache.js                                                        0.10 kB │ gzip:  0.09 kB
+.svelte-kit/output/server/entries/pages/auth/_layout.ts.js                                       0.12 kB │ gzip:  0.12 kB │ map:   0.33 kB
+.svelte-kit/output/server/entries/pages/forum/_id_/_page.ts.js                                   0.13 kB │ gzip:  0.13 kB │ map:   0.41 kB
+.svelte-kit/output/server/entries/pages/_layout.server.ts.js                                     0.13 kB │ gzip:  0.13 kB │ map:   0.72 kB
+.svelte-kit/output/server/chunks/note.svelte.js                                                  0.19 kB │ gzip:  0.16 kB │ map:   1.16 kB
+.svelte-kit/output/server/entries/pages/_layout.ts.js                                            0.20 kB │ gzip:  0.17 kB │ map:   0.75 kB
+.svelte-kit/output/server/chunks/collectionCache.js                                              0.21 kB │ gzip:  0.15 kB │ map:   1.53 kB
+.svelte-kit/output/server/chunks/index-server2.js                                                0.22 kB │ gzip:  0.15 kB │ map:   0.84 kB
+.svelte-kit/output/server/env.js                                                                 0.22 kB │ gzip:  0.14 kB
+.svelte-kit/output/server/chunks/server.js                                                       0.22 kB │ gzip:  0.15 kB │ map:   0.70 kB
+.svelte-kit/output/server/entries/pages/apps/_page.server.ts.js                                  0.24 kB │ gzip:  0.18 kB │ map:   0.56 kB
+.svelte-kit/output/server/entries/pages/collections/featured/_page.server.ts.js                  0.24 kB │ gzip:  0.18 kB │ map:   0.51 kB
+.svelte-kit/output/server/entries/pages/about/_page.server.ts.js                                 0.24 kB │ gzip:  0.18 kB │ map:   0.48 kB
+.svelte-kit/output/server/chunks/private.js                                                      0.24 kB │ gzip:  0.18 kB │ map:   0.31 kB
+.svelte-kit/output/server/entries/pages/whats-new/_page.server.ts.js                             0.25 kB │ gzip:  0.19 kB │ map:   0.54 kB
+.svelte-kit/output/server/chunks/ai.js                                                           0.25 kB │ gzip:  0.19 kB │ map:   3.83 kB
+.svelte-kit/output/server/entries/pages/(protected)/feed/_page.svelte.js                         0.35 kB │ gzip:  0.27 kB │ map:   0.48 kB
+.svelte-kit/output/server/entries/pages/forum/_id_/_page.svelte.js                               0.36 kB │ gzip:  0.28 kB │ map:   0.48 kB
+.svelte-kit/output/server/chunks/SitePageBody.js                                                 0.36 kB │ gzip:  0.25 kB │ map:   2.39 kB
+.svelte-kit/output/server/entries/pages/collections/_id_/similar/_page.ts.js                     0.36 kB │ gzip:  0.24 kB │ map:   0.89 kB
+.svelte-kit/output/server/entries/pages/_kind_kind_/_slug_/_page.ts.js                           0.38 kB │ gzip:  0.25 kB │ map:   1.17 kB
+.svelte-kit/output/server/entries/pages/studios/_page.server.ts.js                               0.39 kB │ gzip:  0.23 kB │ map:   0.88 kB
+.svelte-kit/output/server/entries/pages/awards/_page.server.ts.js                                0.42 kB │ gzip:  0.25 kB │ map:   1.20 kB
+.svelte-kit/output/server/entries/pages/people/_page.server.ts.js                                0.42 kB │ gzip:  0.25 kB │ map:   1.36 kB
+.svelte-kit/output/server/chunks/load2.js                                                        0.44 kB │ gzip:  0.30 kB │ map:   0.85 kB
+.svelte-kit/output/server/entries/pages/(protected)/_layout.ts.js                                0.45 kB │ gzip:  0.27 kB │ map:   0.72 kB
+.svelte-kit/output/server/entries/pages/collections/_id_/_page.server.ts.js                      0.45 kB │ gzip:  0.27 kB │ map:   1.54 kB
+.svelte-kit/output/server/entries/fallbacks/layout.svelte.js                                     0.45 kB │ gzip:  0.32 kB │ map:   0.48 kB
+.svelte-kit/output/server/entries/pages/collections/all/_page.server.ts.js                       0.46 kB │ gzip:  0.26 kB │ map:   1.28 kB
+.svelte-kit/output/server/entries/pages/p/_slug_/_page.server.ts.js                              0.48 kB │ gzip:  0.31 kB │ map:   0.84 kB
+.svelte-kit/output/server/entries/pages/collections/_id_/similar/_page.server.ts.js              0.49 kB │ gzip:  0.29 kB │ map:   1.20 kB
+.svelte-kit/output/server/entries/pages/collections/_page.server.ts.js                           0.49 kB │ gzip:  0.28 kB │ map:   1.21 kB
+.svelte-kit/output/server/entries/pages/tags/_page.server.ts.js                                  0.49 kB │ gzip:  0.29 kB │ map:   1.35 kB
+.svelte-kit/output/server/entries/pages/genres/_page.server.ts.js                                0.49 kB │ gzip:  0.29 kB │ map:   1.36 kB
+.svelte-kit/output/server/chunks/index-server.js                                                 0.50 kB │ gzip:  0.31 kB │ map:   1.70 kB
+.svelte-kit/output/server/entries/pages/_kind_kind_/_slug_/season-_number_/_page.svelte.js       0.51 kB │ gzip:  0.30 kB │ map:   0.98 kB
+.svelte-kit/output/server/entries/pages/collections/_id_/_page.ts.js                             0.51 kB │ gzip:  0.28 kB │ map:   1.23 kB
+.svelte-kit/output/server/entries/pages/u/_username_/journal/_page.ts.js                         0.51 kB │ gzip:  0.29 kB │ map:   1.11 kB
+.svelte-kit/output/server/entries/pages/_kind_kind_/_slug_/_page.svelte.js                       0.51 kB │ gzip:  0.30 kB │ map:   0.77 kB
+.svelte-kit/output/server/chunks/providers.js                                                    0.52 kB │ gzip:  0.40 kB │ map:   0.72 kB
+.svelte-kit/output/server/chunks/TimeAgo.js                                                      0.54 kB │ gzip:  0.33 kB │ map:   1.09 kB
+.svelte-kit/output/server/entries/pages/collections/_id_/discussion/_page.ts.js                  0.58 kB │ gzip:  0.34 kB │ map:   1.37 kB
+.svelte-kit/output/server/chunks/LoadError.js                                                    0.59 kB │ gzip:  0.41 kB │ map:   1.08 kB
+.svelte-kit/output/server/entries/pages/(protected)/_layout.svelte.js                            0.61 kB │ gzip:  0.31 kB │ map:   0.86 kB
+.svelte-kit/output/server/chunks/Alert.js                                                        0.61 kB │ gzip:  0.35 kB │ map:   0.97 kB
+.svelte-kit/output/server/chunks/Stub.js                                                         0.63 kB │ gzip:  0.41 kB │ map:   0.69 kB
+.svelte-kit/output/server/entries/pages/about/_page.svelte.js                                    0.66 kB │ gzip:  0.35 kB │ map:   0.78 kB
+.svelte-kit/output/server/entries/pages/whats-new/_page.svelte.js                                0.66 kB │ gzip:  0.36 kB │ map:   0.84 kB
+.svelte-kit/output/server/entries/pages/forum/_page.ts.js                                        0.66 kB │ gzip:  0.35 kB │ map:   1.11 kB
+.svelte-kit/output/server/chunks/Clamp.js                                                        0.66 kB │ gzip:  0.42 kB │ map:   2.43 kB
+.svelte-kit/output/server/chunks/access.js                                                       0.67 kB │ gzip:  0.48 kB │ map:   2.26 kB
+.svelte-kit/output/server/entries/pages/chat/_page.ts.js                                         0.69 kB │ gzip:  0.38 kB │ map:   1.40 kB
+.svelte-kit/output/server/entries/pages/u/_username_/threads/_page.ts.js                         0.70 kB │ gzip:  0.42 kB │ map:   1.11 kB
+.svelte-kit/output/server/entries/pages/u/_username_/followers/_page.ts.js                       0.70 kB │ gzip:  0.42 kB │ map:   1.10 kB
+.svelte-kit/output/server/entries/pages/u/_username_/following/_page.ts.js                       0.70 kB │ gzip:  0.42 kB │ map:   1.10 kB
+.svelte-kit/output/server/entries/pages/u/_username_/collections/_page.ts.js                     0.71 kB │ gzip:  0.42 kB │ map:   1.28 kB
+.svelte-kit/output/server/entries/hooks.server.js                                                0.72 kB │ gzip:  0.44 kB │ map:   1.90 kB
+.svelte-kit/output/server/entries/pages/people/_slug_/_page.server.ts.js                         0.72 kB │ gzip:  0.41 kB │ map:   1.84 kB
+.svelte-kit/output/server/chunks/ModerateButton.js                                               0.73 kB │ gzip:  0.39 kB │ map:   2.12 kB
+.svelte-kit/output/server/entries/pages/u/_username_/_page.ts.js                                 0.75 kB │ gzip:  0.39 kB │ map:   1.44 kB
+.svelte-kit/output/server/entries/pages/u/_username_/reviews/_page.ts.js                         0.75 kB │ gzip:  0.43 kB │ map:   1.42 kB
+.svelte-kit/output/server/entries/pages/awards/_slug_/_page.server.ts.js                         0.75 kB │ gzip:  0.44 kB │ map:   2.07 kB
+.svelte-kit/output/server/entries/pages/u/_username_/_layout.ts.js                               0.78 kB │ gzip:  0.47 kB │ map:   1.78 kB
+.svelte-kit/output/server/chunks/functions.js                                                    0.78 kB │ gzip:  0.46 kB │ map:   1.10 kB
+.svelte-kit/output/server/entries/pages/p/_slug_/_page.svelte.js                                 0.78 kB │ gzip:  0.42 kB │ map:   0.81 kB
+.svelte-kit/output/server/chunks/client.js                                                       0.83 kB │ gzip:  0.52 kB │ map:   1.69 kB
+.svelte-kit/output/server/entries/pages/studios/_slug_/_page.server.ts.js                        0.84 kB │ gzip:  0.46 kB │ map:   2.45 kB
+.svelte-kit/output/server/entries/pages/(protected)/ai/_id_/_page.svelte.js                      0.84 kB │ gzip:  0.45 kB │ map:   2.04 kB
+.svelte-kit/output/server/entries/pages/auth/change-email/_page.svelte.js                        0.84 kB │ gzip:  0.44 kB │ map:   2.33 kB
+.svelte-kit/output/server/entries/pages/auth/verify-email/_page.svelte.js                        0.86 kB │ gzip:  0.44 kB │ map:   1.95 kB
+.svelte-kit/output/server/chunks/DeleteAccountWarning.js                                         0.87 kB │ gzip:  0.56 kB │ map:   1.16 kB
+.svelte-kit/output/server/entries/pages/u/_username_/following/_page.svelte.js                   0.88 kB │ gzip:  0.47 kB │ map:   0.95 kB
+.svelte-kit/output/server/entries/pages/u/_username_/followers/_page.svelte.js                   0.90 kB │ gzip:  0.47 kB │ map:   0.96 kB
+.svelte-kit/output/server/chunks/tag-page.js                                                     0.90 kB │ gzip:  0.60 kB │ map:   2.23 kB
+.svelte-kit/output/server/chunks/navigation.js                                                   0.90 kB │ gzip:  0.43 kB │ map:   1.38 kB
+.svelte-kit/output/server/chunks/BannerCustom.js                                                 0.94 kB │ gzip:  0.57 kB │ map:   1.67 kB
+.svelte-kit/output/server/chunks/AuthCard.js                                                     0.94 kB │ gzip:  0.49 kB │ map:   0.98 kB
+.svelte-kit/output/server/chunks/EmptyState.js                                                   0.97 kB │ gzip:  0.56 kB │ map:   1.09 kB
+.svelte-kit/output/server/entries/pages/tags/_slug_/_page.server.ts.js                           0.99 kB │ gzip:  0.51 kB │ map:   2.62 kB
+.svelte-kit/output/server/chunks/ChatButton.js                                                   0.99 kB │ gzip:  0.56 kB │ map:   1.90 kB
+.svelte-kit/output/server/chunks/StudioLogo.js                                                   1.00 kB │ gzip:  0.57 kB │ map:   1.69 kB
+.svelte-kit/output/server/chunks/RatingBadge.js                                                  1.00 kB │ gzip:  0.57 kB │ map:   1.51 kB
+.svelte-kit/output/server/chunks/top.js                                                          1.00 kB │ gzip:  0.63 kB │ map:   2.49 kB
+.svelte-kit/output/server/entries/pages/(protected)/admin/people/_slug_/_page.svelte.js          1.00 kB │ gzip:  0.48 kB │ map:   4.12 kB
+.svelte-kit/output/server/entries/pages/auth/oauth/callback/_page.svelte.js                      1.01 kB │ gzip:  0.47 kB │ map:   1.93 kB
+.svelte-kit/output/server/chunks/buttons.js                                                      1.03 kB │ gzip:  0.52 kB │ map:   1.54 kB
+.svelte-kit/output/server/chunks/state.js                                                        1.03 kB │ gzip:  0.46 kB │ map:   2.44 kB
+.svelte-kit/output/server/chunks/shown.js                                                        1.03 kB │ gzip:  0.64 kB │ map:   2.89 kB
+.svelte-kit/output/server/entries/pages/_error.svelte.js                                         1.04 kB │ gzip:  0.59 kB │ map:   1.38 kB
+.svelte-kit/output/server/entries/pages/u/_username_/later/_page.svelte.js                       1.04 kB │ gzip:  0.51 kB │ map:   3.89 kB
+.svelte-kit/output/server/entries/pages/u/_username_/ai/_page.svelte.js                          1.05 kB │ gzip:  0.52 kB │ map:   4.14 kB
+.svelte-kit/output/server/entries/pages/_kind_kind_/_page.server.ts.js                           1.07 kB │ gzip:  0.54 kB │ map:   3.43 kB
+.svelte-kit/output/server/chunks/StudioCard.js                                                   1.08 kB │ gzip:  0.50 kB │ map:   3.22 kB
+.svelte-kit/output/server/entries/pages/auth/delete-account/_page.svelte.js                      1.12 kB │ gzip:  0.55 kB │ map:   2.61 kB
+.svelte-kit/output/server/entries/endpoints/sitemap.xml/_server.ts.js                            1.14 kB │ gzip:  0.63 kB │ map:   1.91 kB
+.svelte-kit/output/server/chunks/api.js                                                          1.14 kB │ gzip:  0.55 kB │ map:   7.53 kB
+.svelte-kit/output/server/chunks/TagChips.js                                                     1.16 kB │ gzip:  0.62 kB │ map:   2.08 kB
+.svelte-kit/output/server/chunks/ClientSection.js                                                1.17 kB │ gzip:  0.57 kB │ map:   3.64 kB
+.svelte-kit/output/server/entries/pages/_kind_kind_/top/_page.server.ts.js                       1.18 kB │ gzip:  0.63 kB │ map:   2.43 kB
+.svelte-kit/output/server/chunks/card-live.svelte.js                                             1.22 kB │ gzip:  0.71 kB │ map:   3.36 kB
+.svelte-kit/output/server/chunks/ProviderButtons.js                                              1.22 kB │ gzip:  0.70 kB │ map:   1.44 kB
+.svelte-kit/output/server/chunks/SortTabs.js                                                     1.23 kB │ gzip:  0.70 kB │ map:   1.54 kB
+.svelte-kit/output/server/chunks/state.svelte.js                                                 1.24 kB │ gzip:  0.65 kB │ map:   3.00 kB
+.svelte-kit/output/server/chunks/NewThreadButton.js                                              1.26 kB │ gzip:  0.65 kB │ map:   1.67 kB
+.svelte-kit/output/server/entries/pages/auth/forgot-password/_page.svelte.js                     1.27 kB │ gzip:  0.67 kB │ map:   2.13 kB
+.svelte-kit/output/server/entries/pages/_kind_kind_/_slug_/threads/_page.ts.js                   1.27 kB │ gzip:  0.63 kB │ map:   1.99 kB
+.svelte-kit/output/server/entries/pages/_kind_kind_/_slug_/read/_page.ts.js                      1.27 kB │ gzip:  0.65 kB │ map:   2.28 kB
+.svelte-kit/output/server/chunks/site-pages.js                                                   1.29 kB │ gzip:  0.73 kB │ map:   3.38 kB
+.svelte-kit/output/server/chunks/RoomIcon.js                                                     1.30 kB │ gzip:  0.71 kB │ map:   2.13 kB
+.svelte-kit/output/server/chunks/book-parts.js                                                   1.31 kB │ gzip:  0.68 kB │ map:   2.37 kB
+.svelte-kit/output/server/chunks/AwardLogo.js                                                    1.33 kB │ gzip:  0.78 kB │ map:   2.05 kB
+.svelte-kit/output/server/entries/pages/(protected)/admin/people/new/_page.svelte.js             1.34 kB │ gzip:  0.67 kB │ map:   1.28 kB
+.svelte-kit/output/server/chunks/annotations.js                                                  1.35 kB │ gzip:  0.79 kB │ map:   4.31 kB
+.svelte-kit/output/server/entries/pages/u/_username_/notes/_page.svelte.js                       1.35 kB │ gzip:  0.62 kB │ map:   6.03 kB
+.svelte-kit/output/server/chunks/redirect.js                                                     1.37 kB │ gzip:  0.85 kB │ map:   1.95 kB
+.svelte-kit/output/server/entries/pages/_kind_kind_/_slug_/reviews/_page.ts.js                   1.40 kB │ gzip:  0.65 kB │ map:   2.22 kB
+.svelte-kit/output/server/entries/pages/_kind_kind_/_slug_/season-_number_/_page.server.ts.js    1.41 kB │ gzip:  0.66 kB │ map:   3.87 kB
+.svelte-kit/output/server/entries/pages/archive/_slug_/_page.ts.js                               1.45 kB │ gzip:  0.62 kB │ map:   3.44 kB
+.svelte-kit/output/server/chunks/ArtWall.js                                                      1.46 kB │ gzip:  0.76 kB │ map:   5.46 kB
+.svelte-kit/output/server/chunks/TagDirectory.js                                                 1.51 kB │ gzip:  0.73 kB │ map:   2.16 kB
+.svelte-kit/output/server/entries/pages/(protected)/admin/search/_page.svelte.js                 1.56 kB │ gzip:  0.76 kB │ map:  18.43 kB
+.svelte-kit/output/server/entries/pages/(protected)/admin/people/_page.svelte.js                 1.56 kB │ gzip:  0.77 kB │ map:   2.99 kB
+.svelte-kit/output/server/entries/pages/(protected)/settings/_layout.svelte.js                   1.57 kB │ gzip:  0.82 kB │ map:   1.75 kB
+.svelte-kit/output/server/entries/pages/shortcuts/_page.svelte.js                                1.59 kB │ gzip:  0.83 kB │ map:   1.97 kB
+.svelte-kit/output/server/chunks/reactions.js                                                    1.59 kB │ gzip:  0.88 kB │ map:   4.14 kB
+.svelte-kit/output/server/entries/pages/(protected)/admin/entities/new/_page.svelte.js           1.61 kB │ gzip:  0.77 kB │ map:   1.71 kB
+.svelte-kit/output/server/chunks/NewCollection.js                                                1.63 kB │ gzip:  0.75 kB │ map:   2.01 kB
+.svelte-kit/output/server/chunks/AskAiButton.js                                                  1.74 kB │ gzip:  0.81 kB │ map:   2.47 kB
+.svelte-kit/output/server/entries/pages/(protected)/admin/books/_page.svelte.js                  1.74 kB │ gzip:  0.84 kB │ map:  15.42 kB
+.svelte-kit/output/server/entries/pages/(protected)/admin/prompts/_page.svelte.js                1.75 kB │ gzip:  0.86 kB │ map:  13.98 kB
+.svelte-kit/output/server/chunks/PersonAvatar.js                                                 1.77 kB │ gzip:  0.88 kB │ map:   3.29 kB
+.svelte-kit/output/server/chunks/oauth.js                                                        1.82 kB │ gzip:  0.91 kB │ map:   2.43 kB
+.svelte-kit/output/server/chunks/slug.js                                                         1.83 kB │ gzip:  1.05 kB │ map:   3.64 kB
+.svelte-kit/output/server/entries/pages/awards/_slug_/_year_/_page.server.ts.js                  1.86 kB │ gzip:  0.96 kB │ map:   4.00 kB
+.svelte-kit/output/server/chunks/tags.js                                                         1.87 kB │ gzip:  0.91 kB │ map:   4.88 kB
+.svelte-kit/output/server/chunks/banners.js                                                      1.87 kB │ gzip:  0.99 kB │ map:   9.01 kB
+.svelte-kit/output/server/entries/pages/(protected)/admin/_page.svelte.js                        1.93 kB │ gzip:  1.02 kB │ map:   2.09 kB
+.svelte-kit/output/server/entries/pages/auth/reset-password/_page.svelte.js                      2.02 kB │ gzip:  0.88 kB │ map:   3.25 kB
+.svelte-kit/output/server/entries/pages/(protected)/admin/search-map/_page.svelte.js             2.02 kB │ gzip:  1.05 kB │ map:  14.84 kB
+.svelte-kit/output/server/entries/params.js                                                      2.02 kB │ gzip:  0.94 kB │ map:   3.31 kB
+.svelte-kit/output/server/chunks/row.js                                                          2.03 kB │ gzip:  1.07 kB │ map:   5.95 kB
+.svelte-kit/output/server/chunks/people.js                                                       2.04 kB │ gzip:  0.97 kB │ map:   3.60 kB
+.svelte-kit/output/server/entries/pages/(protected)/settings/accounts/_page.svelte.js            2.04 kB │ gzip:  0.78 kB │ map:   4.88 kB
+.svelte-kit/output/server/chunks/CollectionForm2.js                                              2.05 kB │ gzip:  0.94 kB │ map:   3.47 kB
+.svelte-kit/output/server/chunks/ThreadForm.js                                                   2.05 kB │ gzip:  0.94 kB │ map:   2.98 kB
+.svelte-kit/output/server/chunks/review-votes.svelte.js                                          2.06 kB │ gzip:  1.01 kB │ map:   4.61 kB
+.svelte-kit/output/server/chunks/load.js                                                         2.07 kB │ gzip:  1.04 kB │ map:   4.17 kB
+.svelte-kit/output/server/chunks/session.svelte.js                                               2.08 kB │ gzip:  0.99 kB │ map:  16.68 kB
+.svelte-kit/output/server/entries/pages/u/_username_/threads/_page.svelte.js                     2.10 kB │ gzip:  0.91 kB │ map:   1.96 kB
+.svelte-kit/output/server/entries/pages/u/_username_/books/_page.svelte.js                       2.11 kB │ gzip:  0.96 kB │ map:   6.04 kB
+.svelte-kit/output/server/chunks/cache2.js                                                       2.11 kB │ gzip:  0.98 kB │ map:   5.15 kB
+.svelte-kit/output/server/chunks/Avatar.js                                                       2.15 kB │ gzip:  1.16 kB │ map:   6.01 kB
+.svelte-kit/output/server/entries/pages/u/_username_/reviews/_page.svelte.js                     2.15 kB │ gzip:  0.93 kB │ map:   2.00 kB
+.svelte-kit/output/server/chunks/EntityGrid.js                                                   2.20 kB │ gzip:  1.07 kB │ map:   3.69 kB
+.svelte-kit/output/server/entries/pages/genres/_page.svelte.js                                   2.20 kB │ gzip:  1.03 kB │ map:   2.87 kB
+.svelte-kit/output/server/chunks/PosterStrip.js                                                  2.20 kB │ gzip:  0.95 kB │ map:   9.60 kB
+.svelte-kit/output/server/entries/pages/tags/_page.svelte.js                                     2.22 kB │ gzip:  1.04 kB │ map:   2.88 kB
+.svelte-kit/output/server/chunks/studios.js                                                      2.22 kB │ gzip:  1.29 kB │ map:   4.56 kB
+.svelte-kit/output/server/chunks/reviews.js                                                      2.23 kB │ gzip:  1.21 kB │ map:   4.97 kB
+.svelte-kit/output/server/adapter-node-env.js                                                    2.24 kB │ gzip:  1.02 kB │ map:   3.66 kB
+.svelte-kit/output/server/chunks/KindTabs.js                                                     2.24 kB │ gzip:  1.07 kB │ map:   3.65 kB
+.svelte-kit/output/server/entries/pages/(protected)/settings/email/_page.svelte.js               2.25 kB │ gzip:  1.00 kB │ map:   4.27 kB
+.svelte-kit/output/server/entries/pages/auth/email-login/_page.svelte.js                         2.26 kB │ gzip:  1.01 kB │ map:   3.42 kB
+.svelte-kit/output/server/chunks/FollowList.js                                                   2.30 kB │ gzip:  0.92 kB │ map:   2.67 kB
+.svelte-kit/output/server/chunks/Markdown.js                                                     2.31 kB │ gzip:  0.75 kB │ map:   2.67 kB
+.svelte-kit/output/server/chunks/themes.js                                                       2.33 kB │ gzip:  0.83 kB │ map:   4.09 kB
+.svelte-kit/output/server/chunks/Pagination.js                                                   2.34 kB │ gzip:  0.98 kB │ map:   2.83 kB
+.svelte-kit/output/server/entries/pages/collections/_page.svelte.js                              2.35 kB │ gzip:  1.06 kB │ map:   2.15 kB
+.svelte-kit/output/server/chunks/forum.js                                                        2.36 kB │ gzip:  1.26 kB │ map:   7.55 kB
+.svelte-kit/output/server/chunks/suggest.js                                                      2.37 kB │ gzip:  1.21 kB │ map:   8.36 kB
+.svelte-kit/output/server/entries/pages/(protected)/forum/new/_page.svelte.js                    2.38 kB │ gzip:  1.11 kB │ map:   2.81 kB
+.svelte-kit/output/server/chunks/shared.js                                                       2.39 kB │ gzip:  1.07 kB │ map:   3.25 kB
+.svelte-kit/output/server/entries/pages/auth/login/_page.svelte.js                               2.44 kB │ gzip:  1.00 kB │ map:   6.16 kB
+.svelte-kit/output/server/index.js                                                               2.48 kB │ gzip:  1.01 kB │ map:   3.47 kB
+.svelte-kit/output/server/chunks/section.js                                                      2.50 kB │ gzip:  1.27 kB │ map:   5.12 kB
+.svelte-kit/output/server/chunks/profile.js                                                      2.56 kB │ gzip:  1.21 kB │ map:   7.83 kB
+.svelte-kit/output/server/entries/pages/(protected)/forum/_id_/edit/_page.svelte.js              2.56 kB │ gzip:  1.10 kB │ map:   2.96 kB
+.svelte-kit/output/server/chunks/CardCollections.js                                              2.60 kB │ gzip:  1.10 kB │ map:   3.16 kB
+.svelte-kit/output/server/chunks/CollectionCard.js                                               2.64 kB │ gzip:  1.14 kB │ map:   3.36 kB
+.svelte-kit/output/server/chunks/BookMarks.js                                                    2.69 kB │ gzip:  1.20 kB │ map:   4.00 kB
+.svelte-kit/output/server/entries/pages/u/_username_/collections/_page.svelte.js                 2.69 kB │ gzip:  0.97 kB │ map:   3.41 kB
+.svelte-kit/output/server/entries/pages/(protected)/admin/releases/_page.svelte.js               2.71 kB │ gzip:  1.23 kB │ map:  33.30 kB
+.svelte-kit/output/server/chunks/person-page.js                                                  2.71 kB │ gzip:  1.43 kB │ map:   6.57 kB
+.svelte-kit/output/server/chunks/MyNote.js                                                       2.73 kB │ gzip:  1.17 kB │ map:  10.44 kB
+.svelte-kit/output/server/chunks/ThreadItem.js                                                   2.78 kB │ gzip:  1.12 kB │ map:   3.37 kB
+.svelte-kit/output/server/entries/pages/collections/_id_/similar/_page.svelte.js                 2.84 kB │ gzip:  1.09 kB │ map:   2.76 kB
+.svelte-kit/output/server/entries/pages/search/_page.ts.js                                       2.85 kB │ gzip:  1.28 kB │ map:   5.97 kB
+.svelte-kit/output/server/chunks/PersonForm.js                                                   2.98 kB │ gzip:  1.25 kB │ map:   6.01 kB
+.svelte-kit/output/server/chunks/ArtistWorks.js                                                  3.04 kB │ gzip:  1.50 kB │ map:   6.20 kB
+.svelte-kit/output/server/chunks/home-page.js                                                    3.10 kB │ gzip:  1.54 kB │ map:   6.96 kB
+.svelte-kit/output/server/chunks/ShareMenu.js                                                    3.14 kB │ gzip:  1.41 kB │ map:   5.56 kB
+.svelte-kit/output/server/entries/pages/studios/_page.svelte.js                                  3.15 kB │ gzip:  1.53 kB │ map:   4.74 kB
+.svelte-kit/output/server/adapter-index.js                                                       3.20 kB │ gzip:  1.24 kB │ map:   5.86 kB
+.svelte-kit/output/server/entries/pages/(protected)/settings/security/_page.svelte.js            3.24 kB │ gzip:  1.19 kB │ map:  10.02 kB
+.svelte-kit/output/server/entries/pages/forum/_page.svelte.js                                    3.25 kB │ gzip:  1.27 kB │ map:   3.07 kB
+.svelte-kit/output/server/entries/pages/_kind_kind_/top/_page.svelte.js                          3.27 kB │ gzip:  1.52 kB │ map:   4.44 kB
+.svelte-kit/output/server/entries/pages/(protected)/admin/_layout.svelte.js                      3.33 kB │ gzip:  1.36 kB │ map:   3.89 kB
+.svelte-kit/output/server/entries/pages/auth/register/_page.svelte.js                            3.35 kB │ gzip:  1.15 kB │ map:   5.88 kB
+.svelte-kit/output/server/chunks/FeaturedCollectionCard.js                                       3.38 kB │ gzip:  1.35 kB │ map:   4.77 kB
+.svelte-kit/output/server/entries/pages/_kind_kind_/_slug_/_page.server.ts.js                    3.44 kB │ gzip:  1.52 kB │ map:  10.60 kB
+.svelte-kit/output/server/entries/pages/_kind_kind_/_slug_/threads/_page.svelte.js               3.47 kB │ gzip:  1.36 kB │ map:   3.52 kB
+.svelte-kit/output/server/chunks/kinds.js                                                        3.48 kB │ gzip:  1.46 kB │ map:   6.10 kB
+.svelte-kit/output/server/chunks/paintings.js                                                    3.55 kB │ gzip:  1.59 kB │ map:   7.76 kB
+.svelte-kit/output/server/entries/pages/u/_username_/_page.svelte.js                             3.55 kB │ gzip:  1.19 kB │ map:   3.58 kB
+.svelte-kit/output/server/entries/pages/archive/_slug_/_page.svelte.js                           3.56 kB │ gzip:  1.48 kB │ map:   4.64 kB
+.svelte-kit/output/server/chunks/HeroSearch.js                                                   3.64 kB │ gzip:  1.60 kB │ map:  11.90 kB
+.svelte-kit/output/server/chunks/LikeHeart.js                                                    3.65 kB │ gzip:  1.20 kB │ map:   6.42 kB
+.svelte-kit/output/server/chunks/collectionLoad.js                                               3.71 kB │ gzip:  1.68 kB │ map:   7.60 kB
+.svelte-kit/output/server/chunks/me.svelte.js                                                    3.76 kB │ gzip:  1.55 kB │ map:   8.57 kB
+.svelte-kit/output/server/chunks/featured.js                                                     3.78 kB │ gzip:  1.75 kB │ map:   6.73 kB
+.svelte-kit/output/server/chunks/EntityPicker.js                                                 3.82 kB │ gzip:  1.46 kB │ map:   7.19 kB
+.svelte-kit/output/server/entries/pages/v1/_page.server.ts.js                                    3.88 kB │ gzip:  1.70 kB │ map:   9.41 kB
+.svelte-kit/output/server/entries/pages/(protected)/admin/archive/_page.svelte.js                4.03 kB │ gzip:  1.74 kB │ map:   7.72 kB
+.svelte-kit/output/server/chunks/DemoteDialog.js                                                 4.38 kB │ gzip:  1.74 kB │ map:   7.30 kB
+.svelte-kit/output/server/chunks/url.js                                                          4.41 kB │ gzip:  1.93 kB │ map:   9.50 kB
+.svelte-kit/output/server/entries/pages/(protected)/admin/entities/_page.svelte.js               4.43 kB │ gzip:  1.80 kB │ map:   8.89 kB
+.svelte-kit/output/server/entries/pages/_page.server.ts.js                                       4.50 kB │ gzip:  1.94 kB │ map:  10.07 kB
+.svelte-kit/output/server/chunks/Seo.js                                                          4.52 kB │ gzip:  1.92 kB │ map:   9.32 kB
+.svelte-kit/output/server/entries/pages/(protected)/settings/chat/_page.svelte.js                4.58 kB │ gzip:  1.80 kB │ map:   6.03 kB
+.svelte-kit/output/server/entries/pages/collections/all/_page.svelte.js                          4.81 kB │ gzip:  1.83 kB │ map:   6.05 kB
+.svelte-kit/output/server/entries/pages/apps/_page.svelte.js                                     4.85 kB │ gzip:  1.94 kB │ map:   8.10 kB
+.svelte-kit/output/server/entries/pages/(protected)/settings/ai/_page.svelte.js                  4.87 kB │ gzip:  1.96 kB │ map:  10.86 kB
+.svelte-kit/output/server/chunks/Poster.js                                                       4.91 kB │ gzip:  2.19 kB │ map:   9.11 kB
+.svelte-kit/output/server/chunks/EntityCard.js                                                   4.93 kB │ gzip:  2.01 kB │ map:  11.61 kB
+.svelte-kit/output/server/chunks/featuredThemes.js                                               4.99 kB │ gzip:  2.11 kB │ map:  10.11 kB
+.svelte-kit/output/server/chunks/MarkdownInline.js                                               5.38 kB │ gzip:  2.11 kB │ map:  10.98 kB
+.svelte-kit/output/server/chunks/more-menu-items.js                                              5.49 kB │ gzip:  2.14 kB │ map:   8.67 kB
+.svelte-kit/output/server/chunks/config.js                                                       5.52 kB │ gzip:  2.22 kB │ map:   8.90 kB
+.svelte-kit/output/server/chunks/ResultsFeed.js                                                  5.67 kB │ gzip:  2.28 kB │ map:  16.23 kB
+.svelte-kit/output/server/entries/pages/(protected)/admin/ai/_page.svelte.js                     5.94 kB │ gzip:  1.96 kB │ map:  16.02 kB
+.svelte-kit/output/server/chunks/watch.svelte.js                                                 6.11 kB │ gzip:  2.12 kB │ map:  10.06 kB
+.svelte-kit/output/server/entries/pages/tags/_slug_/_page.svelte.js                              6.14 kB │ gzip:  2.21 kB │ map:   9.31 kB
+.svelte-kit/output/server/entries/pages/(protected)/settings/_page.svelte.js                     6.14 kB │ gzip:  2.30 kB │ map:  12.05 kB
+.svelte-kit/output/server/chunks/StaticPagesPanel.js                                             6.18 kB │ gzip:  2.30 kB │ map:  20.67 kB
+.svelte-kit/output/server/chunks/awards.js                                                       6.35 kB │ gzip:  2.75 kB │ map:  13.28 kB
+.svelte-kit/output/server/entries/pages/(protected)/admin/chat/_page.svelte.js                   6.50 kB │ gzip:  2.08 kB │ map:  11.84 kB
+.svelte-kit/output/server/entries/pages/awards/_slug_/_page.svelte.js                            6.72 kB │ gzip:  2.21 kB │ map:   9.14 kB
+.svelte-kit/output/server/entries/pages/awards/_page.svelte.js                                   7.00 kB │ gzip:  2.51 kB │ map:   9.67 kB
+.svelte-kit/output/server/chunks/JobLog.js                                                       7.13 kB │ gzip:  2.92 kB │ map:  13.21 kB
+.svelte-kit/output/server/chunks/PromoteToasts.js                                                7.19 kB │ gzip:  2.87 kB │ map:  12.66 kB
+.svelte-kit/output/server/entries/pages/(protected)/admin/users/_page.svelte.js                  7.22 kB │ gzip:  2.62 kB │ map:   9.83 kB
+.svelte-kit/output/server/entries/pages/(protected)/admin/tags/_page.svelte.js                   7.45 kB │ gzip:  2.31 kB │ map:  13.01 kB
+.svelte-kit/output/server/entries/pages/(protected)/admin/pages/_page.svelte.js                  7.55 kB │ gzip:  2.82 kB │ map:  19.64 kB
+.svelte-kit/output/server/chunks/collections.js                                                  7.66 kB │ gzip:  2.53 kB │ map:  22.41 kB
+.svelte-kit/output/server/chunks/errors.js                                                       7.78 kB │ gzip:  3.08 kB │ map:  11.95 kB
+.svelte-kit/output/server/entries/pages/_kind_kind_/_slug_/reviews/_page.svelte.js               7.89 kB │ gzip:  2.60 kB │ map:  16.58 kB
+.svelte-kit/output/server/chunks/TargetComments.js                                               8.11 kB │ gzip:  2.97 kB │ map:  18.98 kB
+.svelte-kit/output/server/entries/pages/(protected)/admin/collections/_page.svelte.js            8.11 kB │ gzip:  2.58 kB │ map:  14.19 kB
+.svelte-kit/output/server/chunks/image-size.js                                                   8.18 kB │ gzip:  3.80 kB │ map:  14.28 kB
+.svelte-kit/output/server/entries/pages/u/_username_/journal/_page.svelte.js                     8.47 kB │ gzip:  2.70 kB │ map:  14.45 kB
+.svelte-kit/output/server/chunks/TutorChat.js                                                    8.68 kB │ gzip:  2.98 kB │ map:  21.15 kB
+.svelte-kit/output/server/chunks/rooms.js                                                        8.86 kB │ gzip:  3.59 kB │ map:  16.77 kB
+.svelte-kit/output/server/entries/pages/awards/_slug_/_year_/_page.svelte.js                     8.92 kB │ gzip:  2.60 kB │ map:  13.25 kB
+.svelte-kit/output/server/entries/pages/(protected)/admin/banners/_page.svelte.js                9.38 kB │ gzip:  3.28 kB │ map:  37.61 kB
+.svelte-kit/output/server/chunks/journal.js                                                      9.45 kB │ gzip:  3.43 kB │ map:  25.82 kB
+.svelte-kit/output/server/entries/pages/studios/_slug_/_page.svelte.js                           9.52 kB │ gzip:  3.03 kB │ map:  12.39 kB
+.svelte-kit/output/server/entries/pages/search/_page.svelte.js                                   9.76 kB │ gzip:  3.26 kB │ map:  11.60 kB
+.svelte-kit/output/server/chunks/ReviewCard.js                                                  10.06 kB │ gzip:  2.97 kB │ map:  17.41 kB
+.svelte-kit/output/server/entries/pages/chat/_page.svelte.js                                    10.56 kB │ gzip:  3.31 kB │ map:  23.57 kB
+.svelte-kit/output/server/chunks/labels.js                                                      10.70 kB │ gzip:  4.44 kB │ map:  23.03 kB
+.svelte-kit/output/server/entries/pages/(protected)/admin/index/_page.svelte.js                 11.23 kB │ gzip:  3.87 kB │ map:  17.74 kB
+.svelte-kit/output/server/entries/pages/_kind_kind_/_slug_/read/_page.svelte.js                 11.26 kB │ gzip:  3.72 kB │ map:  68.60 kB
+.svelte-kit/output/server/chunks/card.js                                                        11.52 kB │ gzip:  4.53 kB │ map:  22.81 kB
+.svelte-kit/output/server/chunks/shared-errors.js                                               11.56 kB │ gzip:  2.59 kB │ map:  19.95 kB
+.svelte-kit/output/server/entries/pages/collections/_id_/discussion/_page.svelte.js             12.31 kB │ gzip:  3.81 kB │ map:  22.47 kB
+.svelte-kit/output/server/chunks/kind-parts.js                                                  12.38 kB │ gzip:  4.36 kB │ map:  31.28 kB
+.svelte-kit/output/server/chunks/ActivityFeed.js                                                12.42 kB │ gzip:  4.11 kB │ map:  25.80 kB
+.svelte-kit/output/server/chunks/search.js                                                      13.56 kB │ gzip:  4.64 kB │ map:  31.77 kB
+.svelte-kit/output/server/chunks/ShortcutsTable.js                                              14.27 kB │ gzip:  4.93 kB │ map:  36.09 kB
+.svelte-kit/output/server/entries/pages/v1/_page.svelte.js                                      16.43 kB │ gzip:  4.38 kB │ map:  27.91 kB
+.svelte-kit/output/server/entries/pages/people/_page.svelte.js                                  16.85 kB │ gzip:  5.27 kB │ map:  28.50 kB
+.svelte-kit/output/server/entries/pages/u/_username_/_layout.svelte.js                          16.92 kB │ gzip:  5.01 kB │ map:  36.17 kB
+.svelte-kit/output/server/chunks/EntityForm.js                                                  17.21 kB │ gzip:  4.66 kB │ map:  38.85 kB
+.svelte-kit/output/server/entries/pages/(protected)/admin/entities/_slug_/_page.svelte.js       17.50 kB │ gzip:  5.27 kB │ map:  31.90 kB
+.svelte-kit/output/server/chunks/exports.js                                                     18.00 kB │ gzip:  5.21 kB │ map:  38.45 kB
+.svelte-kit/output/server/chunks/uneval.js                                                      19.41 kB │ gzip:  5.37 kB │ map:  40.86 kB
+.svelte-kit/output/server/entries/pages/(protected)/admin/scripts/_page.svelte.js               20.49 kB │ gzip:  5.77 kB │ map:  33.18 kB
+.svelte-kit/output/server/adapter-node-handler.js                                               20.99 kB │ gzip:  7.22 kB │ map:  37.48 kB
+.svelte-kit/output/server/entries/pages/people/_slug_/_page.svelte.js                           23.59 kB │ gzip:  6.37 kB │ map:  42.58 kB
+.svelte-kit/output/server/entries/pages/_kind_kind_/_page.svelte.js                             24.16 kB │ gzip:  7.22 kB │ map:  45.11 kB
+.svelte-kit/output/server/chunks/server-errors.js                                               25.36 kB │ gzip:  4.81 kB │ map:  35.17 kB
+.svelte-kit/output/server/entries/pages/u/_username_/stats/_page.svelte.js                      25.61 kB │ gzip:  5.46 kB │ map:  44.57 kB
+.svelte-kit/output/server/chunks/chat.svelte.js                                                 25.84 kB │ gzip:  7.64 kB │ map:  50.47 kB
+.svelte-kit/output/server/entries/pages/_page.svelte.js                                         26.07 kB │ gzip:  6.67 kB │ map:  73.91 kB
+.svelte-kit/output/server/chunks/RelatedCollectionsEditor.js                                    26.26 kB │ gzip:  7.26 kB │ map:  48.59 kB
+.svelte-kit/output/server/chunks/CatalogFilters.js                                              35.32 kB │ gzip: 10.17 kB │ map:  80.66 kB
+.svelte-kit/output/server/entries/pages/collections/_id_/_page.svelte.js                        39.32 kB │ gzip:  9.68 kB │ map:  79.41 kB
+.svelte-kit/output/server/entries/pages/(protected)/admin/ranking/_page.svelte.js               39.70 kB │ gzip: 10.30 kB │ map:  78.27 kB
+.svelte-kit/output/server/entries/pages/_layout.svelte.js                                       50.90 kB │ gzip: 13.62 kB │ map: 136.14 kB
+.svelte-kit/output/server/chunks/server2.js                                                     52.41 kB │ gzip: 14.33 kB │ map: 138.08 kB
+.svelte-kit/output/server/remote-entry.js                                                       55.39 kB │ gzip: 11.93 kB │ map:  90.76 kB
+.svelte-kit/output/server/chunks/ChatPanel.js                                                   56.49 kB │ gzip: 12.75 kB │ map: 108.77 kB
+.svelte-kit/output/server/chunks/EntityPage.js                                                  83.80 kB │ gzip: 20.26 kB │ map: 187.89 kB
+.svelte-kit/output/server/chunks/internal.js                                                   106.69 kB │ gzip: 29.33 kB │ map: 217.79 kB
+.svelte-kit/output/server/chunks/instance.js                                                   127.49 kB │ gzip: 33.56 kB │ map: 254.11 kB
+
+✓ built in 2.93s
+Analysing routes
+Building app
+vite v8.3.2 building client environment for production...
+transforming...
+[plugin builtin:vite-import-glob] Invalid glob pattern: `vendor/pdfjs/*` in file 'node_modules/.pnpm/foliate-js@https+++codeload.github.com+johnfactotum+foliate-js+tar.gz+78914aef4466eb960965702401634c2cb348e9b1/node_modules/foliate-js/pdf.js'. Glob patterns must start with:
+  • '/' for absolute paths from project root
+  • './' or '../' for relative paths
+  • '**/' for recursive matching from project root
+  • '#' for subpath imports (with '*' wildcard)
+✓ 733 modules transformed.
+rendering chunks...
+computing gzip size...
+.svelte-kit/output/client/_app/version.json                                              0.02 kB │ gzip:   0.04 kB
+.svelte-kit/output/client/.vite/manifest.json                                           94.38 kB │ gzip:   9.57 kB
+.svelte-kit/output/client/_app/immutable/assets/65.B9pGDnKL.css                          0.10 kB │ gzip:   0.08 kB
+.svelte-kit/output/client/_app/immutable/assets/94.CrKxiWNp.css                          0.15 kB │ gzip:   0.12 kB
+.svelte-kit/output/client/_app/immutable/assets/ChatPanel.BzrOrLsj.css                   0.25 kB │ gzip:   0.18 kB
+.svelte-kit/output/client/_app/immutable/assets/41.CaOpZx3e.css                          0.63 kB │ gzip:   0.29 kB
+.svelte-kit/output/client/_app/immutable/assets/RelatedCollectionsEditor.CavVCBrN.css    0.70 kB │ gzip:   0.26 kB
+.svelte-kit/output/client/_app/immutable/assets/StudioCard.BmOrSsAo.css                  1.24 kB │ gzip:   0.53 kB
+.svelte-kit/output/client/_app/immutable/assets/43.BRVaEUO-.css                          4.17 kB │ gzip:   1.08 kB
+.svelte-kit/output/client/_app/immutable/assets/SitePageBody.Ct-NdXdy.css                5.02 kB │ gzip:   1.26 kB
+.svelte-kit/output/client/_app/immutable/assets/7.DjZsubKe.css                          24.78 kB │ gzip:   4.64 kB
+.svelte-kit/output/client/_app/immutable/assets/0.C4WxaEuC.css                         307.54 kB │ gzip:  41.87 kB
+.svelte-kit/output/client/_app/immutable/chunks/BvRk9kiK.js                              0.00 kB │ gzip:   0.02 kB
+.svelte-kit/output/client/_app/immutable/chunks/B60C6m5L.js                              0.02 kB │ gzip:   0.04 kB
+.svelte-kit/output/client/_app/immutable/chunks/1vc4CRSt.js                              0.03 kB │ gzip:   0.05 kB
+.svelte-kit/output/client/_app/immutable/chunks/Qy3lbiMF.js                              0.04 kB │ gzip:   0.06 kB
+.svelte-kit/output/client/_app/immutable/chunks/2SXRvRvl.js                              0.05 kB │ gzip:   0.07 kB
+.svelte-kit/output/client/_app/immutable/chunks/6YbiWwjS.js                              0.05 kB │ gzip:   0.07 kB
+.svelte-kit/output/client/_app/immutable/chunks/D0TVx0zb.js                              0.05 kB │ gzip:   0.07 kB
+.svelte-kit/output/client/_app/immutable/chunks/B97rGnZc.js                              0.06 kB │ gzip:   0.07 kB
+.svelte-kit/output/client/_app/immutable/chunks/S7jS59GC.js                              0.07 kB │ gzip:   0.08 kB
+.svelte-kit/output/client/_app/immutable/entry/payload.BAbdxPe9.js                       0.08 kB │ gzip:   0.08 kB
+.svelte-kit/output/client/_app/immutable/chunks/DO11TBou.js                              0.08 kB │ gzip:   0.09 kB
+.svelte-kit/output/client/_app/immutable/chunks/CcDuCASk.js                              0.12 kB │ gzip:   0.12 kB
+.svelte-kit/output/client/_app/immutable/chunks/DK3Fl9T5.js                              0.15 kB │ gzip:   0.15 kB
+.svelte-kit/output/client/_app/immutable/chunks/DdoT-2KI.js                              0.16 kB │ gzip:   0.16 kB
+.svelte-kit/output/client/_app/immutable/nodes/32.D3_DKeiU.js                            0.18 kB │ gzip:   0.17 kB
+.svelte-kit/output/client/_app/immutable/chunks/tPaEBS8q.js                              0.18 kB │ gzip:   0.16 kB
+.svelte-kit/output/client/_app/immutable/chunks/ZCHLEjFC.js                              0.21 kB │ gzip:   0.19 kB
+.svelte-kit/output/client/_app/immutable/nodes/5.P0VfcApQ.js                             0.22 kB │ gzip:   0.18 kB
+.svelte-kit/output/client/_app/immutable/chunks/B_ddD6o1.js                              0.27 kB │ gzip:   0.20 kB
+.svelte-kit/output/client/_app/immutable/nodes/71.BYDHpZ1t.js                            0.27 kB │ gzip:   0.24 kB
+.svelte-kit/output/client/_app/immutable/nodes/45.BlTdCplc.js                            0.29 kB │ gzip:   0.18 kB
+.svelte-kit/output/client/_app/immutable/chunks/DdAhW5sG.js                              0.32 kB │ gzip:   0.20 kB
+.svelte-kit/output/client/_app/immutable/chunks/uXvRHTVW.js                              0.32 kB │ gzip:   0.25 kB
+.svelte-kit/output/client/_app/immutable/chunks/DXG7MsJa.js                              0.35 kB │ gzip:   0.24 kB
+.svelte-kit/output/client/_app/immutable/chunks/OFHJDREo.js                              0.42 kB │ gzip:   0.28 kB
+.svelte-kit/output/client/_app/immutable/chunks/2NZyC54G.js                              0.43 kB │ gzip:   0.31 kB
+.svelte-kit/output/client/_app/immutable/chunks/C1LhAPQW.js                              0.46 kB │ gzip:   0.32 kB
+.svelte-kit/output/client/_app/immutable/chunks/BAoS4iiP.js                              0.47 kB │ gzip:   0.30 kB
+.svelte-kit/output/client/_app/immutable/chunks/D10pueAS.js                              0.48 kB │ gzip:   0.38 kB
+.svelte-kit/output/client/_app/immutable/chunks/CmmVkM9X.js                              0.49 kB │ gzip:   0.31 kB
+.svelte-kit/output/client/_app/immutable/chunks/BDYQ6o0r.js                              0.52 kB │ gzip:   0.21 kB
+.svelte-kit/output/client/_app/immutable/chunks/RarEqVq9.js                              0.52 kB │ gzip:   0.34 kB
+.svelte-kit/output/client/_app/immutable/nodes/48.C1j08Rxe.js                            0.53 kB │ gzip:   0.34 kB
+.svelte-kit/output/client/_app/immutable/nodes/95.C1j08Rxe.js                            0.53 kB │ gzip:   0.34 kB
+.svelte-kit/output/client/_app/immutable/chunks/DHH-ZIjj.js                              0.53 kB │ gzip:   0.35 kB
+.svelte-kit/output/client/_app/immutable/chunks/CdWwvDwd.js                              0.57 kB │ gzip:   0.33 kB
+.svelte-kit/output/client/_app/immutable/chunks/CkFUBUKJ.js                              0.58 kB │ gzip:   0.36 kB
+.svelte-kit/output/client/_app/immutable/chunks/CFBhgbU5.js                              0.60 kB │ gzip:   0.44 kB
+.svelte-kit/output/client/_app/immutable/chunks/BBqDsCGy.js                              0.60 kB │ gzip:   0.27 kB
+.svelte-kit/output/client/_app/immutable/entry/start.BuReyz96.js                         0.61 kB │ gzip:   0.33 kB
+.svelte-kit/output/client/_app/immutable/chunks/CnjGUdrY.js                              0.66 kB │ gzip:   0.45 kB
+.svelte-kit/output/client/_app/immutable/nodes/73.9IOfsbqI.js                            0.66 kB │ gzip:   0.41 kB
+.svelte-kit/output/client/_app/immutable/chunks/DaY7u0bP.js                              0.66 kB │ gzip:   0.41 kB
+.svelte-kit/output/client/_app/immutable/nodes/2.BBuFBE0h.js                             0.68 kB │ gzip:   0.40 kB
+.svelte-kit/output/client/_app/immutable/chunks/Dy3Hidh1.js                              0.69 kB │ gzip:   0.44 kB
+.svelte-kit/output/client/_app/immutable/chunks/B8Mry_I1.js                              0.70 kB │ gzip:   0.47 kB
+.svelte-kit/output/client/_app/immutable/chunks/CZ88f9m_.js                              0.72 kB │ gzip:   0.49 kB
+.svelte-kit/output/client/_app/immutable/chunks/CAiW3w6n.js                              0.72 kB │ gzip:   0.49 kB
+.svelte-kit/output/client/_app/immutable/chunks/DDpscHY4.js                              0.73 kB │ gzip:   0.54 kB
+.svelte-kit/output/client/_app/immutable/chunks/DCo-FUJU.js                              0.78 kB │ gzip:   0.53 kB
+.svelte-kit/output/client/_app/immutable/chunks/DDyXFgXR.js                              0.80 kB │ gzip:   0.52 kB
+.svelte-kit/output/client/_app/immutable/chunks/BD_EV0l0.js                              0.80 kB │ gzip:   0.47 kB
+.svelte-kit/output/client/_app/immutable/chunks/M8ytd3Kb.js                              0.82 kB │ gzip:   0.54 kB
+.svelte-kit/output/client/_app/immutable/chunks/Cq3vMyF9.js                              0.83 kB │ gzip:   0.55 kB
+.svelte-kit/output/client/_app/immutable/nodes/22.DSxgQ6fz.js                            0.84 kB │ gzip:   0.56 kB
+.svelte-kit/output/client/_app/immutable/chunks/BQq2gJTj.js                              0.85 kB │ gzip:   0.52 kB
+.svelte-kit/output/client/_app/immutable/nodes/1.B3ll7uV2.js                             0.88 kB │ gzip:   0.60 kB
+.svelte-kit/output/client/_app/immutable/chunks/D_pHWdN8.js                              0.89 kB │ gzip:   0.56 kB
+.svelte-kit/output/client/_app/immutable/chunks/DTTNlRe5.js                              0.91 kB │ gzip:   0.60 kB
+.svelte-kit/output/client/_app/immutable/chunks/DkWEZ7lh.js                              0.94 kB │ gzip:   0.39 kB
+.svelte-kit/output/client/_app/immutable/chunks/BMPX49zy.js                              0.94 kB │ gzip:   0.61 kB
+.svelte-kit/output/client/_app/immutable/chunks/CDiEvQut.js                              0.96 kB │ gzip:   0.56 kB
+.svelte-kit/output/client/_app/immutable/chunks/WlPHJiBv.js                              0.97 kB │ gzip:   0.62 kB
+.svelte-kit/output/client/_app/immutable/chunks/Csu1xKo7.js                              0.97 kB │ gzip:   0.53 kB
+.svelte-kit/output/client/_app/immutable/chunks/BMF7bNbj.js                              0.99 kB │ gzip:   0.56 kB
+.svelte-kit/output/client/_app/immutable/chunks/C_5eXsJg.js                              0.99 kB │ gzip:   0.50 kB
+.svelte-kit/output/client/_app/immutable/chunks/D9pqESUS.js                              1.01 kB │ gzip:   0.65 kB
+.svelte-kit/output/client/_app/immutable/chunks/CAjn1J4E.js                              1.06 kB │ gzip:   0.70 kB
+.svelte-kit/output/client/_app/immutable/nodes/87.C7oP4MUJ.js                            1.06 kB │ gzip:   0.64 kB
+.svelte-kit/output/client/_app/immutable/nodes/86.BIbhOZD0.js                            1.08 kB │ gzip:   0.64 kB
+.svelte-kit/output/client/_app/immutable/chunks/Dbz0DeLL.js                              1.08 kB │ gzip:   0.61 kB
+.svelte-kit/output/client/_app/immutable/chunks/CjS6DDyZ.js                              1.08 kB │ gzip:   0.73 kB
+.svelte-kit/output/client/_app/immutable/nodes/17.CMMMkhYK.js                            1.09 kB │ gzip:   0.67 kB
+.svelte-kit/output/client/_app/immutable/chunks/B32XBzc7.js                              1.09 kB │ gzip:   0.58 kB
+.svelte-kit/output/client/_app/immutable/chunks/Bc_1EzdL.js                              1.11 kB │ gzip:   0.68 kB
+.svelte-kit/output/client/_app/immutable/chunks/B0j9m4fA.js                              1.12 kB │ gzip:   0.60 kB
+.svelte-kit/output/client/_app/immutable/nodes/4.Bbf4bRIX.js                             1.13 kB │ gzip:   0.72 kB
+.svelte-kit/output/client/_app/immutable/chunks/BDCZsb6L.js                              1.14 kB │ gzip:   0.73 kB
+.svelte-kit/output/client/_app/immutable/chunks/CaaxJud_.js                              1.15 kB │ gzip:   0.67 kB
+.svelte-kit/output/client/_app/immutable/chunks/lDP9VRFq.js                              1.20 kB │ gzip:   0.58 kB
+.svelte-kit/output/client/_app/immutable/chunks/DtMUabji.js                              1.22 kB │ gzip:   0.73 kB
+.svelte-kit/output/client/_app/immutable/chunks/DKXjcCnJ.js                              1.27 kB │ gzip:   0.75 kB
+.svelte-kit/output/client/_app/immutable/chunks/CkAatHdE.js                              1.30 kB │ gzip:   0.79 kB
+.svelte-kit/output/client/_app/immutable/chunks/eCBaMOtt.js                              1.30 kB │ gzip:   0.61 kB
+.svelte-kit/output/client/_app/immutable/chunks/wc1Oqz_y.js                              1.31 kB │ gzip:   0.75 kB
+.svelte-kit/output/client/_app/immutable/chunks/DCtX7t9f.js                              1.32 kB │ gzip:   0.70 kB
+.svelte-kit/output/client/_app/immutable/chunks/Cp1ynK5s.js                              1.32 kB │ gzip:   0.58 kB
+.svelte-kit/output/client/_app/immutable/chunks/BkzGMJDp.js                              1.33 kB │ gzip:   0.63 kB
+.svelte-kit/output/client/_app/immutable/chunks/Bjy-W4x2.js                              1.36 kB │ gzip:   0.65 kB
+.svelte-kit/output/client/_app/immutable/chunks/DXmrAG9S.js                              1.37 kB │ gzip:   0.72 kB
+.svelte-kit/output/client/_app/immutable/chunks/DkR8nvmc.js                              1.38 kB │ gzip:   0.72 kB
+.svelte-kit/output/client/_app/immutable/chunks/1CMk87u0.js                              1.38 kB │ gzip:   0.75 kB
+.svelte-kit/output/client/_app/immutable/chunks/BaNbYf_w.js                              1.39 kB │ gzip:   0.75 kB
+.svelte-kit/output/client/_app/immutable/chunks/DFWUlR4q.js                              1.41 kB │ gzip:   0.83 kB
+.svelte-kit/output/client/_app/immutable/chunks/BYmqvm7J.js                              1.41 kB │ gzip:   0.81 kB
+.svelte-kit/output/client/_app/immutable/nodes/56.DayiSy4L.js                            1.43 kB │ gzip:   0.83 kB
+.svelte-kit/output/client/_app/immutable/nodes/8.CVpHIWeU.js                             1.52 kB │ gzip:   0.92 kB
+.svelte-kit/output/client/_app/immutable/chunks/BFOslu2S.js                              1.54 kB │ gzip:   0.91 kB
+.svelte-kit/output/client/_app/immutable/nodes/77.IqId1Q3M.js                            1.54 kB │ gzip:   0.95 kB
+.svelte-kit/output/client/_app/immutable/chunks/BsxEdnHC.js                              1.55 kB │ gzip:   0.46 kB
+.svelte-kit/output/client/_app/immutable/chunks/430eAD29.js                              1.56 kB │ gzip:   0.71 kB
+.svelte-kit/output/client/_app/immutable/chunks/S27IVPCs.js                              1.59 kB │ gzip:   0.86 kB
+.svelte-kit/output/client/_app/immutable/chunks/C5I0xK2_.js                              1.61 kB │ gzip:   0.93 kB
+.svelte-kit/output/client/_app/immutable/nodes/42.NKVGe0GO.js                            1.63 kB │ gzip:   0.73 kB
+.svelte-kit/output/client/_app/immutable/chunks/BYL5ApPC.js                              1.66 kB │ gzip:   0.89 kB
+.svelte-kit/output/client/_app/immutable/chunks/C68vRBdh.js                              1.68 kB │ gzip:   0.98 kB
+.svelte-kit/output/client/_app/immutable/nodes/64.CXIB9vNl.js                            1.70 kB │ gzip:   1.00 kB
+.svelte-kit/output/client/_app/immutable/nodes/34.D7dg46Yr.js                            1.71 kB │ gzip:   1.05 kB
+.svelte-kit/output/client/_app/immutable/nodes/31.C6GfKeO3.js                            1.71 kB │ gzip:   0.98 kB
+.svelte-kit/output/client/_app/immutable/nodes/54.CZKAEIuv.js                            1.72 kB │ gzip:   1.06 kB
+.svelte-kit/output/client/_app/immutable/nodes/33.CE44doxr.js                            1.73 kB │ gzip:   0.98 kB
+.svelte-kit/output/client/_app/immutable/chunks/BD2s4DWw.js                              1.74 kB │ gzip:   0.84 kB
+.svelte-kit/output/client/_app/immutable/chunks/A-GviCnJ.js                              1.77 kB │ gzip:   0.95 kB
+.svelte-kit/output/client/_app/immutable/nodes/59.BtEa31pM.js                            1.82 kB │ gzip:   1.04 kB
+.svelte-kit/output/client/_app/immutable/chunks/B2uxGsln.js                              1.84 kB │ gzip:   1.03 kB
+.svelte-kit/output/client/_app/immutable/chunks/CglI9AZ7.js                              1.87 kB │ gzip:   1.08 kB
+.svelte-kit/output/client/_app/immutable/nodes/72.Bg2RLqsL.js                            1.87 kB │ gzip:   1.07 kB
+.svelte-kit/output/client/_app/immutable/chunks/CHKkmgtR.js                              1.88 kB │ gzip:   0.67 kB
+.svelte-kit/output/client/_app/immutable/nodes/80.9kAqGcnG.js                            1.89 kB │ gzip:   1.08 kB
+.svelte-kit/output/client/_app/immutable/nodes/93.CNEQk0NE.js                            1.94 kB │ gzip:   1.07 kB
+.svelte-kit/output/client/_app/immutable/nodes/51.DfincykS.js                            1.99 kB │ gzip:   1.11 kB
+.svelte-kit/output/client/_app/immutable/chunks/CD0NYp8C.js                              2.02 kB │ gzip:   1.23 kB
+.svelte-kit/output/client/_app/immutable/chunks/BPkylgqe.js                              2.02 kB │ gzip:   0.89 kB
+.svelte-kit/output/client/_app/immutable/nodes/91.DpGLSE6M.js                            2.02 kB │ gzip:   1.10 kB
+.svelte-kit/output/client/_app/immutable/nodes/52.B8UMU3T8.js                            2.06 kB │ gzip:   1.14 kB
+.svelte-kit/output/client/_app/immutable/nodes/67.DC9gUAqT.js                            2.08 kB │ gzip:   1.13 kB
+.svelte-kit/output/client/_app/immutable/chunks/CURceqzj.js                              2.13 kB │ gzip:   1.24 kB
+.svelte-kit/output/client/_app/immutable/chunks/DbiZaLZq.js                              2.14 kB │ gzip:   1.04 kB
+.svelte-kit/output/client/_app/immutable/chunks/yC4VCeIF.js                              2.18 kB │ gzip:   1.21 kB
+.svelte-kit/output/client/_app/immutable/chunks/skgGd-sd.js                              2.18 kB │ gzip:   1.05 kB
+.svelte-kit/output/client/_app/immutable/chunks/BiOzZevi.js                              2.19 kB │ gzip:   1.20 kB
+.svelte-kit/output/client/_app/immutable/chunks/7Zhfv_F4.js                              2.23 kB │ gzip:   1.18 kB
+.svelte-kit/output/client/_app/immutable/chunks/BRYaBO3j.js                              2.24 kB │ gzip:   1.25 kB
+.svelte-kit/output/client/_app/immutable/chunks/B3G4UZym.js                              2.32 kB │ gzip:   1.08 kB
+.svelte-kit/output/client/_app/immutable/nodes/85.DGdVW5Gy.js                            2.45 kB │ gzip:   1.22 kB
+.svelte-kit/output/client/_app/immutable/nodes/3.Dno0oWNb.js                             2.46 kB │ gzip:   1.30 kB
+.svelte-kit/output/client/_app/immutable/nodes/58.C9bnnLnP.js                            2.54 kB │ gzip:   1.31 kB
+.svelte-kit/output/client/_app/immutable/nodes/20.vbXM1GI0.js                            2.55 kB │ gzip:   1.46 kB
+.svelte-kit/output/client/_app/immutable/nodes/53.OymxDBSO.js                            2.61 kB │ gzip:   1.42 kB
+.svelte-kit/output/client/_app/immutable/chunks/DjyRGHZO.js                              2.66 kB │ gzip:   1.27 kB
+.svelte-kit/output/client/_app/immutable/chunks/DTplLt5d.js                              2.71 kB │ gzip:   1.40 kB
+.svelte-kit/output/client/_app/immutable/nodes/47.C96XBV98.js                            2.73 kB │ gzip:   1.51 kB
+.svelte-kit/output/client/_app/immutable/chunks/jeYaYXP-.js                              2.76 kB │ gzip:   0.96 kB
+.svelte-kit/output/client/_app/immutable/chunks/-hUcONnl.js                              2.77 kB │ gzip:   1.41 kB
+.svelte-kit/output/client/_app/immutable/nodes/89.BlzF1FJr.js                            2.78 kB │ gzip:   1.57 kB
+.svelte-kit/output/client/_app/immutable/chunks/BPH-Z7hL.js                              2.83 kB │ gzip:   1.56 kB
+.svelte-kit/output/client/_app/immutable/nodes/70.BfquIjoF.js                            2.89 kB │ gzip:   1.45 kB
+.svelte-kit/output/client/_app/immutable/chunks/pmpCNMCQ.js                              2.95 kB │ gzip:   1.49 kB
+.svelte-kit/output/client/_app/immutable/chunks/BVXvU05S.js                              3.01 kB │ gzip:   1.27 kB
+.svelte-kit/output/client/_app/immutable/nodes/82.CGVndFDL.js                            3.08 kB │ gzip:   1.39 kB
+.svelte-kit/output/client/_app/immutable/nodes/78.BASDHq0n.js                            3.08 kB │ gzip:   1.77 kB
+.svelte-kit/output/client/_app/immutable/nodes/83.C1nFsNbc.js                            3.11 kB │ gzip:   1.73 kB
+.svelte-kit/output/client/_app/immutable/chunks/BMdJg4pl.js                              3.13 kB │ gzip:   1.67 kB
+.svelte-kit/output/client/_app/immutable/chunks/DcKjBbER.js                              3.25 kB │ gzip:   1.30 kB
+.svelte-kit/output/client/_app/immutable/chunks/1NDak_V9.js                              3.29 kB │ gzip:   1.63 kB
+.svelte-kit/output/client/_app/immutable/nodes/36.ChtSgctb.js                            3.29 kB │ gzip:   1.63 kB
+.svelte-kit/output/client/_app/immutable/nodes/46.OaIDdaA7.js                            3.29 kB │ gzip:   1.68 kB
+.svelte-kit/output/client/_app/immutable/nodes/39.DdYsk0du.js                            3.30 kB │ gzip:   1.56 kB
+.svelte-kit/output/client/_app/immutable/nodes/21.DQ2Wklhe.js                            3.48 kB │ gzip:   1.73 kB
+.svelte-kit/output/client/_app/immutable/chunks/BJAhHiS2.js                              3.51 kB │ gzip:   1.90 kB
+.svelte-kit/output/client/_app/immutable/chunks/B475ofOd.js                              3.52 kB │ gzip:   1.10 kB
+.svelte-kit/output/client/_app/immutable/chunks/DflrB53_.js                              3.59 kB │ gzip:   1.74 kB
+.svelte-kit/output/client/_app/immutable/chunks/CEFl_4vG.js                              3.66 kB │ gzip:   1.76 kB
+.svelte-kit/output/client/_app/immutable/nodes/68.CrrcWrXZ.js                            3.73 kB │ gzip:   1.85 kB
+.svelte-kit/output/client/_app/immutable/chunks/CIG33RrD.js                              3.82 kB │ gzip:   2.05 kB
+.svelte-kit/output/client/_app/immutable/chunks/CodbwQUN.js                              3.85 kB │ gzip:   1.95 kB
+.svelte-kit/output/client/_app/immutable/nodes/50.DJ1CrWxb.js                            3.86 kB │ gzip:   1.93 kB
+.svelte-kit/output/client/_app/immutable/chunks/C83b6cro.js                              3.88 kB │ gzip:   1.75 kB
+.svelte-kit/output/client/_app/immutable/chunks/IWQs6_sF.js                              4.01 kB │ gzip:   1.83 kB
+.svelte-kit/output/client/_app/immutable/chunks/CKkouUkN.js                              4.03 kB │ gzip:   2.04 kB
+.svelte-kit/output/client/_app/immutable/nodes/38.DvNq9tOy.js                            4.10 kB │ gzip:   2.00 kB
+.svelte-kit/output/client/_app/immutable/chunks/DbSZNjOI.js                              4.15 kB │ gzip:   1.65 kB
+.svelte-kit/output/client/_app/immutable/nodes/90.CoQHBkZj.js                            4.17 kB │ gzip:   2.08 kB
+.svelte-kit/output/client/_app/immutable/chunks/CBj1B1Ar.js                              4.17 kB │ gzip:   1.96 kB
+.svelte-kit/output/client/_app/immutable/nodes/55.D4VAZU0-.js                            4.40 kB │ gzip:   2.08 kB
+.svelte-kit/output/client/_app/immutable/chunks/DovSk-uA.js                              4.42 kB │ gzip:   1.92 kB
+.svelte-kit/output/client/_app/immutable/chunks/DN-woJA-.js                              4.51 kB │ gzip:   1.82 kB
+.svelte-kit/output/client/_app/immutable/nodes/57.B7l1Eip1.js                            4.55 kB │ gzip:   1.93 kB
+.svelte-kit/output/client/_app/immutable/chunks/5B4OLhcV.js                              4.57 kB │ gzip:   2.26 kB
+.svelte-kit/output/client/_app/immutable/nodes/84.fsmmlalY.js                            4.60 kB │ gzip:   2.28 kB
+.svelte-kit/output/client/_app/immutable/chunks/7-fJxh-X.js                              4.69 kB │ gzip:   1.83 kB
+.svelte-kit/output/client/_app/immutable/chunks/Dul1TR0M.js                              4.72 kB │ gzip:   2.04 kB
+.svelte-kit/output/client/_app/immutable/nodes/10.CHyNuP0u.js                            4.78 kB │ gzip:   2.53 kB
+.svelte-kit/output/client/_app/immutable/chunks/C8RA2Hrn.js                              4.93 kB │ gzip:   2.44 kB
+.svelte-kit/output/client/_app/immutable/chunks/DeEIeKrJ.js                              5.02 kB │ gzip:   2.55 kB
+.svelte-kit/output/client/_app/immutable/chunks/B1XKrE3R.js                              5.02 kB │ gzip:   2.34 kB
+.svelte-kit/output/client/_app/immutable/chunks/lgKSxia1.js                              5.04 kB │ gzip:   2.41 kB
+.svelte-kit/output/client/_app/immutable/nodes/49.Dc2_1DUh.js                            5.06 kB │ gzip:   2.25 kB
+.svelte-kit/output/client/_app/immutable/nodes/81.CLWx2LOh.js                            5.12 kB │ gzip:   2.40 kB
+.svelte-kit/output/client/_app/immutable/chunks/CiLQEDC-.js                              5.24 kB │ gzip:   2.25 kB
+.svelte-kit/output/client/_app/immutable/chunks/BB-tBY4r.js                              5.26 kB │ gzip:   2.61 kB
+.svelte-kit/output/client/_app/immutable/nodes/61.DAokNWnk.js                            5.48 kB │ gzip:   2.50 kB
+.svelte-kit/output/client/_app/immutable/chunks/neXwLekV.js                              5.59 kB │ gzip:   2.32 kB
+.svelte-kit/output/client/_app/immutable/chunks/Bs3qnM2n.js                              5.60 kB │ gzip:   2.49 kB
+.svelte-kit/output/client/_app/immutable/nodes/30.hh-E34IV.js                            5.66 kB │ gzip:   2.73 kB
+.svelte-kit/output/client/_app/immutable/nodes/60.DuTjPjLm.js                            5.70 kB │ gzip:   2.75 kB
+.svelte-kit/output/client/_app/immutable/chunks/lhQwn2SZ.js                              5.94 kB │ gzip:   2.89 kB
+.svelte-kit/output/client/_app/immutable/chunks/oDcUP1We.js                              6.15 kB │ gzip:   2.38 kB
+.svelte-kit/output/client/_app/immutable/nodes/15.DiWUwznd.js                            6.34 kB │ gzip:   3.02 kB
+.svelte-kit/output/client/_app/immutable/nodes/62.BBhcZhdh.js                            6.65 kB │ gzip:   2.71 kB
+.svelte-kit/output/client/_app/immutable/chunks/D3_tIxrz.js                              6.65 kB │ gzip:   2.59 kB
+.svelte-kit/output/client/_app/immutable/chunks/fLDBtXO_.js                              6.74 kB │ gzip:   2.01 kB
+.svelte-kit/output/client/_app/immutable/chunks/DgH9Jg0u.js                              6.90 kB │ gzip:   2.86 kB
+.svelte-kit/output/client/_app/immutable/nodes/35.C0ULgY5q.js                            6.92 kB │ gzip:   3.21 kB
+.svelte-kit/output/client/_app/immutable/nodes/37.BwMvZgGI.js                            7.25 kB │ gzip:   3.19 kB
+.svelte-kit/output/client/_app/immutable/chunks/0ijE4iQg.js                              7.50 kB │ gzip:   3.51 kB
+.svelte-kit/output/client/_app/immutable/nodes/29.DZi9GHVN.js                            7.58 kB │ gzip:   2.99 kB
+.svelte-kit/output/client/_app/immutable/nodes/40.LaJqB1_N.js                            7.60 kB │ gzip:   2.96 kB
+.svelte-kit/output/client/_app/immutable/nodes/13.Tun5DEjx.js                            7.62 kB │ gzip:   2.95 kB
+.svelte-kit/output/client/_app/immutable/nodes/88.BgAM1ffh.js                            7.85 kB │ gzip:   3.55 kB
+.svelte-kit/output/client/_app/immutable/nodes/79.BtdtI8zf.js                            7.91 kB │ gzip:   3.43 kB
+.svelte-kit/output/client/_app/immutable/nodes/14.-LA0_yJm.js                            8.27 kB │ gzip:   3.46 kB
+.svelte-kit/output/client/_app/immutable/chunks/Co4rjU9U.js                              8.75 kB │ gzip:   3.54 kB
+.svelte-kit/output/client/_app/immutable/nodes/76.BrLN07dm.js                            8.87 kB │ gzip:   3.98 kB
+.svelte-kit/output/client/_app/immutable/chunks/BIqPp-T6.js                              8.90 kB │ gzip:   3.90 kB
+.svelte-kit/output/client/_app/immutable/nodes/23.DJE2IJow.js                            9.81 kB │ gzip:   4.16 kB
+.svelte-kit/output/client/_app/immutable/chunks/0EfgVeLj.js                             10.95 kB │ gzip:   4.85 kB
+.svelte-kit/output/client/_app/immutable/nodes/44.kTIacKCd.js                           11.16 kB │ gzip:   4.60 kB
+.svelte-kit/output/client/_app/immutable/nodes/18.Cqv0OFG1.js                           11.47 kB │ gzip:   4.72 kB
+.svelte-kit/output/client/_app/immutable/nodes/9.G6JH-hRP.js                            11.59 kB │ gzip:   4.60 kB
+.svelte-kit/output/client/_app/immutable/chunks/BCRoei7K.js                             11.61 kB │ gzip:   4.62 kB
+.svelte-kit/output/client/_app/immutable/chunks/CqOuZIXd.js                             11.71 kB │ gzip:   4.72 kB
+.svelte-kit/output/client/_app/immutable/nodes/66.D-pdue27.js                           12.17 kB │ gzip:   5.00 kB
+.svelte-kit/output/client/_app/immutable/nodes/19.BV7UtDLN.js                           12.47 kB │ gzip:   5.16 kB
+.svelte-kit/output/client/_app/immutable/chunks/DvsTUjkq.js                             13.03 kB │ gzip:   5.06 kB
+.svelte-kit/output/client/_app/immutable/chunks/6phpJbsv.js                             13.12 kB │ gzip:   4.98 kB
+.svelte-kit/output/client/_app/immutable/chunks/N5drIxKa.js                             13.40 kB │ gzip:   4.27 kB
+.svelte-kit/output/client/_app/immutable/nodes/94.BacBk-t2.js                           13.62 kB │ gzip:   4.67 kB
+.svelte-kit/output/client/_app/immutable/nodes/12.BOuNR-Tr.js                           13.95 kB │ gzip:   4.97 kB
+.svelte-kit/output/client/_app/immutable/nodes/63.BZ_y_UXu.js                           14.54 kB │ gzip:   5.45 kB
+.svelte-kit/output/client/_app/immutable/nodes/74.CUkA_XMG.js                           14.56 kB │ gzip:   6.19 kB
+.svelte-kit/output/client/_app/immutable/nodes/27.wrFAIzu5.js                           14.73 kB │ gzip:   5.35 kB
+.svelte-kit/output/client/_app/immutable/chunks/BwLml4n3.js                             15.84 kB │ gzip:   5.77 kB
+.svelte-kit/output/client/_app/immutable/chunks/BrGucTL1.js                             16.12 kB │ gzip:   6.15 kB
+.svelte-kit/output/client/_app/immutable/nodes/6.Cy2bp4yy.js                            16.14 kB │ gzip:   6.08 kB
+.svelte-kit/output/client/_app/immutable/nodes/26.CdF7aQLI.js                           16.70 kB │ gzip:   6.32 kB
+.svelte-kit/output/client/_app/immutable/nodes/16.2RRlkvC4.js                           17.39 kB │ gzip:   6.76 kB
+.svelte-kit/output/client/_app/immutable/nodes/92.CE_RHHX3.js                           19.39 kB │ gzip:   5.94 kB
+.svelte-kit/output/client/_app/immutable/nodes/41.CqilHH5R.js                           20.34 kB │ gzip:   8.07 kB
+.svelte-kit/output/client/_app/immutable/chunks/CUMYWb-V.js                             21.04 kB │ gzip:   7.07 kB
+.svelte-kit/output/client/_app/immutable/chunks/B4yVxTo4.js                             21.17 kB │ gzip:   7.05 kB
+.svelte-kit/output/client/_app/immutable/nodes/7.BUXL_Bo_.js                            21.61 kB │ gzip:   7.52 kB
+.svelte-kit/output/client/_app/immutable/chunks/BF3WbBB8.js                             21.68 kB │ gzip:   8.16 kB
+.svelte-kit/output/client/_app/immutable/chunks/8lpad5do.js                             22.00 kB │ gzip:   8.31 kB
+.svelte-kit/output/client/_app/immutable/nodes/75.DtTcTeu4.js                           23.31 kB │ gzip:   8.59 kB
+.svelte-kit/output/client/_app/immutable/entry/app.pGU11yHb.js                          24.46 kB │ gzip:   6.50 kB
+.svelte-kit/output/client/_app/immutable/nodes/28.DmaYXTpE.js                           24.68 kB │ gzip:   8.80 kB
+.svelte-kit/output/client/_app/immutable/chunks/CwaogW5N.js                             25.46 kB │ gzip:   9.31 kB
+.svelte-kit/output/client/_app/immutable/nodes/25.krmcezL-.js                           25.50 kB │ gzip:   8.30 kB
+.svelte-kit/output/client/_app/immutable/nodes/11.r1LhjDk-.js                           26.48 kB │ gzip:   9.37 kB
+.svelte-kit/output/client/_app/immutable/chunks/BBbfVrer.js                             27.76 kB │ gzip:  10.10 kB
+.svelte-kit/output/client/_app/immutable/chunks/XimrAcss.js                             29.07 kB │ gzip:  11.44 kB
+.svelte-kit/output/client/_app/immutable/nodes/43.CnlAOLbT.js                           33.20 kB │ gzip:  12.13 kB
+.svelte-kit/output/client/_app/immutable/chunks/jMpjTGwk.js                             35.59 kB │ gzip:  14.10 kB
+.svelte-kit/output/client/_app/immutable/nodes/65.DV3znedP.js                           38.88 kB │ gzip:  13.00 kB
+.svelte-kit/output/client/_app/immutable/nodes/24.CTr96NO1.js                           39.71 kB │ gzip:  13.10 kB
+.svelte-kit/output/client/_app/immutable/chunks/BPS7Mqil.js                             45.37 kB │ gzip:  16.69 kB
+.svelte-kit/output/client/_app/immutable/nodes/0.0DUZym8i.js                            52.13 kB │ gzip:  17.59 kB
+.svelte-kit/output/client/_app/immutable/chunks/DBmxv27H.js                             53.78 kB │ gzip:  20.52 kB
+.svelte-kit/output/client/_app/immutable/chunks/DdfjsA1S.js                             63.35 kB │ gzip:  19.77 kB
+.svelte-kit/output/client/_app/immutable/chunks/mYwNIfgx.js                             68.54 kB │ gzip:  22.32 kB
+.svelte-kit/output/client/_app/immutable/chunks/Dk0HMBsr.js                            402.36 kB │ gzip: 119.72 kB
+
+✓ built in 3.07s
+[33m[PLUGIN_TIMINGS] [0mJavaScript callbacks ran for 2.8s of this 3.1s build (93%).
+The slowest callbacks, timed inside each callback (the wait before a callback starts is excluded, the time it awaits is included):
+  - plugin vite-plugin-svelte:compile transform (65%, 2.0s, 273 calls)
+Additional callback time came from the callbacks below and from callbacks under 1s.
+2 callbacks are listed without a time. Their calls overlapped, so the time inside one call includes work from other calls. To find their cost, profile the build with `node --cpu-prof`:
+  - plugin vite-plugin-sveltekit-guard resolveId (3332 calls)
+  - plugin @tailwindcss/vite:generate:build transform (11 calls)
+See https://rolldown.rs/reference/InputOptions.checks#bundlertimings for more details.
+
+Prerendering
+
+Run npm run preview to preview your production build locally.
+
+> Using @sveltejs/adapter-node
+Copying assets
+Compressing and hashing assets
+✔ done
+  $ rm -rf '/tmp/nexus-web-20261215-0523' && mkdir -p '/tmp/nexus-web-20261215-0523' && cp -r '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_web/build' '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_web/package.json' '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_web/pnpm-lock.yaml' '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_web/server' '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_web/scripts' '/tmp/nexus-web-20261215-0523/' && rm -rf '/tmp/nexus-web-20261215-0523/build/prerendered'
+  $ cd '/tmp/nexus-web-20261215-0523' && pnpm install --prod --frozen-lockfile
+✓ Lockfile passes supply-chain policies (verified 3d ago)
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 28, reused 0, downloaded 28, added 0
+Packages are hard linked from the content-addressable store to the virtual store.
+  Content-addressable store is at: /tmp/.pnpm-store/v11
+  Virtual store is at:             node_modules/.pnpm
+Packages: +28
+++++++++++++++++++++++++++++
+Progress: resolved 28, reused 0, downloaded 28, added 28, done
+. prepare$ svelte-kit sync || echo ''
+. prepare: sh: строка 1: svelte-kit: command not found
+. prepare: 
+. prepare: Done
+
+dependencies:
++ dompurify 3.4.17
++ foliate-js 0.0.0
++ html-minifier-terser 7.2.0
++ openapi-fetch 0.17.0
+
+Done in 2s using pnpm v12.6.0
+✓ релиз 20261215-0523 готов: /tmp/nexus-web-20261215-0523
+✓ шаг build-frontend — готово
+9. Выкатка фронта
+  $ ssh root@155.212.187.93: readlink -f /srv/nexus-web/current || true
+  $ ssh root@155.212.187.93: mkdir -p /srv/nexus-web/releases/20261215-0523
+  $ rsync -a --link-dest=/srv/nexus-web/current/ '/tmp/nexus-web-20261215-0523/' 'root@155.212.187.93:/srv/nexus-web/releases/20261215-0523/'
+  $ ssh root@155.212.187.93: if [ -d /srv/nexus-web/current/build/client ]; then cp -aln /srv/nexus-web/current/build/client/. /srv/nexus-web/releases/20261215-0523/build/client/ 2>/dev/null; fi; true
+  $ ssh root@155.212.187.93: ln -sfn ../../../pages/current/prerendered /srv/nexus-web/releases/20261215-0523/build/prerendered
+✓ шаг ship-frontend — готово
+10. Переключение и проверка фронта
+  $ ssh root@155.212.187.93: ln -sfn $(readlink /srv/nexus-web/current) /srv/nexus-web/previous && ln -sfn /srv/nexus-web/releases/20261215-0523 /srv/nexus-web/current && systemctl restart nexus-web
+✓ / → 200
+✓ /films → 200
+✓ /apps → 200
+✓ /search?q=%D0%B4%D1%8E%D0%BD%D0%B0 → 200
+  $ ssh root@155.212.187.93: systemctl is-active nexus-web
+✓ сервис active
+✓ шаг verify-frontend — готово
+11. Фиксация выкаченного: prod ← release/2026-12-14
+  $ git -C '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_project' push origin 'release/2026-12-14:prod'
+To github.com:orbita89/nexus_project.git
+   15f90e6..57f5848  release/2026-12-14 -> prod
+  $ git -C '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_project' tag -a 'deploy-2026-12-14' -m 'deploy D-0004' '57f5848fb60dc890988723f2382a2997434d70d9' && git -C '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_project' push origin 'deploy-2026-12-14'
+To github.com:orbita89/nexus_project.git
+ * [new tag]         deploy-2026-12-14 -> deploy-2026-12-14
+✓ nexus_project: prod = 57f5848
+  $ git -C '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_web' push origin 'release/2026-12-14:prod'
+To github.com:orbita89/nexus_web.git
+   f9011be..0253988  release/2026-12-14 -> prod
+  $ git -C '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_web' tag -a 'deploy-2026-12-14' -m 'deploy D-0004' '0253988266fe2ab9b18498463257e2feb1a564c8' && git -C '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_web' push origin 'deploy-2026-12-14'
+To github.com:orbita89/nexus_web.git
+ * [new tag]         deploy-2026-12-14 -> deploy-2026-12-14
+✓ nexus_web: prod = 0253988
+✓ шаг publish — готово
+12. Чистка
+  $ ssh root@155.212.187.93: cd /srv/nexus-web/releases && ls -1t | tail -n +4 | xargs -r rm -rf && ls -1t | head -3
+20261215-0523
+20261213-1828
+20261213-1548
+  $ ssh root@155.212.187.93: docker image prune -f >/dev/null && echo ok
+ok
+  $ rm -rf /tmp/nexus-web-20261215-0523
+  $ git -C '/home/anton/nexus_project' worktree remove --force '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_project' 2>/dev/null || { rm -rf '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_project'; git -C '/home/anton/nexus_project' worktree prune; }
+  $ git -C '/home/anton/nexus_project' branch -D 'release/2026-12-14' 2>/dev/null || true
+Ветка release/2026-12-14 удалена (была 57f5848).
+  $ git -C '/home/anton/nexus_web' worktree remove --force '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_web' 2>/dev/null || { rm -rf '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_web'; git -C '/home/anton/nexus_web' worktree prune; }
+  $ git -C '/home/anton/nexus_web' branch -D 'release/2026-12-14' 2>/dev/null || true
+Ветка release/2026-12-14 удалена (была 0253988).
+! ветки задач оставлены (удалить: --cleanup-branches)
+✓ шаг cleanup — готово
+13. Отчёт
+✓ ИИ: транспорт local
+! ИИ (release_notes): сбой запроса —   35: _start
+# Деплой D-0004 — 2026-12-15 05:24
+
+| | |
+|---|---|
+| Задачи | T-0015 T-0016 B-0006 B-0007 B-0008 B-0009 B-0010 |
+| Release | release/2026-12-14 |
+| Миграции | 20270112100000_catalog_site_pages_whats_new.sql |
+| nexus_project | `57f5848fb60dc890988723f2382a2997434d70d9` |
+| nexus_web | `0253988266fe2ab9b18498463257e2feb1a564c8` |
+| Образ | `f2f0e4e68907` (откат — `7fadf2619f6c`) |
+| Релиз фронта | `20261215-0523` |
+| Проверки | / → 200, /films → 200 |
+
+## Строки для хранилища
+```yaml
+T-0015: status: deployed, deploy: "[[D-0004]]"
+T-0016: status: deployed, deploy: "[[D-0004]]"
+B-0006: status: deployed, deploy: "[[D-0004]]"
+B-0007: status: deployed, deploy: "[[D-0004]]"
+B-0008: status: deployed, deploy: "[[D-0004]]"
+B-0009: status: deployed, deploy: "[[D-0004]]"
+B-0010: status: deployed, deploy: "[[D-0004]]"
+D-0004: status: done, deployed: 2026-12-15
+```
+✓ отчёт: /home/anton/.local/state/nexus/deploy-D-0004/report.md
+✓ шаг report — готово
+Готово: D-0004
