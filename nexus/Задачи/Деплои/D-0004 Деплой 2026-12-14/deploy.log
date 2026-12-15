@@ -28,3 +28,323 @@
     ИИ: 3. Состав деплоя: верные ли задачи привязаны к D-0004, не нужна ли задача с `repos`.
     ИИ: 4. Логику `deploy.sh`: требует ли она `repos` у всех задач, а по ТЗ достаточно хотя бы одной.
     ИИ: 5. Актуальность задач: не устарели ли T-0015/T-0016 после рефакторинга.
+✓ файлы деплоя: /home/anton/Документы/Obsidian Vault/nexus/Задачи/Деплои/D-0004 Деплой 2026-12-14
+
+── 2026-12-15 04:39:09  deploy.sh deploy D-0004 (plan) ──
+Деплой D-0004 → root@155.212.187.93 (dry-run)
+  [dry-run] состояние: TARGET=D-0004
+  [dry-run] состояние: STARTED_AT=2026-12-15 04:39
+1. Проверки перед деплоем
+   деплой D-0004: задачи T-0015 T-0016 B-0006 B-0007 B-0008 B-0009 B-0010
+✓ nexus_project: чисто, ветки на месте
+✓ nexus_web: чисто, ветки на месте
+  [dry-run] ssh root@155.212.187.93: true
+✓ SSH до прода есть
+✓ прод здоров (https://usecassandra.ru/health)
+  [dry-run] ssh root@155.212.187.93: df -h / | awk 'NR==2{print $4}'
+  [dry-run] ssh root@155.212.187.93: systemctl is-active nexus-web
+✓ шаг preflight — проверен (dry-run)
+2. Конфликты (merge-tree, без слияния)
+✓ nexus_project: origin/prod ↔ T-0016-chto-novogo — чисто
+✓ nexus_project: origin/prod ↔ B-0006-auth-cli-test — чисто
+✓ nexus_project: origin/prod ↔ B-0007-otchet-v-hranilishche — чисто
+✓ nexus_project: origin/prod ↔ B-0008-galochki-paneli — чисто
+✓ nexus_project: origin/prod ↔ B-0009-path-paneli — чисто
+✓ nexus_project: origin/prod ↔ B-0010-strochnye-spiski — чисто
+✓ nexus_project: T-0016-chto-novogo ↔ B-0006-auth-cli-test — чисто
+✓ nexus_project: T-0016-chto-novogo ↔ B-0007-otchet-v-hranilishche — чисто
+✓ nexus_project: T-0016-chto-novogo ↔ B-0008-galochki-paneli — чисто
+✓ nexus_project: T-0016-chto-novogo ↔ B-0009-path-paneli — чисто
+✓ nexus_project: T-0016-chto-novogo ↔ B-0010-strochnye-spiski — чисто
+✓ nexus_project: B-0006-auth-cli-test ↔ B-0007-otchet-v-hranilishche — чисто
+✓ nexus_project: B-0006-auth-cli-test ↔ B-0008-galochki-paneli — чисто
+✓ nexus_project: B-0006-auth-cli-test ↔ B-0009-path-paneli — чисто
+✓ nexus_project: B-0006-auth-cli-test ↔ B-0010-strochnye-spiski — чисто
+✓ nexus_project: B-0007-otchet-v-hranilishche ↔ B-0008-galochki-paneli — чисто
+✓ nexus_project: B-0007-otchet-v-hranilishche ↔ B-0009-path-paneli — чисто
+✓ nexus_project: B-0007-otchet-v-hranilishche ↔ B-0010-strochnye-spiski — чисто
+✓ nexus_project: B-0008-galochki-paneli ↔ B-0009-path-paneli — чисто
+✓ nexus_project: B-0008-galochki-paneli ↔ B-0010-strochnye-spiski — чисто
+✓ nexus_project: B-0009-path-paneli ↔ B-0010-strochnye-spiski — чисто
+✓ nexus_web: origin/prod ↔ T-0015-upravlenie-prilozheniem — чисто
+✓ nexus_web: origin/prod ↔ T-0016-chto-novogo — чисто
+✓ nexus_web: T-0015-upravlenie-prilozheniem ↔ T-0016-chto-novogo — чисто
+  [dry-run] состояние: conflicts=
+✓ шаг conflicts — проверен (dry-run)
+3. Release release/2026-12-14 от origin/prod (в отдельном worktree)
+  [dry-run] mkdir -p '/home/anton/.local/state/nexus/deploy-D-0004/src'
+  [dry-run] git -C '/home/anton/nexus_project' worktree add -f -B 'release/2026-12-14' '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_project' origin/prod
+  [dry-run] git -C '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_project' merge --no-ff -m 'deploy D-0004: merge T-0016-chto-novogo' 'origin/T-0016-chto-novogo'
+  [dry-run] git -C '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_project' merge --no-ff -m 'deploy D-0004: merge B-0006-auth-cli-test' 'origin/B-0006-auth-cli-test'
+  [dry-run] git -C '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_project' merge --no-ff -m 'deploy D-0004: merge B-0007-otchet-v-hranilishche' 'origin/B-0007-otchet-v-hranilishche'
+  [dry-run] git -C '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_project' merge --no-ff -m 'deploy D-0004: merge B-0008-galochki-paneli' 'origin/B-0008-galochki-paneli'
+  [dry-run] git -C '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_project' merge --no-ff -m 'deploy D-0004: merge B-0009-path-paneli' 'origin/B-0009-path-paneli'
+  [dry-run] git -C '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_project' merge --no-ff -m 'deploy D-0004: merge B-0010-strochnye-spiski' 'origin/B-0010-strochnye-spiski'
+  [dry-run] mkdir -p '/home/anton/.local/state/nexus/deploy-D-0004/src'
+  [dry-run] git -C '/home/anton/nexus_web' worktree add -f -B 'release/2026-12-14' '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_web' origin/prod
+  [dry-run] git -C '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_web' merge --no-ff -m 'deploy D-0004: merge T-0015-upravlenie-prilozheniem' 'origin/T-0015-upravlenie-prilozheniem'
+  [dry-run] git -C '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_web' merge --no-ff -m 'deploy D-0004: merge T-0016-chto-novogo' 'origin/T-0016-chto-novogo'
+✓ шаг release — проверен (dry-run)
+3a. Миграции
+! dry-run: worktree релиза не создан — проверка миграций пропущена
+3b. ИИ: проверка состава
+✓ ИИ: транспорт local
+    ИИ: Диффы чистые: секретов и .env нет, миграция одна новая (20270112100000), старые не правились. Размеры адекватные. Повторяющиеся правки в auth_cli.rs/deploy.sh между ветками — риск конфликта при слиянии, но не блокер для деплоя. Задачи все в done, связь с диффами прослеживается.
+✓ ИИ: состав в порядке (PROCEED)
+✓ шаг ai_review — проверен (dry-run)
+4. Проверки
+! нет cargo-deny — проверка уязвимостей пропущена (её делает CI на каждый push)
+  [dry-run] cd '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_project' && make lint && make boundaries
+  [dry-run] cd '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_web' && pnpm check && pnpm vitest --run
+  [dry-run] cd /home/anton/.local/state/nexus/deploy-D-0004/src/nexus_web && pnpm lint (долг форматирования не блокирует)
+✓ шаг checks — проверен (dry-run)
+5. Образ бэкенда (локально, 10–40 минут)
+  [dry-run] cd '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_project' && docker build -f infra/Dockerfile -t nexus-project:prod .
+✓ шаг build-backend — проверен (dry-run)
+6. Выкатка бэкенда
+  [dry-run] ssh root@155.212.187.93: cd /root/apps/nexus_project && git rev-parse HEAD
+  [dry-run] состояние: PREV_BACKEND_SHA=
+  [dry-run] ssh root@155.212.187.93: docker tag nexus-project:prod nexus-project:prev 2>/dev/null || true
+  [dry-run] docker save nexus-project:prod | zstd -3 -T0 -c | ssh -o BatchMode=yes 'root@155.212.187.93' 'zstd -d -c | docker load'
+  [dry-run] ssh root@155.212.187.93: cd /root/apps/nexus_project && git fetch -q origin && git checkout -q -f origin/prod -- infra && DC="docker compose -f infra/docker-compose.prod.yml --env-file infra/.env.prod" && $DC up -d app
+✓ шаг ship-backend — проверен (dry-run)
+7. Проверка бэкенда
+✓ health 200
+✓ логи без ERROR
+✓ шаг verify-backend — проверен (dry-run)
+8. Сборка фронта (локально)
+  [dry-run] состояние: WEB_RELEASE_ID=20261215-0439
+  [dry-run] cd '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_web' && pnpm install --frozen-lockfile
+  [dry-run] cd '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_web' && ORIGIN=https://usecassandra.ru PRERENDER_ENTITIES=0 pnpm build
+  [dry-run] rm -rf '/tmp/nexus-web-20261215-0439' && mkdir -p '/tmp/nexus-web-20261215-0439' && cp -r '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_web/build' '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_web/package.json' '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_web/pnpm-lock.yaml' '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_web/server' '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_web/scripts' '/tmp/nexus-web-20261215-0439/' && rm -rf '/tmp/nexus-web-20261215-0439/build/prerendered'
+  [dry-run] cd '/tmp/nexus-web-20261215-0439' && pnpm install --prod --frozen-lockfile
+✓ релиз 20261215-0439 готов: /tmp/nexus-web-20261215-0439
+✓ шаг build-frontend — проверен (dry-run)
+9. Выкатка фронта
+  [dry-run] ssh root@155.212.187.93: readlink -f /srv/nexus-web/current || true
+  [dry-run] состояние: PREV_WEB_RELEASE=
+  [dry-run] ssh root@155.212.187.93: mkdir -p /srv/nexus-web/releases/20261215-0439
+  [dry-run] rsync -a  '/tmp/nexus-web-20261215-0439/' 'root@155.212.187.93:/srv/nexus-web/releases/20261215-0439/'
+  [dry-run] ssh root@155.212.187.93: if [ -d /srv/nexus-web/current/build/client ]; then cp -aln /srv/nexus-web/current/build/client/. /srv/nexus-web/releases/20261215-0439/build/client/ 2>/dev/null; fi; true
+  [dry-run] ssh root@155.212.187.93: ln -sfn ../../../pages/current/prerendered /srv/nexus-web/releases/20261215-0439/build/prerendered
+✓ шаг ship-frontend — проверен (dry-run)
+10. Переключение и проверка фронта
+  [dry-run] ssh root@155.212.187.93: ln -sfn $(readlink /srv/nexus-web/current) /srv/nexus-web/previous && ln -sfn /srv/nexus-web/releases/20261215-0439 /srv/nexus-web/current && systemctl restart nexus-web
+✓ / → 200
+✓ /films → 200
+✓ /apps → 200
+✓ /search?q=%D0%B4%D1%8E%D0%BD%D0%B0 → 200
+  [dry-run] ssh root@155.212.187.93: systemctl is-active nexus-web
+✓ сервис 
+✓ шаг verify-frontend — проверен (dry-run)
+11. Фиксация выкаченного: prod ← release/2026-12-14
+  [dry-run] nexus_project: push release/2026-12-14:prod и тег deploy-2026-12-14
+  [dry-run] nexus_web: push release/2026-12-14:prod и тег deploy-2026-12-14
+✓ шаг publish — проверен (dry-run)
+12. Чистка
+  [dry-run] ssh root@155.212.187.93: cd /srv/nexus-web/releases && ls -1t | tail -n +4 | xargs -r rm -rf && ls -1t | head -3
+  [dry-run] ssh root@155.212.187.93: docker image prune -f >/dev/null && echo ok
+  [dry-run] rm -rf /tmp/nexus-web-20261215-0439
+  [dry-run] git -C '/home/anton/nexus_project' worktree remove --force '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_project' 2>/dev/null || { rm -rf '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_project'; git -C '/home/anton/nexus_project' worktree prune; }
+  [dry-run] git -C '/home/anton/nexus_project' branch -D 'release/2026-12-14' 2>/dev/null || true
+  [dry-run] git -C '/home/anton/nexus_web' worktree remove --force '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_web' 2>/dev/null || { rm -rf '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_web'; git -C '/home/anton/nexus_web' worktree prune; }
+  [dry-run] git -C '/home/anton/nexus_web' branch -D 'release/2026-12-14' 2>/dev/null || true
+! ветки задач оставлены (удалить: --cleanup-branches)
+✓ шаг cleanup — проверен (dry-run)
+13. Отчёт
+! ИИ (release_notes): сбой запроса —   35: _start
+# Деплой D-0004 — 2026-12-15 04:39
+
+| | |
+|---|---|
+| Задачи | T-0015 T-0016 B-0006 B-0007 B-0008 B-0009 B-0010 |
+| Release | release/2026-12-14 |
+| Миграции | нет |
+| nexus_project | `` |
+| nexus_web | `` |
+| Образ | `—` (откат — ``) |
+| Релиз фронта | `20261215-0439` |
+| Проверки | / → 200, /films → 200 |
+| ИИ (local) | review: PROCEED — ответы: `/home/anton/.local/state/nexus/deploy-D-0004/ai` |
+
+## Строки для хранилища
+```yaml
+T-0015: status: deployed, deploy: "[[D-0004]]"
+T-0016: status: deployed, deploy: "[[D-0004]]"
+B-0006: status: deployed, deploy: "[[D-0004]]"
+B-0007: status: deployed, deploy: "[[D-0004]]"
+B-0008: status: deployed, deploy: "[[D-0004]]"
+B-0009: status: deployed, deploy: "[[D-0004]]"
+B-0010: status: deployed, deploy: "[[D-0004]]"
+D-0004: status: done, deployed: 2026-12-15
+```
+✓ отчёт: /home/anton/.local/state/nexus/deploy-D-0004/report.md
+✓ шаг report — проверен (dry-run)
+Готово: D-0004
+
+── 2026-12-15 04:41:59  deploy.sh deploy D-0004 (plan) ──
+Деплой D-0004 → root@155.212.187.93 (dry-run)
+  [dry-run] состояние: TARGET=D-0004
+  [dry-run] состояние: STARTED_AT=2026-12-15 04:41
+1. Проверки перед деплоем
+   деплой D-0004: задачи T-0015 T-0016 B-0006 B-0007 B-0008 B-0009 B-0010
+✓ nexus_project: чисто, ветки на месте
+✓ nexus_web: чисто, ветки на месте
+  [dry-run] ssh root@155.212.187.93: true
+✓ SSH до прода есть
+✓ прод здоров (https://usecassandra.ru/health)
+  [dry-run] ssh root@155.212.187.93: df -h / | awk 'NR==2{print $4}'
+  [dry-run] ssh root@155.212.187.93: systemctl is-active nexus-web
+✓ шаг preflight — проверен (dry-run)
+2. Конфликты (merge-tree, без слияния)
+✓ nexus_project: origin/prod ↔ T-0016-chto-novogo — чисто
+✓ nexus_project: origin/prod ↔ B-0006-auth-cli-test — чисто
+✓ nexus_project: origin/prod ↔ B-0007-otchet-v-hranilishche — чисто
+✓ nexus_project: origin/prod ↔ B-0008-galochki-paneli — чисто
+✓ nexus_project: origin/prod ↔ B-0009-path-paneli — чисто
+✓ nexus_project: origin/prod ↔ B-0010-strochnye-spiski — чисто
+✓ nexus_project: T-0016-chto-novogo ↔ B-0006-auth-cli-test — чисто
+✓ nexus_project: T-0016-chto-novogo ↔ B-0007-otchet-v-hranilishche — чисто
+✓ nexus_project: T-0016-chto-novogo ↔ B-0008-galochki-paneli — чисто
+✓ nexus_project: T-0016-chto-novogo ↔ B-0009-path-paneli — чисто
+✓ nexus_project: T-0016-chto-novogo ↔ B-0010-strochnye-spiski — чисто
+✓ nexus_project: B-0006-auth-cli-test ↔ B-0007-otchet-v-hranilishche — чисто
+✓ nexus_project: B-0006-auth-cli-test ↔ B-0008-galochki-paneli — чисто
+✓ nexus_project: B-0006-auth-cli-test ↔ B-0009-path-paneli — чисто
+✓ nexus_project: B-0006-auth-cli-test ↔ B-0010-strochnye-spiski — чисто
+✓ nexus_project: B-0007-otchet-v-hranilishche ↔ B-0008-galochki-paneli — чисто
+✓ nexus_project: B-0007-otchet-v-hranilishche ↔ B-0009-path-paneli — чисто
+✓ nexus_project: B-0007-otchet-v-hranilishche ↔ B-0010-strochnye-spiski — чисто
+✓ nexus_project: B-0008-galochki-paneli ↔ B-0009-path-paneli — чисто
+✓ nexus_project: B-0008-galochki-paneli ↔ B-0010-strochnye-spiski — чисто
+✓ nexus_project: B-0009-path-paneli ↔ B-0010-strochnye-spiski — чисто
+✓ nexus_web: origin/prod ↔ T-0015-upravlenie-prilozheniem — чисто
+✓ nexus_web: origin/prod ↔ T-0016-chto-novogo — чисто
+✓ nexus_web: T-0015-upravlenie-prilozheniem ↔ T-0016-chto-novogo — чисто
+  [dry-run] состояние: conflicts=
+✓ шаг conflicts — проверен (dry-run)
+3. Release release/2026-12-14 от origin/prod (в отдельном worktree)
+  [dry-run] mkdir -p '/home/anton/.local/state/nexus/deploy-D-0004/src'
+  [dry-run] git -C '/home/anton/nexus_project' worktree add -f -B 'release/2026-12-14' '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_project' origin/prod
+  [dry-run] git -C '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_project' merge --no-ff -m 'deploy D-0004: merge T-0016-chto-novogo' 'origin/T-0016-chto-novogo'
+  [dry-run] git -C '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_project' merge --no-ff -m 'deploy D-0004: merge B-0006-auth-cli-test' 'origin/B-0006-auth-cli-test'
+  [dry-run] git -C '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_project' merge --no-ff -m 'deploy D-0004: merge B-0007-otchet-v-hranilishche' 'origin/B-0007-otchet-v-hranilishche'
+  [dry-run] git -C '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_project' merge --no-ff -m 'deploy D-0004: merge B-0008-galochki-paneli' 'origin/B-0008-galochki-paneli'
+  [dry-run] git -C '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_project' merge --no-ff -m 'deploy D-0004: merge B-0009-path-paneli' 'origin/B-0009-path-paneli'
+  [dry-run] git -C '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_project' merge --no-ff -m 'deploy D-0004: merge B-0010-strochnye-spiski' 'origin/B-0010-strochnye-spiski'
+  [dry-run] mkdir -p '/home/anton/.local/state/nexus/deploy-D-0004/src'
+  [dry-run] git -C '/home/anton/nexus_web' worktree add -f -B 'release/2026-12-14' '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_web' origin/prod
+  [dry-run] git -C '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_web' merge --no-ff -m 'deploy D-0004: merge T-0015-upravlenie-prilozheniem' 'origin/T-0015-upravlenie-prilozheniem'
+  [dry-run] git -C '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_web' merge --no-ff -m 'deploy D-0004: merge T-0016-chto-novogo' 'origin/T-0016-chto-novogo'
+✓ шаг release — проверен (dry-run)
+3a. Миграции
+! dry-run: worktree релиза не создан — проверка миграций пропущена
+3b. ИИ: проверка состава
+✓ ИИ: транспорт local
+    ИИ: Все задачи завершены, диффы связаны только с ними. Новая миграция не применена, секретов, бинарников и правок старых миграций нет. Дублирование общих изменений в ветках — ожидаемо.
+✓ ИИ: состав в порядке (PROCEED)
+✓ шаг ai_review — проверен (dry-run)
+4. Проверки
+! нет cargo-deny — проверка уязвимостей пропущена (её делает CI на каждый push)
+  [dry-run] cd '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_project' && make lint && make boundaries
+  [dry-run] cd '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_web' && pnpm check && pnpm vitest --run
+  [dry-run] cd /home/anton/.local/state/nexus/deploy-D-0004/src/nexus_web && pnpm lint (долг форматирования не блокирует)
+✓ шаг checks — проверен (dry-run)
+5. Образ бэкенда (локально, 10–40 минут)
+  [dry-run] cd '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_project' && docker build -f infra/Dockerfile -t nexus-project:prod .
+✓ шаг build-backend — проверен (dry-run)
+6. Выкатка бэкенда
+  [dry-run] ssh root@155.212.187.93: cd /root/apps/nexus_project && git rev-parse HEAD
+  [dry-run] состояние: PREV_BACKEND_SHA=
+  [dry-run] ssh root@155.212.187.93: docker tag nexus-project:prod nexus-project:prev 2>/dev/null || true
+  [dry-run] docker save nexus-project:prod | zstd -3 -T0 -c | ssh -o BatchMode=yes 'root@155.212.187.93' 'zstd -d -c | docker load'
+  [dry-run] ssh root@155.212.187.93: cd /root/apps/nexus_project && git fetch -q origin && git checkout -q -f origin/prod -- infra && DC="docker compose -f infra/docker-compose.prod.yml --env-file infra/.env.prod" && $DC up -d app
+✓ шаг ship-backend — проверен (dry-run)
+7. Проверка бэкенда
+✓ health 200
+✓ логи без ERROR
+✓ шаг verify-backend — проверен (dry-run)
+8. Сборка фронта (локально)
+  [dry-run] состояние: WEB_RELEASE_ID=20261215-0442
+  [dry-run] cd '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_web' && pnpm install --frozen-lockfile
+  [dry-run] cd '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_web' && ORIGIN=https://usecassandra.ru PRERENDER_ENTITIES=0 pnpm build
+  [dry-run] rm -rf '/tmp/nexus-web-20261215-0442' && mkdir -p '/tmp/nexus-web-20261215-0442' && cp -r '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_web/build' '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_web/package.json' '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_web/pnpm-lock.yaml' '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_web/server' '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_web/scripts' '/tmp/nexus-web-20261215-0442/' && rm -rf '/tmp/nexus-web-20261215-0442/build/prerendered'
+  [dry-run] cd '/tmp/nexus-web-20261215-0442' && pnpm install --prod --frozen-lockfile
+✓ релиз 20261215-0442 готов: /tmp/nexus-web-20261215-0442
+✓ шаг build-frontend — проверен (dry-run)
+9. Выкатка фронта
+  [dry-run] ssh root@155.212.187.93: readlink -f /srv/nexus-web/current || true
+  [dry-run] состояние: PREV_WEB_RELEASE=
+  [dry-run] ssh root@155.212.187.93: mkdir -p /srv/nexus-web/releases/20261215-0442
+  [dry-run] rsync -a  '/tmp/nexus-web-20261215-0442/' 'root@155.212.187.93:/srv/nexus-web/releases/20261215-0442/'
+  [dry-run] ssh root@155.212.187.93: if [ -d /srv/nexus-web/current/build/client ]; then cp -aln /srv/nexus-web/current/build/client/. /srv/nexus-web/releases/20261215-0442/build/client/ 2>/dev/null; fi; true
+  [dry-run] ssh root@155.212.187.93: ln -sfn ../../../pages/current/prerendered /srv/nexus-web/releases/20261215-0442/build/prerendered
+✓ шаг ship-frontend — проверен (dry-run)
+10. Переключение и проверка фронта
+  [dry-run] ssh root@155.212.187.93: ln -sfn $(readlink /srv/nexus-web/current) /srv/nexus-web/previous && ln -sfn /srv/nexus-web/releases/20261215-0442 /srv/nexus-web/current && systemctl restart nexus-web
+✓ / → 200
+✓ /films → 200
+✓ /apps → 200
+✓ /search?q=%D0%B4%D1%8E%D0%BD%D0%B0 → 200
+  [dry-run] ssh root@155.212.187.93: systemctl is-active nexus-web
+✓ сервис 
+✓ шаг verify-frontend — проверен (dry-run)
+11. Фиксация выкаченного: prod ← release/2026-12-14
+  [dry-run] nexus_project: push release/2026-12-14:prod и тег deploy-2026-12-14
+  [dry-run] nexus_web: push release/2026-12-14:prod и тег deploy-2026-12-14
+✓ шаг publish — проверен (dry-run)
+12. Чистка
+  [dry-run] ssh root@155.212.187.93: cd /srv/nexus-web/releases && ls -1t | tail -n +4 | xargs -r rm -rf && ls -1t | head -3
+  [dry-run] ssh root@155.212.187.93: docker image prune -f >/dev/null && echo ok
+  [dry-run] rm -rf /tmp/nexus-web-20261215-0442
+  [dry-run] git -C '/home/anton/nexus_project' worktree remove --force '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_project' 2>/dev/null || { rm -rf '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_project'; git -C '/home/anton/nexus_project' worktree prune; }
+  [dry-run] git -C '/home/anton/nexus_project' branch -D 'release/2026-12-14' 2>/dev/null || true
+  [dry-run] git -C '/home/anton/nexus_web' worktree remove --force '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_web' 2>/dev/null || { rm -rf '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_web'; git -C '/home/anton/nexus_web' worktree prune; }
+  [dry-run] git -C '/home/anton/nexus_web' branch -D 'release/2026-12-14' 2>/dev/null || true
+! ветки задач оставлены (удалить: --cleanup-branches)
+✓ шаг cleanup — проверен (dry-run)
+13. Отчёт
+! ИИ (release_notes): сбой запроса —   35: _start
+# Деплой D-0004 — 2026-12-15 04:42
+
+| | |
+|---|---|
+| Задачи | T-0015 T-0016 B-0006 B-0007 B-0008 B-0009 B-0010 |
+| Release | release/2026-12-14 |
+| Миграции | нет |
+| nexus_project | `` |
+| nexus_web | `` |
+| Образ | `—` (откат — ``) |
+| Релиз фронта | `20261215-0442` |
+| Проверки | / → 200, /films → 200 |
+| ИИ (local) | review: PROCEED — ответы: `/home/anton/.local/state/nexus/deploy-D-0004/ai` |
+
+## Строки для хранилища
+```yaml
+T-0015: status: deployed, deploy: "[[D-0004]]"
+T-0016: status: deployed, deploy: "[[D-0004]]"
+B-0006: status: deployed, deploy: "[[D-0004]]"
+B-0007: status: deployed, deploy: "[[D-0004]]"
+B-0008: status: deployed, deploy: "[[D-0004]]"
+B-0009: status: deployed, deploy: "[[D-0004]]"
+B-0010: status: deployed, deploy: "[[D-0004]]"
+D-0004: status: done, deployed: 2026-12-15
+```
+✓ отчёт: /home/anton/.local/state/nexus/deploy-D-0004/report.md
+✓ шаг report — проверен (dry-run)
+Готово: D-0004
+
+── 2026-12-15 04:42:49  deploy.sh deploy D-0004 ──
+Деплой D-0004 → root@155.212.187.93 
+1. Проверки перед деплоем
+   деплой D-0004: задачи T-0015 T-0016 B-0006 B-0007 B-0008 B-0009 B-0010
+✓ nexus_project: чисто, ветки на месте
+✓ nexus_web: чисто, ветки на месте
+  $ ssh root@155.212.187.93: true
+✓ SSH до прода есть
+✓ прод здоров (https://usecassandra.ru/health)
+  $ ssh root@155.212.187.93: df -h / | awk 'NR==2{print $4}'
+  свободно на проде: 4.3G
+  $ ssh root@155.212.187.93: systemctl is-active nexus-web
+  фронт-сервис: active
+✓ шаг preflight — готово
