@@ -12,7 +12,7 @@ branch: T-0009-prettier-dolg
 created: 2026-12-13
 updated: 2026-12-15
 done: 2026-12-15
-deploy:
+deploy: "[[D-0005 Деплой 2026-12-15]]"
 source: "[[T-0008 Деплой одной кнопкой — скрипт]]"
 parent:
 tags:
