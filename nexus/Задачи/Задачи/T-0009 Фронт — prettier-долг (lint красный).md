@@ -2,7 +2,7 @@
 id: T-0009
 project: nexus
 type: task
-status: todo
+status: done
 executor: ai
 priority: P2
 area: frontend
@@ -11,7 +11,7 @@ repos:
 branch: T-0009-prettier-dolg
 created: 2026-12-13
 updated: 2026-12-15
-done:
+done: 2026-12-15
 deploy:
 source: "[[T-0008 Деплой одной кнопкой — скрипт]]"
 parent:
@@ -43,6 +43,11 @@ tags:
 ## Журнал
 - 2026-12-13 — задача создана по итогам первого прогона деплоя.
 
+- 2026-12-15 — долг закрыт: 15 файлов prettier + 11 ошибок eslint; `pnpm lint` зелёный на `main`. Профилактика (хук, правило, строгий режим) — в [[T-0017 Фронт — линт должен давать сигнал]].
 - 2026-12-15 — закрытие долга и профилактика (проверка изменённых файлов, правило в CLAUDE.md) вынесены в [[T-0017 Фронт — линт должен давать сигнал]]; сама задача остаётся про `pnpm format`.
 
 ## Результат
+- nexus_web: ветка `T-0009-prettier-dolg`, коммит `081cec5`, слияние в `main` — `d135ae4`.
+- `pnpm format` — 15 файлов (docs/CLAUDE.md и компоненты); после этого вылезли **11 ошибок eslint**, которые маскировал упавший prettier (в `pnpm lint` стоит `&&`, поэтому eslint вообще не запускался): неиспользуемые пропы/переменные (`ReadButton`, `JournalFilters`, `PersonLikeButton`, `CollectionLikeButton`, `PeopleFeed`), `Map` → подавление с пояснением в `Credits`/`PeopleFeed` (локальный кэш, не состояние отрисовки), бесполезное присваивание в `TrailerStage`, `$state`+`$effect` → writable `$derived` в `JournalFilters`.
+- Итог: `pnpm lint` зелёный, `pnpm check` — 0 ошибок и 0 предупреждений, тесты 77 файлов / 497 passed. Всего 24 файла, 155 вставок / 136 удалений.
+
