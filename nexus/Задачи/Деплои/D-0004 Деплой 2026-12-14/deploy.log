@@ -1652,3 +1652,1290 @@ https://svelte.dev/e/kit/transform_index_html_unsupported
     ИИ: 1. `git diff` этого файла в ветке D-0004 — какие строки добавлены/изменены.
     ИИ: 2. Запустить `pnpm lint` локально и посмотреть конкретное правило/строку.
     ИИ: 3. Проверить скобки, отступы, атрибу
+✓ файлы деплоя: /home/anton/Документы/Obsidian Vault/nexus/Задачи/Деплои/D-0004 Деплой 2026-12-14
+
+── 2026-12-15 05:01:49  deploy.sh deploy D-0004 ──
+Деплой D-0004 → root@155.212.187.93 
+3. Release release/2026-12-14 от origin/prod (в отдельном worktree)
+  $ git -C '/home/anton/nexus_project' worktree remove --force '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_project'
+  $ mkdir -p '/home/anton/.local/state/nexus/deploy-D-0004/src'
+  $ git -C '/home/anton/nexus_project' worktree add -f -B 'release/2026-12-14' '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_project' origin/prod
+Preparing worktree (resetting branch 'release/2026-12-14'; was at 42abd4c)
+branch 'release/2026-12-14' set up to track 'origin/prod'.
+Указатель HEAD сейчас на коммите 15f90e6 deploy D-0003: merge B-0005-next-dubli
+  $ git -C '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_project' merge --no-ff -m 'deploy D-0004: merge T-0016-chto-novogo' 'origin/T-0016-chto-novogo'
+Merge made by the 'ort' strategy.
+ .docs/backend/catalog.md                           | 12 ++-
+ CLAUDE.md                                          |  2 +-
+ app/tests/site_pages.rs                            | 92 ++++++++++++++++++++++
+ documents/modules/catalog.md                       | 12 ++-
+ ...20270112100000_catalog_site_pages_whats_new.sql | 24 ++++++
+ modules/catalog/src/admin/site_pages.rs            |  7 +-
+ scripts/deploy.sh                                  | 32 +++++++-
+ 7 files changed, 168 insertions(+), 13 deletions(-)
+ create mode 100644 app/tests/site_pages.rs
+ create mode 100644 migrations/20270112100000_catalog_site_pages_whats_new.sql
+  $ git -C '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_project' merge --no-ff -m 'deploy D-0004: merge B-0006-auth-cli-test' 'origin/B-0006-auth-cli-test'
+Уже актуально.
+  $ git -C '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_project' merge --no-ff -m 'deploy D-0004: merge B-0007-otchet-v-hranilishche' 'origin/B-0007-otchet-v-hranilishche'
+Уже актуально.
+  $ git -C '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_project' merge --no-ff -m 'deploy D-0004: merge B-0008-galochki-paneli' 'origin/B-0008-galochki-paneli'
+Merge made by the 'ort' strategy.
+ scripts/deployd/panel.html | 28 ++++++++++++++++++++++++----
+ 1 file changed, 24 insertions(+), 4 deletions(-)
+  $ git -C '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_project' merge --no-ff -m 'deploy D-0004: merge B-0009-path-paneli' 'origin/B-0009-path-paneli'
+Merge made by the 'ort' strategy.
+ scripts/deployd/nexus-deployd.service | 2 ++
+ 1 file changed, 2 insertions(+)
+  $ git -C '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_project' merge --no-ff -m 'deploy D-0004: merge B-0010-strochnye-spiski' 'origin/B-0010-strochnye-spiski'
+Merge made by the 'ort' strategy.
+ scripts/deploy.sh | 12 +++++++++++-
+ 1 file changed, 11 insertions(+), 1 deletion(-)
+✓ nexus_project: release 57f5848 — /home/anton/.local/state/nexus/deploy-D-0004/src/nexus_project
+  $ git -C '/home/anton/nexus_web' worktree remove --force '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_web'
+  $ mkdir -p '/home/anton/.local/state/nexus/deploy-D-0004/src'
+  $ git -C '/home/anton/nexus_web' worktree add -f -B 'release/2026-12-14' '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_web' origin/prod
+Preparing worktree (resetting branch 'release/2026-12-14'; was at 3217f06)
+branch 'release/2026-12-14' set up to track 'origin/prod'.
+Указатель HEAD сейчас на коммите f9011be deploy D-0003: merge B-0004-login-next-vne-prilozheniya
+  $ git -C '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_web' merge --no-ff -m 'deploy D-0004: merge T-0015-upravlenie-prilozheniem' 'origin/T-0015-upravlenie-prilozheniem'
+Merge made by the 'ort' strategy.
+ docs/tauri.md                                      |  75 +++-
+ e2e/navigation.spec.ts                             |  19 +-
+ e2e/shortcuts.spec.ts                              |  74 ++++
+ src/app.html                                       |  98 +++++
+ src/lib/catalog/row-step.ts                        |  32 ++
+ src/lib/components/NavDrawer.svelte                | 250 +++++++++++
+ src/lib/components/NavIcon.svelte                  |  61 +++
+ src/lib/components/Navbar.svelte                   | 242 +++++++----
+ src/lib/components/card/EntityPage.svelte          |  29 ++
+ src/lib/components/catalog/ArchiveCard.svelte      |   1 +
+ src/lib/components/catalog/BannerCarousel.svelte   |   4 +-
+ src/lib/components/catalog/ClientSection.svelte    |   5 +-
+ src/lib/components/catalog/EntityCard.svelte       |   5 +-
+ src/lib/components/catalog/HeroSearch.svelte       | 134 +-----
+ src/lib/components/catalog/PersonCard.svelte       |   3 +-
+ src/lib/components/catalog/PersonHitCard.svelte    |   1 +
+ src/lib/components/catalog/StripArrows.svelte      |  27 +-
+ src/lib/components/catalog/StudioCard.svelte       |   7 +-
+ src/lib/components/search/SuggestRow.svelte        |  41 ++
+ src/lib/components/shortcuts/AddressDialog.svelte  |  71 ++++
+ src/lib/components/shortcuts/ChordHint.svelte      |  39 ++
+ src/lib/components/shortcuts/CommandPalette.svelte | 457 +++++++++++++++++++++
+ src/lib/components/shortcuts/Hotkeys.svelte        | 252 ++++++++++++
+ .../components/shortcuts/ShortcutsDialog.svelte    |  43 ++
+ src/lib/components/shortcuts/ShortcutsTable.svelte |  37 ++
+ src/lib/components/shortcuts/overlays.css          |  78 ++++
+ src/lib/nav/sections.ts                            |  56 +++
+ src/lib/search/suggest.spec.ts                     |  26 ++
+ src/lib/search/suggest.ts                          | 127 ++++++
+ src/lib/shortcuts/commands.ts                      |  92 +++++
+ src/lib/shortcuts/keys.spec.ts                     | 127 ++++++
+ src/lib/shortcuts/keys.ts                          | 193 +++++++++
+ src/lib/shortcuts/recent.spec.ts                   |  53 +++
+ src/lib/shortcuts/recent.ts                        |  81 ++++
+ src/lib/shortcuts/registry.spec.ts                 |  72 ++++
+ src/lib/shortcuts/registry.ts                      | 298 ++++++++++++++
+ src/lib/shortcuts/scroll-restore.ts                |  52 +++
+ src/lib/shortcuts/state.svelte.ts                  |  64 +++
+ src/lib/shortcuts/tiles.spec.ts                    |  34 ++
+ src/lib/shortcuts/tiles.ts                         |  41 ++
+ src/lib/tauri/AppHistory.svelte                    |  58 ++-
+ src/lib/tauri/app-target.ts                        |  66 ++-
+ src/lib/tauri/boot-splash.spec.ts                  |  20 +
+ src/lib/tauri/native.spec.ts                       |  29 ++
+ src/lib/tauri/native.ts                            |  98 +++++
+ src/lib/tauri/scroll-anchor.spec.ts                |  15 +
+ src/lib/tauri/scroll-anchor.ts                     |  61 +++
+ src/lib/tauri/scroller.ts                          |  74 ++++
+ src/lib/tauri/tauri.css                            |  80 +++-
+ src/lib/utils/hover-preload.ts                     |  10 +-
+ src/routes/+layout.svelte                          |  71 ++--
+ src/routes/+page.svelte                            |  32 +-
+ src/routes/layout.css                              |  34 ++
+ src/routes/shortcuts/+page.svelte                  |  31 ++
+ vite.config.ts                                     |  10 +-
+ 55 files changed, 3819 insertions(+), 271 deletions(-)
+ create mode 100644 e2e/shortcuts.spec.ts
+ create mode 100644 src/lib/catalog/row-step.ts
+ create mode 100644 src/lib/components/NavDrawer.svelte
+ create mode 100644 src/lib/components/NavIcon.svelte
+ create mode 100644 src/lib/components/search/SuggestRow.svelte
+ create mode 100644 src/lib/components/shortcuts/AddressDialog.svelte
+ create mode 100644 src/lib/components/shortcuts/ChordHint.svelte
+ create mode 100644 src/lib/components/shortcuts/CommandPalette.svelte
+ create mode 100644 src/lib/components/shortcuts/Hotkeys.svelte
+ create mode 100644 src/lib/components/shortcuts/ShortcutsDialog.svelte
+ create mode 100644 src/lib/components/shortcuts/ShortcutsTable.svelte
+ create mode 100644 src/lib/components/shortcuts/overlays.css
+ create mode 100644 src/lib/nav/sections.ts
+ create mode 100644 src/lib/search/suggest.spec.ts
+ create mode 100644 src/lib/search/suggest.ts
+ create mode 100644 src/lib/shortcuts/commands.ts
+ create mode 100644 src/lib/shortcuts/keys.spec.ts
+ create mode 100644 src/lib/shortcuts/keys.ts
+ create mode 100644 src/lib/shortcuts/recent.spec.ts
+ create mode 100644 src/lib/shortcuts/recent.ts
+ create mode 100644 src/lib/shortcuts/registry.spec.ts
+ create mode 100644 src/lib/shortcuts/registry.ts
+ create mode 100644 src/lib/shortcuts/scroll-restore.ts
+ create mode 100644 src/lib/shortcuts/state.svelte.ts
+ create mode 100644 src/lib/shortcuts/tiles.spec.ts
+ create mode 100644 src/lib/shortcuts/tiles.ts
+ create mode 100644 src/lib/tauri/boot-splash.spec.ts
+ create mode 100644 src/lib/tauri/native.spec.ts
+ create mode 100644 src/lib/tauri/native.ts
+ create mode 100644 src/lib/tauri/scroll-anchor.spec.ts
+ create mode 100644 src/lib/tauri/scroll-anchor.ts
+ create mode 100644 src/lib/tauri/scroller.ts
+ create mode 100644 src/routes/shortcuts/+page.svelte
+  $ git -C '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_web' merge --no-ff -m 'deploy D-0004: merge T-0016-chto-novogo' 'origin/T-0016-chto-novogo'
+Merge made by the 'ort' strategy.
+ docs/tauri.md                                   | 14 ++++
+ src/lib/components/NavIcon.svelte               |  4 ++
+ src/lib/nav/sections.ts                         |  4 +-
+ src/lib/pages/release.spec.ts                   | 46 +++++++++++++
+ src/lib/pages/release.ts                        | 86 +++++++++++++++++++++++++
+ src/lib/pages/site-page.css                     | 35 ++++++++++
+ src/lib/pages/site-pages.ts                     |  4 +-
+ src/lib/shortcuts/commands.ts                   |  6 ++
+ src/lib/tauri/UpdateNotice.svelte               | 72 +++++++++++++++++++++
+ src/lib/tauri/native.spec.ts                    | 19 ++++++
+ src/lib/tauri/native.ts                         | 58 +++++++++++++++++
+ src/routes/(protected)/admin/pages/+page.svelte | 71 ++++++++++++++++++++
+ src/routes/+layout.svelte                       |  4 ++
+ src/routes/whats-new/+page.server.ts            |  5 ++
+ src/routes/whats-new/+page.svelte               | 13 ++++
+ 15 files changed, 438 insertions(+), 3 deletions(-)
+ create mode 100644 src/lib/pages/release.spec.ts
+ create mode 100644 src/lib/pages/release.ts
+ create mode 100644 src/lib/tauri/UpdateNotice.svelte
+ create mode 100644 src/routes/whats-new/+page.server.ts
+ create mode 100644 src/routes/whats-new/+page.svelte
+✓ nexus_web: release 0253988 — /home/anton/.local/state/nexus/deploy-D-0004/src/nexus_web
+✓ шаг release — готово
+3a. Миграции
+  новые миграции: 20270112100000_catalog_site_pages_whats_new.sql
+! миграции подтверждены: откат бэка после них невозможен
+✓ шаг ai_review уже сделан — пропускаю
+4. Проверки
+! нет cargo-deny — проверка уязвимостей пропущена (её делает CI на каждый push)
+  $ cd '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_project' && make lint && make boundaries
+cargo fmt --all --check
+cargo clippy --workspace --all-targets -- -D warnings
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.24
+   Compiling libc v0.2.189
+    Checking cfg-if v1.0.4
+   Compiling serde v1.0.229
+   Compiling serde_core v1.0.229
+   Compiling version_check v0.9.5
+    Checking memchr v2.8.3
+    Checking typenum v1.20.1
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.12
+   Compiling parking_lot_core v0.9.12
+    Checking subtle v2.6.1
+    Checking pin-project-lite v0.2.17
+    Checking scopeguard v1.2.0
+    Checking const-oid v0.9.6
+    Checking futures-core v0.3.34
+    Checking lock_api v0.4.14
+   Compiling autocfg v1.5.1
+    Checking itoa v1.0.18
+    Checking once_cell v1.21.4
+    Checking log v0.4.34
+    Checking stable_deref_trait v1.2.1
+   Compiling icu_properties_data v2.3.0
+   Compiling icu_normalizer_data v2.3.0
+   Compiling zerocopy v0.8.57
+    Checking bytes v1.12.1
+    Checking futures-sink v0.3.34
+    Checking futures-task v0.3.34
+    Checking slab v0.4.12
+   Compiling zmij v1.0.23
+   Compiling getrandom v0.4.3
+    Checking futures-io v0.3.34
+   Compiling libm v0.2.16
+   Compiling serde_json v1.0.157
+   Compiling crossbeam-utils v0.8.23
+   Compiling thiserror v2.0.20
+    Checking base64ct v1.8.3
+   Compiling rustversion v1.0.23
+    Checking bitflags v2.13.2
+    Checking tracing-core v0.1.36
+    Checking equivalent v1.0.2
+   Compiling writeable v0.6.4
+    Checking percent-encoding v2.3.2
+   Compiling litemap v0.8.3
+    Checking cpufeatures v0.2.17
+    Checking http v1.5.0
+   Compiling generic-array v0.14.7
+    Checking pem-rfc7468 v0.7.0
+   Compiling utf8_iter v1.0.4
+   Compiling syn v3.0.5
+   Compiling syn v2.0.119
+    Checking form_urlencoded v1.2.3
+   Compiling num-traits v0.2.19
+   Compiling httparse v1.10.1
+    Checking byteorder v1.5.0
+   Compiling crc32fast v1.5.2
+    Checking getrandom v0.2.17
+   Compiling jobserver v0.1.35
+    Checking errno v0.3.14
+    Checking rand_core v0.6.4
+    Checking socket2 v0.6.5
+    Checking signal-hook-registry v1.4.8
+    Checking mio v1.2.3
+   Compiling cc v1.4.6
+    Checking allocator-api2 v0.2.21
+   Compiling getrandom v0.3.4
+    Checking base64 v0.22.1
+    Checking http-body v1.1.0
+    Checking regex-syntax v0.8.11
+   Compiling hashbrown v0.17.1
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+    Checking untrusted v0.9.0
+    Checking spin v0.9.9
+   Compiling digest v0.10.7
+    Checking uuid v1.26.1
+    Checking futures-channel v0.3.34
+   Compiling pkg-config v0.3.34
+   Compiling crossbeam-epoch v0.9.21
+   Compiling rustls v0.23.48
+    Checking tower-service v0.3.3
+   Compiling rustix v1.1.5
+    Checking rand_core v0.9.5
+    Checking deranged v0.5.9
+    Checking httpdate v1.0.3
+    Checking try-lock v0.2.5
+    Checking linux-raw-sys v0.12.1
+    Checking want v0.3.2
+   Compiling indexmap v2.14.2
+    Checking ff v0.13.1
+    Checking aho-corasick v1.1.5
+    Checking sync_wrapper v1.0.2
+   Compiling foldhash v0.1.5
+   Compiling crossbeam-deque v0.8.8
+    Checking parking v2.2.1
+   Compiling heck v0.5.0
+    Checking atomic-waker v1.1.2
+    Checking mime v0.3.17
+    Checking tower-layer v0.3.3
+   Compiling crunchy v0.2.4
+    Checking base16ct v0.2.0
+    Checking anstyle v1.0.14
+    Checking event-listener v5.4.2
+    Checking regex-automata v0.4.18
+    Checking group v0.13.0
+    Checking http-body-util v0.1.5
+    Checking ppv-lite86 v0.2.21
+   Compiling encoding_rs v0.8.42
+   Compiling hashbrown v0.15.5
+   Compiling tokio v1.54.1
+    Checking powerfmt v0.2.1
+    Checking rand_chacha v0.9.0
+    Checking rand_chacha v0.3.1
+    Checking crc-catalog v2.5.0
+    Checking rand v0.9.5
+   Compiling rayon-core v1.13.0
+    Checking foldhash v0.2.0
+    Checking iana-time-zone v0.1.65
+   Compiling zstd-safe v7.4.1
+    Checking ipnet v2.12.2
+   Compiling semver v1.0.28
+    Checking num-conv v0.2.2
+    Checking time-core v0.1.9
+   Compiling strsim v0.11.1
+    Checking ryu v1.0.23
+   Compiling ident_case v1.0.1
+   Compiling tinyvec v1.13.3
+   Compiling sha2 v0.10.9
+   Compiling rustc_version v0.4.1
+   Compiling crc v3.4.0
+   Compiling futures-util v0.3.34
+   Compiling hashlink v0.10.0
+    Checking time v0.3.55
+   Compiling chrono v0.4.45
+   Compiling synstructure v0.14.0
+   Compiling unicode-normalization v0.1.25
+   Compiling darling_core v0.24.1
+    Checking hashbrown v0.16.1
+    Checking rand v0.8.8
+   Compiling crossbeam-queue v0.3.14
+   Compiling hmac v0.12.1
+    Checking lazy_static v1.5.0
+    Checking crossbeam-channel v0.5.17
+   Compiling multer v3.1.0
+    Checking ownedbytes v0.9.0
+   Compiling unicode-properties v0.1.4
+    Checking core_detect v1.0.0
+   Compiling multiversion_no_op v1.0.0
+   Compiling prettyplease v0.3.0
+    Checking simdutf8 v0.1.5
+    Checking data-encoding v2.11.1
+    Checking fastrand v2.5.0
+   Compiling typeid v1.0.3
+   Compiling unicode-bidi v0.3.18
+   Compiling hkdf v0.12.4
+   Compiling stringprep v0.1.5
+    Checking bitpacking v0.9.3
+   Compiling curve25519-dalek v4.1.3
+   Compiling atoi v2.0.0
+   Compiling md-5 v0.10.6
+    Checking num-integer v0.1.47
+   Compiling hex v0.4.3
+   Compiling erased-serde v0.4.10
+   Compiling home v0.5.12
+   Compiling whoami v1.6.1
+    Checking utf8-ranges v1.0.5
+   Compiling dotenvy v0.15.7
+   Compiling portable-atomic v1.15.0
+   Compiling num-bigint-dig v0.8.6
+    Checking tantivy-fst v0.5.0
+    Checking num-iter v0.1.46
+    Checking tantivy-bitpacker v0.10.0
+    Checking tempfile v3.27.0
+    Checking lru v0.16.4
+    Checking serde_path_to_error v0.1.20
+    Checking memmap2 v0.9.11
+    Checking base64 v0.23.1
+    Checking matchit v0.8.4
+   Compiling tokio-stream v0.1.19
+   Compiling mockall_derive v0.15.0
+    Checking murmurhash32 v0.3.1
+    Checking minimal-lexical v0.2.1
+    Checking predicates-core v1.0.10
+   Compiling typetag v0.2.23
+    Checking event-listener-strategy v0.5.4
+    Checking ordered-float v5.5.0
+    Checking nom v7.1.3
+   Compiling mockall v0.15.0
+    Checking fastdivide v0.4.2
+    Checking termtree v0.5.1
+    Checking fnv v1.0.7
+    Checking downcast-rs v2.0.2
+    Checking simd-adler32 v0.3.10
+    Checking inventory v0.3.25
+    Checking predicates-tree v1.0.13
+    Checking async-lock v3.4.2
+    Checking email-encoding v0.4.4
+    Checking predicates v3.1.4
+    Checking matchers v0.2.0
+    Checking regex v1.13.1
+    Checking sharded-slab v0.1.7
+    Checking fs4 v0.13.1
+    Checking arc-swap v1.9.2
+    Checking hostname v0.4.2
+    Checking tracing-log v0.2.0
+    Checking nom v8.0.0
+    Checking measure_time v0.9.0
+    Checking fragile v2.1.0
+    Checking thread_local v1.1.10
+    Checking datasketches v0.2.0
+    Checking quoted_printable v0.5.2
+    Checking rustc-hash v2.1.3
+    Checking nu-ansi-term v0.50.3
+    Checking census v0.4.2
+    Checking levenshtein_automata v0.2.1
+    Checking tagptr v0.2.0
+    Checking htmlescape v0.3.1
+   Compiling siphasher v1.0.4
+    Checking adler2 v2.0.1
+    Checking lz4_flex v0.13.1
+    Checking downcast v0.11.0
+    Checking oneshot v0.1.13
+    Checking email_address v0.2.9
+   Compiling phf_shared v0.14.0
+    Checking miniz_oxide v0.9.1
+    Checking cpufeatures v0.3.1
+    Checking cmov v0.5.4
+    Checking hybrid-array v0.4.15
+    Checking new_debug_unreachable v1.0.6
+    Checking utf8parse v0.2.2
+   Compiling pastey v0.2.3
+    Checking ctutils v0.4.9
+   Compiling ring v0.17.14
+   Compiling zstd-sys v2.1.3+zstd.1.5.7
+   Compiling phf_generator v0.14.0
+    Checking anstyle-parse v1.0.0
+    Checking miniz_oxide v0.8.9
+    Checking fdeflate v0.3.7
+    Checking flate2 v1.1.10
+   Compiling string_cache_codegen v0.11.2
+   Compiling phf_codegen v0.14.0
+    Checking crypto-common v0.2.2
+    Checking block-buffer v0.12.1
+    Checking raw-cpuid v11.6.0
+    Checking colorchoice v1.0.5
+    Checking byteorder-lite v0.1.0
+    Checking precomputed-hash v0.1.1
+    Checking is_terminal_polyfill v1.70.2
+    Checking anstyle-query v1.1.5
+    Checking quick-error v2.0.1
+    Checking hashbrown v0.14.5
+   Compiling camino v1.2.6
+    Checking const-oid v0.10.2
+    Checking pxfm v0.1.30
+    Checking zune-core v0.5.3
+    Checking image-webp v0.2.4
+    Checking zune-jpeg v0.5.15
+    Checking digest v0.11.3
+    Checking anstream v1.0.0
+    Checking png v0.18.1
+    Checking phf v0.14.0
+   Compiling blake3 v1.8.7
+   Compiling web_atoms v0.3.0
+    Checking spinning_top v0.3.0
+    Checking web-time v1.1.0
+    Checking futures-timer v3.0.4
+    Checking clap_lex v1.1.2
+   Compiling unicode-xid v0.2.6
+    Checking nonzero_ext v0.3.0
+    Checking quanta v0.12.6
+    Checking konst_macro_rules v0.2.19
+   Compiling const_format_proc_macros v0.2.37
+    Checking clap_builder v4.6.7
+    Checking konst v0.2.20
+    Checking phc v0.6.1
+    Checking tendril v0.5.1
+    Checking constant_time_eq v0.4.2
+    Checking dtoa v1.0.11
+    Checking arrayvec v0.7.8
+    Checking password-hash v0.6.1
+    Checking dtoa-short v0.3.5
+    Checking pathdiff v0.2.3
+    Checking blake2 v0.11.0
+    Checking dropout v0.1.0
+   Compiling constant_time_eq v0.6.2
+    Checking fxhash v0.2.1
+    Checking same-file v1.0.6
+    Checking spmc v0.3.0
+    Checking walkdir v2.5.1
+    Checking argon2 v0.6.0
+    Checking sha2 v0.11.0
+    Checking bstr v1.14.0
+    Checking moxcms v0.8.1
+    Checking csv-core v0.1.13
+    Checking maplit v1.0.2
+   Compiling bumpalo v3.20.3
+   Compiling zlib-rs v0.6.8
+    Checking relative-path v2.0.3
+   Compiling zopfli v0.8.3
+    Checking csv v1.4.0
+   Compiling unicase v2.10.0
+   Compiling typed-path v0.13.0
+   Compiling libmimalloc-sys v0.1.49
+   Compiling utoipa-swagger-ui-vendored v0.2.0
+   Compiling mime_guess v2.0.5
+   Compiling filetime v0.2.30
+   Compiling anyhow v1.0.104
+    Checking const_format v0.2.37
+    Checking xattr v1.6.1
+   Compiling nexus v0.1.0 (/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_project/app)
+    Checking tar v0.4.46
+    Checking mimalloc v0.1.52
+   Compiling zeroize_derive v1.5.0
+   Compiling tracing-attributes v0.1.31
+   Compiling curve25519-dalek-derive v0.1.1
+   Compiling serde_derive v1.0.229
+   Compiling zerofrom-derive v0.1.8
+   Compiling yoke-derive v0.8.3
+   Compiling zerovec-derive v0.11.6
+   Compiling displaydoc v0.2.7
+   Compiling futures-macro v0.3.34
+   Compiling tokio-macros v2.7.2
+    Checking zeroize v1.9.0
+   Compiling thiserror-impl v2.0.20
+    Checking der v0.7.10
+    Checking rustls-pki-types v1.15.1
+    Checking spki v0.7.3
+    Checking pkcs8 v0.10.2
+    Checking rustls-webpki v0.103.17
+    Checking webpki-roots v1.0.12
+    Checking signature v2.2.0
+    Checking sec1 v0.7.3
+    Checking tracing v0.1.44
+    Checking crypto-bigint v0.5.5
+   Compiling async-trait v0.1.92
+    Checking elliptic-curve v0.13.8
+   Compiling webpki-roots v0.26.11
+    Checking sha1 v0.10.7
+    Checking rfc6979 v0.4.0
+   Compiling darling_macro v0.24.1
+    Checking ecdsa v0.16.9
+    Checking primeorder v0.13.6
+    Checking axum-core v0.5.6
+   Compiling utoipa-gen v6.0.1
+    Checking ed25519 v2.2.3
+    Checking pkcs1 v0.7.5
+   Compiling typetag-impl v0.2.23
+    Checking ed25519-dalek v2.2.0
+    Checking p256 v0.13.2
+    Checking p384 v0.13.1
+   Compiling bytemuck_derive v1.12.1
+   Compiling clap_derive v4.6.7
+   Compiling darling v0.24.1
+   Compiling bon-macros v3.10.2
+   Compiling zip v9.9.0
+   Compiling zerofrom v0.1.8
+   Compiling yoke v0.8.3
+   Compiling zerovec v0.11.8
+   Compiling tinystr v0.8.4
+   Compiling icu_locale_core v2.3.0
+   Compiling potential_utf v0.1.6
+   Compiling zerotrie v0.2.5
+   Compiling icu_provider v2.3.1
+   Compiling icu_collections v2.3.0
+    Checking smallvec v1.16.1
+    Checking parking_lot v0.12.5
+   Compiling icu_normalizer v2.3.0
+   Compiling icu_properties v2.3.0
+    Checking either v1.18.0
+   Compiling futures-intrusive v0.5.0
+   Compiling idna_adapter v1.2.2
+    Checking tungstenite v0.29.0
+   Compiling idna v1.1.0
+    Checking serde_urlencoded v0.7.1
+    Checking rayon v1.12.0
+    Checking tantivy-common v0.11.0
+   Compiling url v2.5.9
+    Checking itertools v0.14.0
+    Checking tantivy-stacker v0.7.0
+    Checking tracing-serde v0.2.0
+   Compiling sqlx-core v0.8.6
+    Checking sketches-ddsketch v0.4.1
+    Checking tantivy-query-grammar v0.26.0
+    Checking rsa v0.9.10
+    Checking tantivy-sstable v0.7.0
+    Checking tantivy-tokenizer-api v0.7.0
+    Checking rust-stemmers v1.2.0
+    Checking jsonwebtoken v11.1.0
+    Checking tantivy-columnar v0.7.0
+    Checking tracing-subscriber v0.3.23
+    Checking hyper v1.11.1
+    Checking tower v0.5.3
+    Checking tokio-rustls v0.26.6
+    Checking tokio-tungstenite v0.29.0
+    Checking tokio-util v0.7.19
+    Checking moka v0.12.16
+    Checking lettre v0.11.26
+    Checking tower-http v0.6.11
+    Checking bytemuck v1.25.2
+    Checking string_cache v0.11.0
+    Checking dashmap v6.2.1
+    Checking hyper-util v0.1.20
+    Checking image v0.25.10
+    Checking epochs v0.2.4
+    Checking governor v0.10.4
+    Checking cssparser v0.38.0
+   Compiling sqlx-postgres v0.8.6
+    Checking roaring v0.10.12
+    Checking markup5ever v0.40.0
+   Compiling utoipa-swagger-ui v10.0.2
+    Checking html5ever v0.40.1
+    Checking axum v0.8.9
+    Checking hyper-rustls v0.27.10
+    Checking ammonia v4.2.6
+    Checking reqwest v0.12.28
+    Checking clap v4.6.7
+   Compiling sqlx-macros-core v0.8.6
+    Checking utoipa v6.0.0
+    Checking bon v3.10.2
+    Checking utoipa-axum v0.3.0
+    Checking zstd v0.13.5
+    Checking tantivy v0.26.2
+    Checking jubako v0.4.1
+   Compiling sqlx-macros v0.8.6
+    Checking libarx v0.4.2
+    Checking sqlx v0.8.6
+    Checking shared v0.1.0 (/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_project/libs/shared)
+    Checking auth v0.1.0 (/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_project/modules/auth)
+    Checking social v0.1.0 (/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_project/modules/social)
+    Checking catalog v0.1.0 (/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_project/modules/catalog)
+    Checking realtime v0.1.0 (/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_project/modules/realtime)
+    Checking test-utils v0.1.0 (/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_project/libs/test-utils)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2m 07s
+scripts/check-module-boundaries.sh
+module boundaries ok
+  $ cd '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_project' && make test-one T=site_pages
+cargo test --no-fail-fast -p nexus --test site_pages 
+   Compiling typenum v1.20.1
+   Compiling subtle v2.6.1
+   Compiling const-oid v0.9.6
+   Compiling serde_core v1.0.229
+   Compiling log v0.4.34
+   Compiling stable_deref_trait v1.2.1
+   Compiling futures-sink v0.3.34
+   Compiling errno v0.3.14
+   Compiling libm v0.2.16
+   Compiling base64ct v1.8.3
+   Compiling crossbeam-utils v0.8.23
+   Compiling bitflags v2.13.2
+   Compiling yoke v0.8.3
+   Compiling tracing-core v0.1.36
+   Compiling http v1.5.0
+   Compiling form_urlencoded v1.2.3
+   Compiling byteorder v1.5.0
+   Compiling futures-util v0.3.34
+   Compiling signal-hook-registry v1.4.8
+   Compiling base64 v0.22.1
+   Compiling zerovec v0.11.8
+   Compiling zerotrie v0.2.5
+   Compiling httparse v1.10.1
+   Compiling pem-rfc7468 v0.7.0
+   Compiling spin v0.9.9
+   Compiling getrandom v0.3.4
+   Compiling futures-channel v0.3.34
+   Compiling der v0.7.10
+   Compiling tracing v0.1.44
+   Compiling tower-service v0.3.3
+   Compiling rand_core v0.9.5
+   Compiling try-lock v0.2.5
+   Compiling linux-raw-sys v0.12.1
+   Compiling httpdate v1.0.3
+   Compiling want v0.3.2
+   Compiling rustls v0.23.48
+   Compiling crossbeam-epoch v0.9.21
+   Compiling rand_chacha v0.9.0
+   Compiling ff v0.13.1
+   Compiling generic-array v0.14.7
+   Compiling sync_wrapper v1.0.2
+   Compiling aho-corasick v1.1.5
+   Compiling mime v0.3.17
+   Compiling tinystr v0.8.4
+   Compiling potential_utf v0.1.6
+   Compiling http-body v1.1.0
+   Compiling rustix v1.1.5
+   Compiling num-traits v0.2.19
+   Compiling icu_locale_core v2.3.0
+   Compiling icu_collections v2.3.0
+   Compiling tower-layer v0.3.3
+   Compiling base16ct v0.2.0
+   Compiling atomic-waker v1.1.2
+   Compiling http-body-util v0.1.5
+   Compiling rand v0.9.5
+   Compiling group v0.13.0
+   Compiling foldhash v0.2.0
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling crypto-bigint v0.5.5
+   Compiling time-core v0.1.9
+   Compiling ipnet v2.12.2
+   Compiling digest v0.10.7
+   Compiling spki v0.7.3
+   Compiling hmac v0.12.1
+   Compiling signature v2.2.0
+   Compiling pkcs8 v0.10.2
+   Compiling hkdf v0.12.4
+   Compiling sha2 v0.10.9
+   Compiling num-conv v0.2.2
+   Compiling ryu v1.0.23
+   Compiling regex-automata v0.4.18
+   Compiling sec1 v0.7.3
+   Compiling icu_provider v2.3.1
+   Compiling powerfmt v0.2.1
+   Compiling sha1 v0.10.7
+   Compiling serde v1.0.229
+   Compiling serde_json v1.0.157
+   Compiling icu_properties v2.3.0
+   Compiling uuid v1.26.1
+   Compiling deranged v0.5.9
+   Compiling indexmap v2.14.2
+   Compiling smallvec v1.16.1
+   Compiling either v1.18.0
+   Compiling elliptic-curve v0.13.8
+   Compiling chrono v0.4.45
+   Compiling parking_lot_core v0.9.12
+   Compiling icu_normalizer v2.3.0
+   Compiling hashbrown v0.16.1
+   Compiling parking_lot v0.12.5
+   Compiling crossbeam-deque v0.8.8
+   Compiling crunchy v0.2.4
+   Compiling zstd-sys v2.1.3+zstd.1.5.7
+   Compiling crossbeam-channel v0.5.17
+   Compiling tokio v1.54.1
+   Compiling idna_adapter v1.2.2
+   Compiling idna v1.1.0
+   Compiling lazy_static v1.5.0
+   Compiling ownedbytes v0.9.0
+   Compiling simdutf8 v0.1.5
+   Compiling core_detect v1.0.0
+   Compiling data-encoding v2.11.1
+   Compiling url v2.5.9
+   Compiling fastrand v2.5.0
+   Compiling time v0.3.55
+   Compiling encoding_rs v0.8.42
+   Compiling rayon-core v1.13.0
+   Compiling zstd-safe v7.4.1
+   Compiling bitpacking v0.9.3
+   Compiling serde_urlencoded v0.7.1
+   Compiling tungstenite v0.29.0
+   Compiling rfc6979 v0.4.0
+   Compiling num-integer v0.1.47
+   Compiling utf8-ranges v1.0.5
+   Compiling simd-adler32 v0.3.10
+   Compiling tantivy-fst v0.5.0
+   Compiling num-iter v0.1.46
+   Compiling rayon v1.12.0
+   Compiling ecdsa v0.16.9
+   Compiling multer v3.1.0
+   Compiling zstd v0.13.5
+   Compiling tantivy-bitpacker v0.10.0
+   Compiling tempfile v3.27.0
+   Compiling typeid v1.0.3
+   Compiling lru v0.16.4
+   Compiling futures-intrusive v0.5.0
+   Compiling primeorder v0.13.6
+   Compiling itertools v0.14.0
+   Compiling serde_path_to_error v0.1.20
+   Compiling tantivy-common v0.11.0
+   Compiling axum-core v0.5.6
+   Compiling crossbeam-queue v0.3.14
+   Compiling memmap2 v0.9.11
+   Compiling minimal-lexical v0.2.1
+   Compiling base64 v0.23.1
+   Compiling murmurhash32 v0.3.1
+   Compiling cmov v0.5.4
+   Compiling adler2 v2.0.1
+   Compiling matchit v0.8.4
+   Compiling tantivy-stacker v0.7.0
+   Compiling ctutils v0.4.9
+   Compiling nom v7.1.3
+   Compiling curve25519-dalek v4.1.3
+   Compiling utoipa v6.0.0
+   Compiling erased-serde v0.4.10
+   Compiling num-bigint-dig v0.8.6
+   Compiling portable-atomic v1.15.0
+   Compiling ed25519 v2.2.3
+   Compiling pkcs1 v0.7.5
+   Compiling md-5 v0.10.6
+   Compiling ordered-float v5.5.0
+   Compiling atoi v2.0.0
+   Compiling hybrid-array v0.4.15
+   Compiling event-listener-strategy v0.5.4
+   Compiling tantivy-sstable v0.7.0
+   Compiling new_debug_unreachable v1.0.6
+   Compiling utf8parse v0.2.2
+   Compiling downcast-rs v2.0.2
+   Compiling inventory v0.3.25
+   Compiling fastdivide v0.4.2
+   Compiling cpufeatures v0.3.1
+   Compiling fnv v1.0.7
+   Compiling typetag v0.2.23
+   Compiling ed25519-dalek v2.2.0
+   Compiling anstyle-parse v1.0.0
+   Compiling async-lock v3.4.2
+   Compiling bon v3.10.2
+   Compiling email-encoding v0.4.4
+   Compiling miniz_oxide v0.9.1
+   Compiling hyper v1.11.1
+   Compiling tower v0.5.3
+   Compiling tokio-tungstenite v0.29.0
+   Compiling tokio-rustls v0.26.6
+   Compiling tokio-stream v0.1.19
+   Compiling tantivy-query-grammar v0.26.0
+   Compiling rsa v0.9.10
+   Compiling tantivy-columnar v0.7.0
+   Compiling tokio-util v0.7.19
+   Compiling tower-http v0.6.11
+   Compiling sqlx-core v0.8.6
+   Compiling hyper-util v0.1.20
+   Compiling p256 v0.13.2
+   Compiling p384 v0.13.1
+   Compiling matchers v0.2.0
+   Compiling regex v1.13.1
+   Compiling sharded-slab v0.1.7
+   Compiling tantivy-tokenizer-api v0.7.0
+   Compiling rust-stemmers v1.2.0
+   Compiling axum v0.8.9
+   Compiling hyper-rustls v0.27.10
+   Compiling sketches-ddsketch v0.4.1
+   Compiling sqlx-postgres v0.8.6
+   Compiling tracing-serde v0.2.0
+   Compiling fs4 v0.13.1
+   Compiling tracing-log v0.2.0
+   Compiling measure_time v0.9.0
+   Compiling arc-swap v1.9.2
+   Compiling hostname v0.4.2
+   Compiling nom v8.0.0
+   Compiling thread_local v1.1.10
+   Compiling anstyle v1.0.14
+   Compiling nu-ansi-term v0.50.3
+   Compiling tagptr v0.2.0
+   Compiling anstyle-query v1.1.5
+   Compiling lz4_flex v0.13.1
+   Compiling rustc-hash v2.1.3
+   Compiling precomputed-hash v0.1.1
+   Compiling htmlescape v0.3.1
+   Compiling email_address v0.2.9
+   Compiling levenshtein_automata v0.2.1
+   Compiling quoted_printable v0.5.2
+   Compiling colorchoice v1.0.5
+   Compiling census v0.4.2
+   Compiling oneshot v0.1.13
+   Compiling datasketches v0.2.0
+   Compiling is_terminal_polyfill v1.70.2
+   Compiling anstream v1.0.0
+   Compiling tracing-subscriber v0.3.23
+   Compiling string_cache v0.11.0
+   Compiling moka v0.12.16
+   Compiling bytemuck v1.25.2
+   Compiling reqwest v0.12.28
+   Compiling jsonwebtoken v11.1.0
+   Compiling tantivy v0.26.2
+   Compiling flate2 v1.1.10
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.1
+   Compiling phf v0.14.0
+   Compiling konst_macro_rules v0.2.19
+   Compiling const-oid v0.10.2
+   Compiling clap_lex v1.1.2
+   Compiling clap_builder v4.6.7
+   Compiling konst v0.2.20
+   Compiling lettre v0.11.26
+   Compiling digest v0.11.3
+   Compiling web_atoms v0.3.0
+   Compiling sqlx v0.8.6
+   Compiling camino v1.2.6
+   Compiling tendril v0.5.1
+   Compiling miniz_oxide v0.8.9
+   Compiling fdeflate v0.3.7
+   Compiling raw-cpuid v11.6.0
+   Compiling quick-error v2.0.1
+   Compiling arrayvec v0.7.8
+   Compiling pxfm v0.1.30
+   Compiling dtoa v1.0.11
+   Compiling byteorder-lite v0.1.0
+   Compiling zune-core v0.5.3
+   Compiling hashbrown v0.14.5
+   Compiling constant_time_eq v0.4.2
+   Compiling blake3 v1.8.7
+   Compiling zune-jpeg v0.5.15
+   Compiling dashmap v6.2.1
+   Compiling quanta v0.12.6
+   Compiling image-webp v0.2.4
+   Compiling dtoa-short v0.3.5
+   Compiling clap v4.6.7
+   Compiling utoipa-axum v0.3.0
+   Compiling png v0.18.1
+   Compiling moxcms v0.8.1
+   Compiling markup5ever v0.40.0
+   Compiling pathdiff v0.2.3
+   Compiling const_format v0.2.37
+   Compiling phc v0.6.1
+   Compiling dropout v0.1.0
+   Compiling fxhash v0.2.1
+   Compiling spinning_top v0.3.0
+   Compiling same-file v1.0.6
+   Compiling web-time v1.1.0
+   Compiling spmc v0.3.0
+   Compiling nonzero_ext v0.3.0
+   Compiling futures-timer v3.0.4
+   Compiling jubako v0.4.1
+   Compiling walkdir v2.5.1
+   Compiling governor v0.10.4
+   Compiling password-hash v0.6.1
+   Compiling html5ever v0.40.1
+   Compiling cssparser v0.38.0
+   Compiling blake2 v0.11.0
+   Compiling bstr v1.14.0
+   Compiling epochs v0.2.4
+   Compiling csv-core v0.1.13
+   Compiling relative-path v2.0.3
+   Compiling maplit v1.0.2
+   Compiling csv v1.4.0
+   Compiling ammonia v4.2.6
+   Compiling argon2 v0.6.0
+   Compiling sha2 v0.11.0
+   Compiling roaring v0.10.12
+   Compiling mime_guess v2.0.5
+   Compiling libarx v0.4.2
+   Compiling libmimalloc-sys v0.1.49
+   Compiling filetime v0.2.30
+   Compiling xattr v1.6.1
+   Compiling nexus v0.1.0 (/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_project/app)
+   Compiling utoipa-swagger-ui v10.0.2
+   Compiling image v0.25.10
+   Compiling tar v0.4.46
+   Compiling mimalloc v0.1.52
+   Compiling anyhow v1.0.104
+   Compiling shared v0.1.0 (/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_project/libs/shared)
+   Compiling auth v0.1.0 (/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_project/modules/auth)
+   Compiling catalog v0.1.0 (/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_project/modules/catalog)
+   Compiling social v0.1.0 (/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_project/modules/social)
+   Compiling realtime v0.1.0 (/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_project/modules/realtime)
+   Compiling test-utils v0.1.0 (/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_project/libs/test-utils)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 42s
+     Running tests/site_pages.rs (target/debug/deps/site_pages-0780b1c0ee528e6d)
+
+running 3 tests
+test whats_new_is_seeded_and_public ... ok
+test built_in_pages_cannot_be_deleted ... ok
+test whats_new_release_is_prepended_by_patch ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.59s
+
+  $ cd '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_project' && cargo test -p 'catalog' --lib
+   Compiling num-traits v0.2.19
+   Compiling generic-array v0.14.7
+   Compiling zeroize v1.9.0
+   Compiling predicates-core v1.0.10
+   Compiling termtree v0.5.1
+   Compiling axum v0.8.9
+   Compiling tower-http v0.6.11
+   Compiling fragile v2.1.0
+   Compiling simd-adler32 v0.3.10
+   Compiling downcast v0.11.0
+   Compiling bytemuck v1.25.2
+   Compiling predicates v3.1.4
+   Compiling rustls-pki-types v1.15.1
+   Compiling predicates-tree v1.0.13
+   Compiling miniz_oxide v0.9.1
+   Compiling roaring v0.10.12
+   Compiling reqwest v0.12.28
+   Compiling mockall v0.15.0
+   Compiling rustls-webpki v0.103.17
+   Compiling webpki-roots v1.0.12
+   Compiling webpki-roots v0.26.11
+   Compiling flate2 v1.1.10
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling sec1 v0.7.3
+   Compiling crypto-bigint v0.5.5
+   Compiling digest v0.10.7
+   Compiling chrono v0.4.45
+   Compiling num-integer v0.1.47
+   Compiling atoi v2.0.0
+   Compiling ordered-float v5.5.0
+   Compiling hmac v0.12.1
+   Compiling sha2 v0.10.9
+   Compiling signature v2.2.0
+   Compiling md-5 v0.10.6
+   Compiling curve25519-dalek v4.1.3
+   Compiling hkdf v0.12.4
+   Compiling rfc6979 v0.4.0
+   Compiling ed25519 v2.2.3
+   Compiling num-iter v0.1.46
+   Compiling rustls v0.23.48
+   Compiling num-bigint-dig v0.8.6
+   Compiling tantivy-query-grammar v0.26.0
+   Compiling ed25519-dalek v2.2.0
+   Compiling elliptic-curve v0.13.8
+   Compiling sqlx-core v0.8.6
+   Compiling epochs v0.2.4
+   Compiling rsa v0.9.10
+   Compiling libarx v0.4.2
+   Compiling primeorder v0.13.6
+   Compiling ecdsa v0.16.9
+   Compiling tantivy v0.26.2
+   Compiling p384 v0.13.1
+   Compiling p256 v0.13.2
+   Compiling jsonwebtoken v11.1.0
+   Compiling utoipa-axum v0.3.0
+   Compiling sqlx-postgres v0.8.6
+   Compiling sqlx-macros-core v0.8.6
+   Compiling sqlx-macros v0.8.6
+   Compiling sqlx v0.8.6
+   Compiling shared v0.1.0 (/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_project/libs/shared)
+   Compiling catalog v0.1.0 (/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_project/modules/catalog)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 59.25s
+     Running unittests src/lib.rs (target/debug/deps/catalog-bcd8a5c6a6f2ddb6)
+
+running 129 tests
+test admin::covers::tests::only_avif_is_accepted ... ok
+test ai::tests::hint_hides_the_key ... ok
+test admin::covers::tests::cover_goes_to_the_existing_path_then_to_the_library_path ... ok
+test ai::tests::anthropic_body_has_system_field ... ok
+test ai::tests::openai_body_has_system_message_first ... ok
+test ai::tests::slugs_and_inputs_are_checked ... ok
+test ai::tests::reply_text_reads_both_protocols_and_rejects_empty ... ok
+test archive::pipeline::tests::russian_locale_is_cyrillic_in_title ... ok
+test archive::enrich::tests::credits_crew_by_role_then_cast_by_order ... ok
+test archive::pipeline::tests::top_k_keeps_the_best_and_breaks_ties_by_slug ... ok
+test archive::enrich::tests::fields_from_tmdb ... ok
+test archive::enrich::tests::slugs_like_the_import_script ... ok
+test archive::pipeline::tests::dump_rows_are_parsed_by_header ... ok
+test books::archive::tests::snapshot_round_trips_through_json ... ok
+test books::cassandra::tests::avif_size_reads_the_largest_ispe_box ... ok
+test books::cassandra::tests::cover_path_must_be_a_plain_folder_and_file ... ok
+test books::cassandra::tests::languages_are_normalized ... ok
+test books::cassandra::tests::bad_isbn_and_missing_fields_do_not_lose_the_book ... ok
+test books::dump::tests::parses_insert_values_with_mysql_escapes ... ok
+test books::cassandra::tests::year_falls_back_to_written_date ... ok
+test books::cassandra::tests::row_maps_to_book_and_drops_document_fields ... ok
+test books::dump::tests::reads_create_table_columns ... ok
+test books::dump::tests::splits_statements_outside_strings_and_comments ... ok
+test books::genres::tests::known_codes_are_named_and_unknown_skipped ... ok
+test books::ranks::tests::list_lines_are_parsed_and_header_skipped ... ok
+test books::cassandra::tests::slugs_go_from_title_to_surname_to_hash ... ok
+test books::reader::tests::archive_paths_cannot_escape_directories ... ok
+test books::reader::tests::extracts_epub_from_real_archive_when_available ... ok
+test books::ranks::tests::surnames_match_across_forms ... ok
+test books::ranks::tests::rank_is_the_line_number_and_wrong_author_gets_nothing ... ok
+test books::ranks::tests::titles_match_short_and_alternative_forms ... ok
+test books::reader::tests::public_books_are_open_to_guests_private_only_to_vip_and_admin ... ok
+test books::search::tests::book_form_param ... ok
+test books::search::tests::filters_books_never_have_give_an_empty_result ... ok
+test books::search::tests::search_params_map_to_the_index_query ... ok
+test books::reader::tests::prune_drops_oldest_files_over_the_limit ... ok
+test books::reader::tests::prune_removes_stale_tmp_and_empty_volume_dirs ... ok
+test books::slug::tests::candidates_go_base_year_surname_number_hash ... ok
+test books::slug::tests::meaningful_counts_base_year_surname ... ok
+test books::slug::tests::source_tags_are_stripped ... ok
+test books::tests::invalid_isbn_is_dropped_not_the_book ... ok
+test books::slug::tests::dirty_slugs_are_detected ... ok
+test books::tests::authors_are_split_and_surname_name_pairs_merged ... ok
+test books::tests::russian_languages ... ok
+test directory::award_slug_tests::year_tail_is_split_off ... ok
+test books::tests::rows_map_by_column_names ... ok
+test directory::overview_tests::plain_and_short ... ok
+test index::collect::tests::spaces_do_not_overlap ... ok
+test index::overrides::tests::editorial_lists_only_its_items_in_order ... ok
+test index::overrides::tests::pin_beyond_end_goes_last_and_beyond_page_is_counted ... ok
+test index::overrides::tests::excluded_disappears_and_total_drops ... ok
+test index::overrides::tests::pin_outside_filter_or_rejected_is_skipped ... ok
+test index::overrides::tests::pin_moves_first_to_third ... ok
+test index::columns::tests::columns_round_trip_without_copy ... ok
+test index::overrides::tests::several_pins_keep_their_places ... ok
+test index::people_sidecar::tests::orders_roles_and_text_ties_follow_fame ... ok
+test directory::overview_tests::long_is_cut_by_sentence_or_word ... ok
+test index::schema::tests::schema_has_only_the_agreed_fields ... ok
+test index::schema::tests::title_key_term_is_stable_and_short ... ok
+test index::query::tests::terms_are_aligned_stems_and_raw_words ... ok
+test index::refs::tests::refs_round_trip_through_file ... ok
+test index::sidecar::tests::hints_count_per_kind_without_bitmaps ... ok
+test index::sidecar::tests::hints_count_inside_a_kind_and_prefer_prefix_matches ... ok
+test index::people_sidecar::tests::snapshot_round_trips ... ok
+test index::sidecar::tests::kinds_split_the_one_index_and_book_forms_apply_to_books_only ... ok
+test index::sidecar::tests::popular_title_match_beats_obscure_exact_title ... ok
+test index::sidecar::tests::manual_rank_lifts_only_strong_text_matches ... ok
+test index::sidecar::tests::manual_rank_is_global_and_relative_inside_a_facet ... ok
+test index::sidecar::tests::sorts_cover_all_visible_entities ... ok
+test index::sidecar::tests::text_facets_match_query_terms ... ok
+test index::sidecar::tests::title_match_beats_people_only_match ... ok
+test media::pick::tests::normalize_handles_case_punctuation_and_yo ... ok
+test media::pick::tests::igdb_picks_launch_trailer_and_year ... ok
+test index::types::tests::title_sort_orders_digits_latin_cyrillic ... ok
+test index::types::tests::text_hash_changes_with_text_only ... ok
+test media::pick::tests::poster_prefers_russian_then_votes ... ok
+test media::pick::tests::rutube_needs_trailer_word_and_entity_title ... ok
+test media::pick::tests::rutube_requires_year_when_there_is_a_remake ... ok
+test media::pick::tests::tmdb_match_checks_year ... ok
+test index::sidecar::tests::snapshot_round_trips ... ok
+test media::pick::tests::rutube_skips_full_movies_sequels_and_other_years ... ok
+test media::pick::tests::trailer_must_be_official_youtube_trailer ... ok
+test metadata::tests::book_keeps_llm_markup_keys ... ok
+test media::pick::tests::rutube_rejects_games_mods_and_remasters_seen_in_real_runs ... ok
+test metadata::tests::book_public_read_is_kept_only_when_true ... ok
+test metadata::tests::book_written_year_is_derived_from_written ... ok
+test metadata::tests::book_libgen_source_is_checked ... ok
+test metadata::tests::empty_object_is_valid_for_every_kind ... ok
+test metadata::tests::fields_of_another_kind_are_rejected ... ok
+test metadata::tests::movie_is_normalized ... ok
+test metadata::tests::isbn_checksum ... ok
+test metadata::tests::season_needs_a_number ... ok
+test metadata::tests::studios_awards_trivia ... ok
+test metadata::tests::written_year_takes_last_plausible_year ... ok
+test metadata::tests::trailers_reject_other_sites_wrong_ids_and_books ... ok
+test metadata::tests::wrong_types_and_ranges_are_rejected ... ok
+test people_search::tests::mix_alternates_roles_and_actors_get_double_share ... ok
+test people_search::tests::mix_shares_from_settings ... ok
+test people_search::tests::mix_pages_are_contiguous_and_skip_exhausted_roles ... ok
+test index::sidecar::tests::narrow_and_wide_filters_give_the_same_order ... ok
+test metadata::tests::trailers_accept_links_and_objects_and_keep_order ... ok
+test publish::tests::paths_follow_frontend_routes ... ok
+test publish::tests::long_path_lists_are_counted ... ok
+test scripts::tests::registry_patterns_compile_and_ids_are_unique ... ok
+test scripts::tests::args_are_built_only_from_valid_flags ... ok
+test search::tests::blend_alternates_two_others_and_a_book_then_drains ... ok
+test search::tests::several_kinds ... ok
+test search::tests::filters ... ok
+test search::tests::steps_follow_options ... ok
+test site_pages::tests::slug_rules ... ok
+test studios::tests::free_slugs ... ok
+test search::tests::several_countries ... ok
+test tutor::llm::tests::deltas_and_usage_from_both_protocols ... ok
+test tutor::prompt::tests::long_answers_are_clipped_in_history ... ok
+test tutor::prompt::tests::question_with_quote_and_chapter ... ok
+test tutor::prompt::tests::window_keeps_last_turns_and_starts_with_user ... ok
+test tutor::prompt::tests::system_mentions_book_progress_and_summary ... ok
+test tutor::templates::tests::person_ignores_default_and_has_own_builtin ... ok
+test tutor::templates::tests::kind_overrides_default_which_overrides_builtin ... ok
+test metadata::tests::studios_awards_trivia_limits ... ok
+test tutor::templates::tests::render_and_unknown_placeholders ... ok
+test tmdb::tests::imdb_ratings_tsv ... ok
+test validate::tests::roles ... ok
+test tmdb::tests::export_lines_without_video_rounded ... ok
+test validate::tests::slugs ... ok
+test tutor::templates::tests::works_tags_and_studios_have_own_builtins ... ok
+test validate::tests::strings ... ok
+test validate::tests::urls ... ok
+test archive::index::tests::legacy_index_is_read_and_recreated ... ok
+
+test result: ok. 129 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+  $ cd '/home/anton/.local/state/nexus/deploy-D-0004/src/nexus_web' && pnpm check && pnpm vitest --run
+✓ Lockfile passes supply-chain policies (verified 3d ago)
+Lockfile is up to date, resolution step is skipped
+Packages are hard linked from the content-addressable store to the virtual store.
+  Content-addressable store is at: /home/anton/.local/share/pnpm/store/v11
+  Virtual store is at:             node_modules/.pnpm
+Packages: +264
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 264, reused 264, downloaded 0, added 264, done
+. prepare$ svelte-kit sync || echo ''
+. prepare: Done
+
+dependencies:
++ dompurify 3.4.17
++ foliate-js 0.0.0
++ html-minifier-terser 7.2.0
++ openapi-fetch 0.17.0
+
+devDependencies:
++ @eslint/js 10.0.1
++ @playwright/test 1.63.0
++ @sveltejs/adapter-node 6.0.0
++ @sveltejs/adapter-static 4.0.1
++ @sveltejs/kit 3.0.0
++ @sveltejs/vite-plugin-svelte 7.3.1
++ @tailwindcss/vite 4.3.3
++ @types/node 22.20.5
++ @vitest/browser-playwright 4.1.11
++ daisyui 5.7.47
++ eslint 10.12.0
++ eslint-config-prettier 10.1.8
++ eslint-plugin-svelte 3.23.0
++ globals 17.13.0
++ openapi-typescript 7.13.0
++ playwright 1.63.0
++ prettier 3.9.9
++ prettier-plugin-svelte 4.1.1
++ prettier-plugin-tailwindcss 0.8.1
++ svelte 5.57.1
++ svelte-check 4.7.6
++ tailwindcss 4.3.3
++ typescript 6.0.3
++ typescript-eslint 8.71.0
++ vite 8.3.2
++ vitest 4.1.11
++ vitest-browser-svelte 2.2.1
+
+Done in 1.2s using pnpm v12.6.0
+$ svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings
+Loading svelte-check in workspace: /home/anton/.local/state/nexus/deploy-D-0004/src/nexus_web
+Getting Svelte diagnostics...
+
+svelte-check found 0 errors and 0 warnings
+
+ RUN  v4.1.11 /home/anton/.local/state/nexus/deploy-D-0004/src/nexus_web
+
+transform_index_html_unsupported
+The following plugins may not work correctly because they use the `transformIndexHtml` hook which is not supported:
+  - vitest:browser:transform-tester-html
+https://svelte.dev/e/kit/transform_index_html_unsupported
+ ✓ |server| src/lib/realtime/client.spec.ts (16 tests) 21ms
+ ✓ |server| src/lib/catalog/trailer.spec.ts (19 tests) 11ms
+ ✓ |server| src/lib/admin/entity-form.spec.ts (17 tests) 18ms
+ ✓ |server| src/lib/admin/job.spec.ts (9 tests) 12ms
+ ✓ |server| src/lib/shortcuts/keys.spec.ts (12 tests) 14ms
+ ✓ |server| src/lib/social/forum.spec.ts (19 tests) 17ms
+ ✓ |server| src/lib/api/errors.spec.ts (11 tests) 40ms
+ ✓ |server| src/lib/catalog/url.spec.ts (17 tests) 44ms
+ ✓ |server| src/lib/catalog/labels.spec.ts (27 tests) 23ms
+ ✓ |server| src/lib/catalog/awards.spec.ts (11 tests) 12ms
+ ✓ |server| src/lib/realtime/tabs.spec.ts (6 tests) 28ms
+ ✓ |server| src/lib/catalog/filters.spec.ts (13 tests) 19ms
+ ✓ |server| src/lib/auth/core.spec.ts (9 tests) 55ms
+ ✓ |server| server/isr.spec.js (14 tests) 34ms
+ ✓ |server| src/lib/social/profile.spec.ts (12 tests) 2ms
+ ✓ |server| src/lib/catalog/card.spec.ts (19 tests) 12ms
+ ✓ |server| src/lib/catalog/image-size.spec.ts (8 tests) 4ms
+ ✓ |server| src/lib/social/reviews.spec.ts (9 tests) 4ms
+ ✓ |server| src/lib/catalog/row.spec.ts (6 tests) 2ms
+ ✓ |server| src/lib/social/journal.fallback.spec.ts (7 tests) 3ms
+ ✓ |server| src/lib/chat/rooms.spec.ts (8 tests) 3ms
+ ✓ |server| src/lib/social/journal.spec.ts (13 tests) 3ms
+ ✓ |server| src/lib/admin/books-index.spec.ts (8 tests) 7ms
+ ✓ |server| src/lib/social/featuredThemes.spec.ts (10 tests) 3ms
+ ✓ |server| src/lib/tauri/app-target.spec.ts (7 tests) 2ms
+ ✓ |server| src/lib/shortcuts/registry.spec.ts (8 tests) 7ms
+ ✓ |server| src/lib/reader/open.spec.ts (9 tests) 39ms
+ ✓ |server| src/lib/social/markdown.spec.ts (7 tests) 8ms
+ ✓ |server| src/lib/admin/overrides.spec.ts (6 tests) 3ms
+ ✓ |server| src/lib/social/collections.spec.ts (6 tests) 4ms
+ ✓ |server| src/lib/admin/archive.spec.ts (6 tests) 3ms
+ ✓ |server| src/lib/utils/hover-preload.spec.ts (5 tests) 2ms
+ ✓ |server| src/lib/social/comments.spec.ts (5 tests) 2ms
+ ✓ |server| src/lib/catalog/person-page.spec.ts (4 tests) 5ms
+ ✓ |server| src/lib/tauri/native.spec.ts (4 tests) 3ms
+ ✓ |server| src/lib/pages/release.spec.ts (4 tests) 2ms
+ ✓ |server| src/lib/social/slug.spec.ts (10 tests) 3ms
+ ✓ |server| src/lib/catalog/jsonld.spec.ts (4 tests) 1ms
+ ✓ |server| src/lib/social/likes.spec.ts (5 tests) 1ms
+ ✓ |server| src/lib/catalog/home-page.spec.ts (4 tests) 4ms
+ ✓ |server| src/lib/tauri/app-history.spec.ts (4 tests) 2ms
+ ✓ |server| src/lib/shortcuts/recent.spec.ts (4 tests) 2ms
+ ✓ |server| src/lib/reader/settings.spec.ts (4 tests) 1ms
+ ✓ |server| src/lib/admin/sidecar.spec.ts (4 tests) 2ms
+ ✓ |server| src/lib/utils/redirect.spec.ts (5 tests) 1ms
+ ✓ |server| src/lib/admin/cover.spec.ts (4 tests) 38ms
+ ✓ |server| src/lib/catalog/load.spec.ts (3 tests) 5ms
+ ✓ |server| src/lib/social/featured-similar.spec.ts (2 tests) 1ms
+ ✓ |server| src/lib/admin/slug.spec.ts (4 tests) 2ms
+ ✓ |server| src/lib/social/reactions.spec.ts (5 tests) 1ms
+ ✓ |server| src/lib/catalog/ai-find.spec.ts (6 tests) 5ms
+ ✓ |server| src/lib/tauri/boot-splash.spec.ts (1 test) 1ms
+ ✓ |server| src/lib/catalog/seo.spec.ts (3 tests) 1ms
+ ✓ |server| src/lib/admin/demote.spec.ts (2 tests) 1ms
+ ✓ |server| src/lib/reader/access.spec.ts (3 tests) 1ms
+ ✓ |server| src/lib/admin/ranking.spec.ts (3 tests) 1ms
+ ✓ |server| src/lib/shortcuts/tiles.spec.ts (4 tests) 1ms
+ ✓ |server| src/lib/catalog/ai-prompts.spec.ts (2 tests) 1ms
+ ✓ |server| src/lib/catalog/studios.spec.ts (4 tests) 2ms
+ ✓ |server| src/lib/social/marks.spec.ts (2 tests) 2ms
+ ✓ |server| src/lib/reader/reading.spec.ts (2 tests) 1ms
+ ✓ |server| src/lib/tutor/sse.spec.ts (1 test) 1ms
+ ✓ |server| src/lib/admin/searchMap.spec.ts (2 tests) 1ms
+ ✓ |server| src/lib/utils/legacy-storage.spec.ts (1 test) 1ms
+ ✓ |server| src/lib/catalog/scripts.spec.ts (1 test) 1ms
+ ✓ |server| src/lib/catalog/sort.spec.ts (1 test) 1ms
+ ✓ |server| src/lib/pages/downloads.spec.ts (1 test) 1ms
+ ✓ |server| src/lib/tauri/scroll-anchor.spec.ts (2 tests) 1ms
+ ✓ |server| src/lib/auth/oauth.spec.ts (2 tests) 1ms
+ ✓ |server| src/lib/utils/md5.spec.ts (1 test) 1ms
+ ✓ |server| src/lib/catalog/ai.spec.ts (1 test) 0ms
+ ✓ |server| src/lib/catalog/top.spec.ts (1 test) 0ms
+ ✓ |server| src/lib/reader/annotations.spec.ts (3 tests) 1ms
+ ✓ |server| src/lib/search/suggest.spec.ts (3 tests) 1ms
+/*! 🌼 daisyUI 5.7.47 */
+ ✓ |client (chromium)| src/lib/components/ProviderButtons.svelte.spec.ts (2 tests) 61ms
+ ✓ |client (chromium)| src/lib/components/profile/JournalItemCard.svelte.spec.ts (5 tests) 299ms
+ ✓ |client (chromium)| src/lib/components/social/ReviewCard.svelte.spec.ts (5 tests) 422ms
+
+ Test Files  77 passed (77)
+      Tests  497 passed (497)
+   Start at  05:07:06
+   Duration  4.38s (transform 13.11s, setup 0ms, import 18.98s, tests 1.34s, environment 65ms)
+
+! линт падает на файлах вне этого релиза (16 шт., долг уже на проде) — не блокирую
+✓ шаг checks — готово
+Готово: D-0004
+
+── 2026-12-15 05:17:53  deploy.sh deploy D-0004 ──
+Деплой D-0004 → root@155.212.187.93 
+1. Проверки перед деплоем
+   деплой D-0004: задачи T-0015 T-0016 B-0006 B-0007 B-0008 B-0009 B-0010
+✓ nexus_project: чисто, ветки на месте
+✓ nexus_web: чисто, ветки на месте
+  $ ssh root@155.212.187.93: true
+✓ SSH до прода есть
+✓ прод здоров (https://usecassandra.ru/health)
+  $ ssh root@155.212.187.93: df -h / | awk 'NR==2{print $4}'
+  свободно на проде: 4.3G
+  $ ssh root@155.212.187.93: systemctl is-active nexus-web
+  фронт-сервис: active
+✓ шаг preflight — готово
