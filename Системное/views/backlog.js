@@ -12,7 +12,8 @@ const listsDir = project ? `${project}/Задачи/Списки` : null;
 const deploysDir = project ? `${project}/Задачи/Деплои` : null;
 
 // ── Данные ──
-const inDir = (p, part) => p.file.path.includes(part) && (!project || p.file.path.startsWith(project + "/"));
+// Только заметки прямо в папке: report.md / diagnosis.md из подпапок (отчёты прогонов) — не записи.
+const inDir = (p, part) => p.file.folder.endsWith(part.slice(0, -1)) && (!project || p.file.path.startsWith(project + "/"));
 const pages = dv.pages().where(p => ["/Задачи/Задачи/", "/Задачи/Списки/", "/Задачи/Деплои/"].some(x => inDir(p, x))).array();
 const recs = pages.filter(p => p.file.path.includes("/Задачи/Задачи/"));
 const lists = pages.filter(p => p.file.path.includes("/Задачи/Списки/"));
@@ -34,6 +35,9 @@ const deployTasks = dep => [...new Set([...recs.filter(r => linkName(r.deploy) =
 const plannedDeploys = deploys.filter(p => p.status === "planned").sort((a, b) => a.file.name.localeCompare(b.file.name));
 
 const STATUS = { todo: "⚪ todo", "in-progress": "🔵 в работе", review: "🟣 проверка", blocked: "🔴 blocked", done: "✅ готова", deployed: "🚀 выкачена", cancelled: "❌ не сделана", planned: "📝 план", "rolled-back": "↩ откат", new: "🆕 новый", "разобран": "🗂 разобран" };
+const DSTATUS = { planned: ["📝 план", "var(--color-blue)"], "in-progress": ["⏳ выкатывается", "var(--color-yellow)"], done: ["✅ выкачен", "var(--color-green)"], blocked: ["⛔ стоп", "var(--color-red)"], "rolled-back": ["↩ откат", "var(--color-orange)"] };
+const reportOf = p => { const f = app.vault.getAbstractFileByPath(`${p.file.folder.replace(/Деплои$/, "Отчёты деплоев")}/${p.file.name}/report.md`); return f?.path ?? null; };
+const recByShort = id => recs.find(r => r.file.name.split(" ")[0] === id);
 const TASK_STATUSES = ["todo", "in-progress", "review", "blocked", "done", "cancelled"];
 const WHO = { ai: "🤖 ИИ", "ai+human": "🤖+🧑", human: "🧑 человек" };
 const PRIO = ["P1", "P2", "P3"];
@@ -144,8 +148,24 @@ const COLS = {
   doneAt:  { h: "Дата", v: p => String(p.done ?? p.updated ?? ""), cell: (td, p) => td.setText(d(p.done ?? p.updated)) },
   result:  { h: "Итог", v: p => p.status, cell: (td, p) => select(td, p.status, TASK_STATUSES.concat("deployed"), STATUS, v => setStatus(p, v)) },
   dstatus: { h: "Статус", v: p => p.status, cell: (td, p) => td.setText(STATUS[p.status] ?? p.status ?? "") },
+  dstate:  { h: "Статус", v: p => p.status, cell: (td, p) => { const [t, c] = DSTATUS[p.status] ?? [p.status ?? "—", "var(--text-muted)"];
+    td.createEl("span", { text: t, attr: { style: `white-space:nowrap;padding:.05rem .5rem;border-radius:999px;font-size:.85em;border:1px solid ${c};color:${c}` } }); } },
+  dname:   { h: "Деплой", v: p => p.file.name, cell: (td, p) => { const a = td.createEl("a", { text: p.file.name.replace(/ Деплой /, " · "), cls: "internal-link", href: p.file.path });
+    a.onclick = e => { e.preventDefault(); app.workspace.openLinkText(p.file.path, "", e.ctrlKey || e.metaKey); }; } },
+  report:  { h: "Отчёт", v: p => reportOf(p) ? 1 : 0, cell: (td, p) => { const r = reportOf(p); if (!r) return td.setText("—");
+    const a = td.createEl("a", { text: "📄 отчёт", cls: "internal-link", href: r }); a.onclick = e => { e.preventDefault(); app.workspace.openLinkText(r, "", e.ctrlKey || e.metaKey); }; } },
   // Состав деплоя — по полю deploy в задачах (главный источник) плюс список tasks самого деплоя.
-  dtasks:  { h: "Задачи", v: p => deployTasks(p).length, cell: (td, p) => td.setText(deployTasks(p).join(", ") || "—") },
+  dtasks:  { h: "Задачи", v: p => deployTasks(p).length, cell: (td, p) => {
+    const ids = deployTasks(p); if (!ids.length) return td.setText("—");
+    const box = td.createDiv({ attr: { style: "display:flex;flex-wrap:wrap;gap:.25rem" } });
+    for (const id of ids) {
+      const t = recByShort(id);
+      const chip = box.createEl("span", { text: (t?.type === "bug" ? "🐞 " : "") + id, attr: { title: t?.file.name ?? id,
+        style: "cursor:pointer;font-size:.8em;padding:0 .4rem;border-radius:4px;background:var(--background-modifier-hover)" } });
+      if (t) chip.onclick = e => app.workspace.openLinkText(t.file.path, "", e.ctrlKey || e.metaKey);
+    }
+    box.createEl("span", { text: `${ids.length}`, attr: { style: "font-size:.8em;color:var(--text-faint);margin-left:.2rem" } });
+  } },
   dflags:  { h: "", v: p => 0, cell: (td, p) => td.setText([p.hotfix ? "🚑 hotfix" : "", p.release_notes ? "📰 notes" : "", p.conflicts ? "⚠ конфликты" : ""].filter(Boolean).join(" ")) },
   deployed:{ h: "Выкачен", v: p => String(p.deployed ?? ""), cell: (td, p) => td.setText(d(p.deployed)) },
   created: { h: "Создан", v: p => String(p.created ?? ""), cell: (td, p) => td.setText(d(p.created)) },
@@ -154,7 +174,7 @@ const COLS = {
 const LAYOUT = {
   tasks:   ["type", "title", "status", "who", "prio", "repos", "updated"],
   ready:   ["type", "title", "repos", "prio", "indeploy", "doneAt"],
-  deploys: ["title", "dstatus", "dtasks", "dflags", "deployed"],
+  deploys: ["dname", "dstate", "dtasks", "dflags", "report", "deployed"],
   lists:   ["title", "dstatus", "lcount", "created"],
   done:    ["type", "title", "result", "indeploy", "doneAt"],
 };
@@ -162,7 +182,7 @@ const LAYOUT = {
 const DEFAULT_SORT = {
   tasks: (a, b) => (isStale(b) - isStale(a)) || (prioN(a) - prioN(b)) || String(b.updated ?? "").localeCompare(String(a.updated ?? "")),
   ready: (a, b) => (prioN(a) - prioN(b)) || String(b.done ?? "").localeCompare(String(a.done ?? "")),
-  deploys: (a, b) => b.file.name.localeCompare(a.file.name),
+  deploys: (a, b) => ((a.status === "done") - (b.status === "done")) || b.file.name.localeCompare(a.file.name),
   lists: (a, b) => String(b.created ?? "").localeCompare(String(a.created ?? "")),
   done: (a, b) => String(b.done ?? b.updated ?? "").localeCompare(String(a.done ?? a.updated ?? "")),
 };
@@ -172,36 +192,56 @@ const root = dv.container.createDiv();
 const BTN = "border:1px solid var(--background-modifier-border);border-radius:6px;padding:.3rem .7rem;cursor:pointer;background:var(--background-secondary)";
 const ON = ";background:var(--interactive-accent);color:var(--text-on-accent)";
 
-const btns = root.createDiv({ attr: { style: "display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.6rem" } });
-const make = (label, tpl, folder) => {
-  const b = btns.createEl("button", { text: label });
-  b.onclick = async () => {
+const head = root.createDiv({ attr: { style: "display:flex;gap:.5rem;flex-wrap:wrap;align-items:stretch;margin-bottom:.8rem" } });
+const stale = open.filter(isStale);
+const CARDS = [
+  { n: open.filter(p => p.type !== "bug").length, label: "задач открыто", tab: "tasks", f: "all" },
+  { n: open.filter(p => p.type === "bug").length, label: "багов", tab: "tasks", f: "bugs", c: "var(--color-red)" },
+  { n: open.filter(FILTERS[1].fn).length, label: "в работе", tab: "tasks", f: "work", c: "var(--color-blue)" },
+  ...(stale.length ? [{ n: stale.length, label: "зависли", tab: "tasks", f: "stale", c: "var(--color-orange)" }] : []),
+  { n: tabs[1].rows.length, label: "к деплою", tab: "ready", c: "var(--color-green)" },
+  { n: plannedDeploys.length, label: "деплоев в плане", tab: "deploys" },
+  { n: recs.filter(p => p.status === "deployed").length, label: "выкачено", tab: "done" },
+];
+for (const c of CARDS) {
+  const card = head.createDiv({ attr: { style: "cursor:pointer;min-width:6.5rem;padding:.45rem .7rem;border-radius:8px;border:1px solid var(--background-modifier-border);background:var(--background-secondary)" } });
+  card.createDiv({ text: String(c.n), attr: { style: `font-size:1.4em;font-weight:600;line-height:1.1;color:${c.n && c.c ? c.c : "var(--text-normal)"}` } });
+  card.createDiv({ text: c.label, attr: { style: "font-size:.8em;color:var(--text-muted)" } });
+  card.onclick = () => { active = c.tab; save("tab", active); if (c.f) { filter = c.f; save("filter", filter); } showAll = false; render(); };
+}
+// «Создать» — одна кнопка с меню: случайный клик ничего не создаёт.
+const createWrap = head.createDiv({ attr: { style: "margin-left:auto;position:relative;align-self:center" } });
+const createBtn = createWrap.createEl("button", { text: "➕ Создать ▾", attr: { title: "Новая задача, баг, список или деплой" } });
+const menu = createWrap.createDiv({ attr: { style: "display:none;position:absolute;right:0;top:110%;z-index:20;min-width:15rem;padding:.3rem;border-radius:8px;border:1px solid var(--background-modifier-border);background:var(--background-primary);box-shadow:var(--shadow-s)" } });
+createBtn.onclick = e => { e.stopPropagation(); menu.style.display = menu.style.display === "none" ? "block" : "none"; };
+document.addEventListener("click", () => { menu.style.display = "none"; });
+const make = (label, hint, tpl, folder) => {
+  const it = menu.createDiv({ attr: { style: "padding:.35rem .5rem;border-radius:6px;cursor:pointer" } });
+  it.createDiv({ text: label });
+  it.createDiv({ text: hint, attr: { style: "font-size:.8em;color:var(--text-muted)" } });
+  it.onmouseenter = () => it.style.background = "var(--background-modifier-hover)";
+  it.onmouseleave = () => it.style.background = "";
+  it.onclick = async () => {
+    menu.style.display = "none";
     if (!T) return new Notice("Нужен включённый плагин Templater");
     await T.create_new_note_from_template(app.vault.getAbstractFileByPath(`Шаблоны/Система задач/${tpl}.md`),
       folder ? app.vault.getAbstractFileByPath(folder) : undefined, undefined, true);
   };
 };
-make("📝 Задача", "Задача", tasksDir);
-make("🐞 Баг", "Баг", tasksDir);
-make("📋 Список задач", "Список задач", listsDir);
-make("🚀 Деплой", "Деплой", deploysDir);
-if (!project) make("➕ Новый проект", "Новый проект", null);
+make("📝 Задача", "новая фича / работа (T-NNNN)", "Задача", tasksDir);
+make("🐞 Баг", "что-то сломано (B-NNNN)", "Баг", tasksDir);
+make("📋 Список задач", "черновик: ИИ разберёт в задачи", "Список задач", listsDir);
+make("🚀 Деплой", "пустой D-NNNN; обычно создаётся сам", "Деплой", deploysDir);
+if (!project) make("➕ Новый проект", "папка проекта с бэклогом", "Новый проект", null);
 
-const stale = open.filter(isStale);
-root.createEl("div", {
-  text: `Открыто: ${open.filter(p => p.type !== "bug").length} задач, ${open.filter(p => p.type === "bug").length} багов` +
-    (stale.length ? ` · ⏰ зависли: ${stale.length}` : "") +
-    ` · 🟢 к деплою: ${tabs[1].rows.length} · 🚀 выкачено: ${recs.filter(p => p.status === "deployed").length}`,
-  attr: { style: "color:var(--text-muted);margin-bottom:.5rem" },
-});
-const bar = root.createDiv({ attr: { style: "display:flex;gap:.3rem;flex-wrap:wrap;margin-bottom:.5rem" } });
+const bar = root.createDiv({ attr: { style: "display:flex;flex-wrap:wrap;margin-bottom:.6rem;border-bottom:1px solid var(--background-modifier-border)" } });
 const body = root.createDiv();
 
 function render() {
   bar.empty(); body.empty();
   for (const t of tabs) {
-    const b = bar.createEl("button", { text: `${t.label} ${t.rows.length}` });
-    b.setAttr("style", BTN + (t.key === active ? ON : ""));
+    const b = bar.createEl("div", { text: `${t.label} ${t.rows.length}` });
+    b.setAttr("style", "cursor:pointer;padding:.35rem .8rem;margin-bottom:-1px;border-bottom:2px solid " + (t.key === active ? "var(--interactive-accent);font-weight:600;color:var(--text-normal)" : "transparent;color:var(--text-muted)"));
     b.onclick = () => { active = t.key; showAll = false; save("tab", active); render(); };
   }
   const tab = tabs.find(t => t.key === active);
