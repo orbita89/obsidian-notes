@@ -2,17 +2,17 @@
 id: B-0006
 project: nexus
 type: bug
-status: deployed
+status: done
 executor: ai
 priority: P1
 area: infra
 repos:
   - nexus_project
-branch:
+branch: B-0006-auth-cli-test
 created: 2026-12-13
-updated: 2026-12-13
+updated: 2026-12-15
 done: 2026-12-13
-deploy: "[[D-0003 Деплой 2026-12-13]]"
+deploy:
 auto_deploy: false
 source: "[[D-0003 Деплой 2026-12-13]]"
 parent:
@@ -33,6 +33,8 @@ tags:
 ## Журнал
 - 2026-12-13 — деплой D-0003 упал на проверках (тест из T-0011). Фикс `4d3fd39`: `make test-one T=auth_cli` → 2 passed, `make lint` и `make boundaries` — чисто. Слияние релиза проверено отдельным worktree: 5 веток, конфликтов нет, в итоге исправленный тест.
 - 2026-12-13 18:28 — уехало на прод вместе с D-0003.
+
+- 2026-12-15 — по правилу «всё в текущий деплой» задача добавлена в D-0004 (ветка `B-0006-auth-cli-test`). Тот же фикс уже уходил на прод в составе D-0003 — здесь он проходит учёт заново, содержимое не меняется.
 
 ## Результат
 - nexus_project: `app/tests/auth_cli.rs`; коммит `4d3fd39` (main + ветки T-0011, T-0012, T-0013, B-0003, B-0005).
