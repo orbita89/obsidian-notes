@@ -9,6 +9,9 @@ tags: [neovim, editor]
 - [[04 LazyVim — плагины, Extras, LSP]] — Lazy, LazyExtras, Mason, языки, AI
 - [[05 Своя конфигурация с нуля]] — ручная настройка (init.lua, lazy.nvim)
 - [[06 Рабочие сценарии и решение проблем]] — типовые задачи, `:checkhealth`, FAQ
+- [[07 Warp и Neovim]] — интеграция с терминалом Warp
+
+Русский интерактивный учебник: в nvim команда `:Tutor` (файл `~/.config/nvim/tutor/ru/vim-01-beginner.tutor`).
 
 Скрипт установки: `install-neovim.sh` (в этой папке).
 
