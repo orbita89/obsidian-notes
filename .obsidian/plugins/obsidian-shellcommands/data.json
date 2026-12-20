@@ -247,6 +247,150 @@
       "command_palette_availability": "enabled",
       "preactions": [],
       "variable_default_values": {}
+    },
+    {
+      "id": "nxindexes",
+      "platform_specific_commands": {
+        "default": "cd '/home/dev/nexus_project' && scripts/deploy.sh indexes --no-color 2>&1 | grep -E '✓|!|✗|выложен|откат' | tail -5"
+      },
+      "shells": {},
+      "alias": "🗂 Индексы → прод",
+      "icon": null,
+      "confirm_execution": true,
+      "ignore_error_codes": [],
+      "input_contents": {
+        "stdin": null
+      },
+      "output_handlers": {
+        "stdout": {
+          "handler": "notification",
+          "convert_ansi_code": true
+        },
+        "stderr": {
+          "handler": "notification",
+          "convert_ansi_code": true
+        }
+      },
+      "output_wrappers": {
+        "stdout": null,
+        "stderr": null
+      },
+      "output_channel_order": "stdout-first",
+      "output_handling_mode": "buffered",
+      "execution_notification_mode": null,
+      "events": {},
+      "debounce": null,
+      "command_palette_availability": "enabled",
+      "preactions": [],
+      "variable_default_values": {}
+    },
+    {
+      "id": "nxindexesback",
+      "platform_specific_commands": {
+        "default": "cd '/home/dev/nexus_project' && scripts/deploy.sh indexes-rollback --no-color 2>&1 | grep -E '✓|!|✗|выложен|откат' | tail -5"
+      },
+      "shells": {},
+      "alias": "↩ Индексы: откат",
+      "icon": null,
+      "confirm_execution": true,
+      "ignore_error_codes": [],
+      "input_contents": {
+        "stdin": null
+      },
+      "output_handlers": {
+        "stdout": {
+          "handler": "notification",
+          "convert_ansi_code": true
+        },
+        "stderr": {
+          "handler": "notification",
+          "convert_ansi_code": true
+        }
+      },
+      "output_wrappers": {
+        "stdout": null,
+        "stderr": null
+      },
+      "output_channel_order": "stdout-first",
+      "output_handling_mode": "buffered",
+      "execution_notification_mode": null,
+      "events": {},
+      "debounce": null,
+      "command_palette_availability": "enabled",
+      "preactions": [],
+      "variable_default_values": {}
+    },
+    {
+      "id": "nxdatapack",
+      "platform_specific_commands": {
+        "default": "cd '/home/dev/nexus_project' && scripts/deploy.sh data-pack --no-color 2>&1 | grep -E '✓|!|✗|пакет|каталог' | tail -5"
+      },
+      "shells": {},
+      "alias": "📦 Собрать пакет данных",
+      "icon": null,
+      "confirm_execution": true,
+      "ignore_error_codes": [],
+      "input_contents": {
+        "stdin": null
+      },
+      "output_handlers": {
+        "stdout": {
+          "handler": "notification",
+          "convert_ansi_code": true
+        },
+        "stderr": {
+          "handler": "notification",
+          "convert_ansi_code": true
+        }
+      },
+      "output_wrappers": {
+        "stdout": null,
+        "stderr": null
+      },
+      "output_channel_order": "stdout-first",
+      "output_handling_mode": "buffered",
+      "execution_notification_mode": null,
+      "events": {},
+      "debounce": null,
+      "command_palette_availability": "enabled",
+      "preactions": [],
+      "variable_default_values": {}
+    },
+    {
+      "id": "nxcatalog",
+      "platform_specific_commands": {
+        "default": "cd '/home/dev/nexus_project' && scripts/deploy.sh catalog-push --no-color 2>&1 | grep -E '✓|!|✗|пакет|каталог' | tail -5"
+      },
+      "shells": {},
+      "alias": "📚 Каталог → прод",
+      "icon": null,
+      "confirm_execution": true,
+      "ignore_error_codes": [],
+      "input_contents": {
+        "stdin": null
+      },
+      "output_handlers": {
+        "stdout": {
+          "handler": "notification",
+          "convert_ansi_code": true
+        },
+        "stderr": {
+          "handler": "notification",
+          "convert_ansi_code": true
+        }
+      },
+      "output_wrappers": {
+        "stdout": null,
+        "stderr": null
+      },
+      "output_channel_order": "stdout-first",
+      "output_handling_mode": "buffered",
+      "execution_notification_mode": null,
+      "events": {},
+      "debounce": null,
+      "command_palette_availability": "enabled",
+      "preactions": [],
+      "variable_default_values": {}
     }
   ],
   "prompts": [],
