@@ -6,24 +6,24 @@ tags: [neovim, lazyvim, plugins]
 ← [[00 Neovim — оглавление]]
 
 ## Что входит «из коробки»
-| Плагин | Назначение |
-|---|---|
-| lazy.nvim | менеджер плагинов |
-| snacks.nvim | picker (поиск), dashboard, терминал, уведомления, lazygit |
-| neo-tree / snacks explorer | файловое дерево |
-| nvim-treesitter | подсветка синтаксиса, текстовые объекты |
-| nvim-lspconfig + mason | языковые серверы (автодополнение, переход к определению) |
-| blink.cmp | автодополнение |
-| conform.nvim | форматирование |
-| nvim-lint | линтеры |
-| gitsigns | git-метки на полях |
-| which-key | подсказки по клавишам |
-| flash.nvim | быстрые прыжки |
-| mini.ai / mini.surround / mini.pairs | текстовые объекты, обрамления, автоскобки |
-| trouble.nvim | список ошибок |
-| todo-comments | подсветка TODO/FIXME |
-| tokyonight | цветовая тема |
-| bufferline, lualine | вкладки буферов и статус-строка |
+| Плагин                               | Назначение                                                |
+| ------------------------------------ | --------------------------------------------------------- |
+| lazy.nvim                            | менеджер плагинов                                         |
+| snacks.nvim                          | picker (поиск), dashboard, терминал, уведомления, lazygit |
+| neo-tree / snacks explorer           | файловое дерево                                           |
+| nvim-treesitter                      | подсветка синтаксиса, текстовые объекты                   |
+| nvim-lspconfig + mason               | языковые серверы (автодополнение, переход к определению)  |
+| blink.cmp                            | автодополнение                                            |
+| conform.nvim                         | форматирование                                            |
+| nvim-lint                            | линтеры                                                   |
+| gitsigns                             | git-метки на полях                                        |
+| which-key                            | подсказки по клавишам                                     |
+| flash.nvim                           | быстрые прыжки                                            |
+| mini.ai / mini.surround / mini.pairs | текстовые объекты, обрамления, автоскобки                 |
+| trouble.nvim                         | список ошибок                                             |
+| todo-comments                        | подсветка TODO/FIXME                                      |
+| tokyonight                           | цветовая тема                                             |
+| bufferline, lualine                  | вкладки буферов и статус-строка                           |
 
 ## Lazy — менеджер плагинов (`Space l` или `:Lazy`)
 | Клавиша | Действие |
