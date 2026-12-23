@@ -7,3 +7,9 @@
 .idea/
 .DS_Store
 Thumbs.db
+# NotebookLM: аудио и видео (большие файлы) — только локально, не коммитить.
+NotebookLM/**/audio/
+*.m4a
+*.mp4
+*.mp3
+*.wav
