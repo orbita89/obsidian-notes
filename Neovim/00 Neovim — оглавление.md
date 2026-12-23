@@ -16,3 +16,7 @@ tags: [neovim, editor]
 Скрипт установки: `install-neovim.sh` (в этой папке).
 
 > **Главное правило**: `Space` (пробел) — это **Leader**. Нажмите пробел и подождите — появится подсказка **which-key** со всеми доступными действиями. Не помните клавишу — жмите пробел.
+> **Обучение играми**: 
+>     https://openvim.com/
+>     https://vim-adventures.com/
+	https://www.vimgolf.com/
