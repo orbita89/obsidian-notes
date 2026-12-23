@@ -19,4 +19,4 @@ tags: [neovim, editor]
 > **Обучение играми**: 
 >     https://openvim.com/
 >     https://vim-adventures.com/
-	https://www.vimgolf.com/
+>     https://www.vimgolf.com/
